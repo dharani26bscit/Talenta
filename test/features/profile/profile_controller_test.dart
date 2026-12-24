@@ -15,12 +15,14 @@ void main() {
 
   tearDown(() => controller.dispose());
 
-  test('loads profile and computes initials', () async {
+  test('loads profile with demo avatar initials, skills offered, and learning', () async {
     await controller.load();
 
     expect(controller.status, ViewStatus.loaded);
     expect(controller.profile, isNotNull);
     expect(controller.profile!.initials, 'AM');
+    expect(controller.profile!.skillsOffered, isNotEmpty);
+    expect(controller.profile!.skillsLearning, isNotEmpty);
     expect(controller.profile!.notificationsEnabled, isTrue);
   });
 

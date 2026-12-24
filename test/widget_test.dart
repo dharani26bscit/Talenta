@@ -129,16 +129,41 @@ void main() {
     final searchField = tester.widget<TextField>(explorerSearch);
     expect(searchField.controller?.text, 'Material');
 
-    // Switch to Profile and toggle Dark theme mode.
+    // Switch to Profile and verify avatar, bio, skills offered/learning, stats,
+    // and Dark theme toggle.
     await tester.tap(navTab('Profile'));
     await tester.pumpAndSettle();
     expect(find.text('Alex Morgan'), findsOneWidget);
+    expect(find.text('AM'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text('Profile Statistics'),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
+    expect(find.text('Profile Statistics'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text('Skills Offered'),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
+    expect(find.text('Skills Offered'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text('Skills Learning'),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
+    expect(find.text('Skills Learning'), findsOneWidget);
 
     await tester.scrollUntilVisible(
       find.text('Dark'),
       200,
       scrollable: find.byType(Scrollable).last,
     );
+    await tester.ensureVisible(find.text('Dark'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Dark'));
     await tester.pumpAndSettle();
 

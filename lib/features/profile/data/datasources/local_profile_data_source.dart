@@ -15,13 +15,17 @@ class LocalProfileDataSource {
     return UserProfile(
       name: user.name,
       role: user.role,
+      location: user.location,
       email: user.email,
       bio: user.bio,
       appVersion: DemoData.appVersion,
       postsCount: user.postsCount,
       followersCount: user.followersCount,
       followingCount: user.followingCount,
-      skills: user.skills,
+      sessionsCompleted: user.sessionsCompleted,
+      rating: user.rating,
+      skillsOffered: user.skills,
+      skillsLearning: user.skillsLearning,
       isVerified: user.isVerified,
       notificationsEnabled: user.notificationsEnabled,
     );

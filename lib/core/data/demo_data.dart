@@ -93,6 +93,7 @@ abstract final class DemoData {
       bio:
           'Building clean Flutter apps, sharing architecture notes, and mentoring emerging mobile developers.',
       skills: ['Coding', 'Design', 'Communication', 'Music'],
+      skillsLearning: ['Photography', 'Mehendi', 'Everyday Cooking'],
       followersCount: 648,
       followingCount: 112,
       postsCount: 24,

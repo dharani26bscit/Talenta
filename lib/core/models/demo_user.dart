@@ -9,6 +9,7 @@ class DemoUser {
     required this.email,
     required this.bio,
     required this.skills,
+    this.skillsLearning = const [],
     required this.followersCount,
     required this.followingCount,
     required this.postsCount,
@@ -28,6 +29,7 @@ class DemoUser {
   final String email;
   final String bio;
   final List<String> skills;
+  final List<String> skillsLearning;
   final int followersCount;
   final int followingCount;
   final int postsCount;
@@ -61,6 +63,7 @@ class DemoUser {
       email: email,
       bio: bio,
       skills: skills,
+      skillsLearning: skillsLearning,
       followersCount: followersCount,
       followingCount: followingCount,
       postsCount: postsCount,

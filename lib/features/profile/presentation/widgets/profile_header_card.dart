@@ -85,7 +85,12 @@ class ProfileHeaderCard extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 2),
-                      Text(profile.email, style: theme.textTheme.bodySmall),
+                      Text(
+                        '${profile.location} · ${profile.email}',
+                        style: theme.textTheme.bodySmall,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                       const SizedBox(height: AppSpacing.sm + 4),
                       Text(profile.bio, style: theme.textTheme.bodyMedium),
                       const SizedBox(height: AppSpacing.md),

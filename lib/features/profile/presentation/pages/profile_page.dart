@@ -1,30 +1,46 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../../../../core/state/view_state.dart';
 import '../../../../core/theme/theme_controller.dart';
+import '../../../../core/widgets/category_style.dart';
 import '../../../../core/widgets/section_header.dart';
+import '../../../../core/widgets/stat_tile.dart';
+import '../../../explore/presentation/controllers/explore_controller.dart';
+import '../../../requests/presentation/controllers/requests_controller.dart';
 import '../../domain/entities/user_profile.dart';
 import '../controllers/profile_controller.dart';
 import '../widgets/profile_header_card.dart';
 import '../widgets/settings_section.dart';
 
-/// Community member profile, focus areas, and app preferences tab.
+/// Member profile screen featuring demo avatar, name, bio, skills offered,
+/// skills learning, live profile statistics, and offline preferences.
 class ProfilePage extends StatelessWidget {
   const ProfilePage({
     super.key,
     required this.controller,
     required this.themeController,
+    this.exploreController,
+    this.requestsController,
   });
 
   final ProfileController controller;
   final ThemeController themeController;
+  final ExploreController? exploreController;
+  final RequestsController? requestsController;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+    final listenable = Listenable.merge([
+      controller,
+      themeController,
+      ?exploreController,
+      ?requestsController,
+    ]);
 
     return Scaffold(
       appBar: AppBar(
@@ -46,7 +62,7 @@ class ProfilePage extends StatelessWidget {
         ],
       ),
       body: ListenableBuilder(
-        listenable: Listenable.merge([controller, themeController]),
+        listenable: listenable,
         builder: (context, _) {
           if (controller.status == ViewStatus.loading) {
             return const Center(child: CircularProgressIndicator());
@@ -63,6 +79,10 @@ class ProfilePage extends StatelessWidget {
             return const SizedBox.shrink();
           }
 
+          final savedFavorites = exploreController?.bookmarkedCount ?? 0;
+          final completedRequests =
+              requestsController?.completedCount ?? profile.sessionsCompleted;
+
           return ListView(
             key: const PageStorageKey('profile_scroll'),
             padding: const EdgeInsets.fromLTRB(
@@ -73,37 +93,66 @@ class ProfilePage extends StatelessWidget {
             ),
             children: [
               ProfileHeaderCard(profile: profile),
-              if (profile.skills.isNotEmpty) ...[
-                const SizedBox(height: AppSpacing.lg),
-                const SectionHeader(title: AppStrings.profileSkillsTitle),
-                const SizedBox(height: AppSpacing.sm),
-                Wrap(
-                  spacing: AppSpacing.sm,
-                  runSpacing: AppSpacing.sm,
-                  children: [
-                    for (final skill in profile.skills)
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: AppSpacing.md - 2,
-                          vertical: AppSpacing.sm,
-                        ),
-                        decoration: BoxDecoration(
-                          color: colorScheme.secondaryContainer,
-                          borderRadius: BorderRadius.circular(
-                            AppSpacing.radiusPill,
-                          ),
-                        ),
-                        child: Text(
-                          skill,
-                          style: theme.textTheme.labelMedium?.copyWith(
-                            color: colorScheme.onSecondaryContainer,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
-              ],
+              const SizedBox(height: AppSpacing.lg),
+              const SectionHeader(title: 'Profile Statistics'),
+              const SizedBox(height: AppSpacing.sm),
+              Row(
+                children: [
+                  Expanded(
+                    child: StatTile(
+                      label: 'Offered',
+                      value: '${profile.skillsOffered.length}',
+                      icon: Icons.workspace_premium_outlined,
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                  Expanded(
+                    child: StatTile(
+                      label: 'Learning',
+                      value: '${profile.skillsLearning.length}',
+                      icon: Icons.school_outlined,
+                      usePurpleAccent: true,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              Row(
+                children: [
+                  Expanded(
+                    child: StatTile(
+                      label: 'Saved',
+                      value: '$savedFavorites',
+                      icon: Icons.bookmark_outline_rounded,
+                      usePurpleAccent: true,
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                  Expanded(
+                    child: StatTile(
+                      label: 'Completed',
+                      value: '$completedRequests',
+                      icon: Icons.verified_outlined,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.lg),
+              const SectionHeader(title: 'Skills Offered'),
+              const SizedBox(height: AppSpacing.sm),
+              _SkillListCard(
+                skills: profile.skillsOffered,
+                fallbackAccent: AppColors.primaryBlue,
+                emptyLabel: 'No skills offered yet.',
+              ),
+              const SizedBox(height: AppSpacing.lg),
+              const SectionHeader(title: 'Skills Learning'),
+              const SizedBox(height: AppSpacing.sm),
+              _SkillListCard(
+                skills: profile.skillsLearning,
+                fallbackAccent: AppColors.secondaryPurple,
+                emptyLabel: 'No learning goals added yet.',
+              ),
               const SizedBox(height: AppSpacing.lg),
               const SectionHeader(title: AppStrings.profilePreferences),
               const SizedBox(height: AppSpacing.sm),
@@ -224,5 +273,89 @@ class ProfilePage extends StatelessWidget {
     nameController.dispose();
     roleController.dispose();
     bioController.dispose();
+  }
+}
+
+class _SkillListCard extends StatelessWidget {
+  const _SkillListCard({
+    required this.skills,
+    required this.fallbackAccent,
+    required this.emptyLabel,
+  });
+
+  final List<String> skills;
+  final Color fallbackAccent;
+  final String emptyLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final brightness = theme.brightness;
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.md),
+        child: skills.isEmpty
+            ? Text(emptyLabel, style: theme.textTheme.bodyMedium)
+            : Wrap(
+                spacing: AppSpacing.sm,
+                runSpacing: AppSpacing.sm,
+                children: [
+                  for (final skill in skills)
+                    _buildSkillChip(theme, brightness, skill),
+                ],
+              ),
+      ),
+    );
+  }
+
+  Widget _buildSkillChip(
+    ThemeData theme,
+    Brightness brightness,
+    String skill,
+  ) {
+    final style = CategoryStyle.resolve(skill);
+    final knownCategory = const {
+      'coding',
+      'design',
+      'cooking',
+      'photography',
+      'mehendi',
+      'communication',
+      'music',
+    }.contains(skill.trim().toLowerCase());
+    final accent = knownCategory ? style.accent : fallbackAccent;
+    final bg = knownCategory
+        ? style.backgroundFor(brightness)
+        : accent.withValues(alpha: brightness == Brightness.dark ? 0.22 : 0.1);
+
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.md - 2,
+        vertical: AppSpacing.sm,
+      ),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            knownCategory ? style.icon : Icons.auto_awesome_outlined,
+            size: 14,
+            color: accent,
+          ),
+          const SizedBox(width: 6),
+          Text(
+            skill,
+            style: theme.textTheme.labelMedium?.copyWith(
+              color: accent,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }
