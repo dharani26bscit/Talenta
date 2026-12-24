@@ -39,6 +39,18 @@ void main() {
 
     controller.updateSearchQuery('nonexistent-xyz');
     expect(controller.filteredItems, isEmpty);
+
+    // Also searches by provider name, skill level, and availability.
+    controller.selectCategory('All');
+    controller.updateSearchQuery('Ananya');
+    expect(controller.filteredItems.length, 1);
+    expect(controller.filteredItems.first.title, 'Bridal Floral Mehendi');
+
+    controller.updateSearchQuery('Beginner');
+    expect(
+      controller.filteredItems.every((item) => item.skillLevel == 'Beginner'),
+      isTrue,
+    );
   });
 
   test('toggles bookmark status and updates count', () async {

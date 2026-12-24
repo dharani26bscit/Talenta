@@ -29,13 +29,14 @@ class _DiscussionSeed {
   final bool isLiked;
 }
 
-/// Raw Explorer circle seed record linked to [DemoData.users] and [DemoData.categories].
+/// Raw Explorer skill offering linked to [DemoData.skills] and [DemoData.users].
 class _CircleSeed {
   const _CircleSeed({
     required this.id,
     required this.hostId,
     required this.categoryId,
     required this.title,
+    required this.skillLevel,
     required this.description,
     required this.memberCount,
     this.isBookmarked = false,
@@ -45,6 +46,7 @@ class _CircleSeed {
   final String hostId;
   final String categoryId;
   final String title;
+  final String skillLevel;
   final String description;
   final int memberCount;
   final bool isBookmarked;
@@ -503,9 +505,10 @@ abstract final class DemoData {
       id: 't1',
       hostId: 'u_maya',
       categoryId: 'cat_coding',
-      title: 'Flutter Architecture Circle',
+      title: 'Flutter Clean Architecture',
+      skillLevel: 'Intermediate',
       description:
-          'Share clean layering patterns, state tradeoffs, and production code reviews with mobile engineers.',
+          'Hands-on guidance on modular layering, state tradeoffs, and maintainable mobile codebases.',
       memberCount: 412,
       isBookmarked: true,
     ),
@@ -514,8 +517,9 @@ abstract final class DemoData {
       hostId: 'u_daniel',
       categoryId: 'cat_design',
       title: 'Material 3 Design Systems',
+      skillLevel: 'All Levels',
       description:
-          'Explore modern typography, spacing tokens, and accessible blue-purple palettes built for real products.',
+          'Learn modern typography scales, spacing tokens, and accessible blue-purple palettes.',
       memberCount: 328,
       isBookmarked: true,
     ),
@@ -523,46 +527,71 @@ abstract final class DemoData {
       id: 't3',
       hostId: 'u_sofia',
       categoryId: 'cat_cooking',
-      title: 'Everyday Home Cooking Lab',
+      title: 'Everyday Spice Pairing',
+      skillLevel: 'Beginner',
       description:
-          'Swap easy weeknight recipes, knife skills, baking experiments, and vibrant plating ideas.',
+          'Build flavor confidence with balanced weeknight sauces, knife basics, and fresh plating.',
       memberCount: 294,
     ),
     _CircleSeed(
       id: 't4',
       hostId: 'u_liam',
       categoryId: 'cat_photography',
-      title: 'Natural Light Photography Club',
+      title: 'Natural Light Portraits',
+      skillLevel: 'All Levels',
       description:
-          'Weekly photo critiques covering phone portraits, composition rules, and golden-hour color grading.',
+          'Master mobile framing, golden-hour portraits, and clean color grading without heavy gear.',
       memberCount: 318,
     ),
     _CircleSeed(
       id: 't5',
       hostId: 'u_ananya',
       categoryId: 'cat_mehendi',
-      title: 'Mehendi Art & Bridal Patterns',
+      title: 'Bridal Floral Mehendi',
+      skillLevel: 'Intermediate',
       description:
-          'Practice Arabic vines, mandala symmetry, natural henna paste tips, and festival designs together.',
+          'Practice Arabic vines, mandala symmetry, natural henna paste flow, and fine borders.',
       memberCount: 276,
     ),
     _CircleSeed(
       id: 't6',
       hostId: 'u_nadia',
       categoryId: 'cat_communication',
-      title: 'Storytelling & Speaking Studio',
+      title: 'Confident Storytelling',
+      skillLevel: 'All Levels',
       description:
-          'Sharpen presentations, interview answers, and concise speaking habits with supportive peer feedback.',
+          'Sharpen presentations, interview answers, and concise speaking with constructive feedback.',
       memberCount: 415,
     ),
     _CircleSeed(
       id: 't7',
       hostId: 'u_arjun',
       categoryId: 'cat_music',
-      title: 'Acoustic Sessions & Music Theory',
+      title: 'Acoustic Guitar Basics',
+      skillLevel: 'Beginner',
       description:
-          'Learn chord progressions, strumming grooves, vocal warmups, and collaborative weekend jam ideas.',
+          'Learn chord progressions, smooth strumming grooves, ear training, and vocal warmups.',
       memberCount: 334,
+    ),
+    _CircleSeed(
+      id: 't8',
+      hostId: 'u_jordan',
+      categoryId: 'cat_coding',
+      title: 'Widget & Unit Testing',
+      skillLevel: 'Intermediate',
+      description:
+          'Write calm, reliable Flutter tests and fast release checks for production Android apps.',
+      memberCount: 205,
+    ),
+    _CircleSeed(
+      id: 't9',
+      hostId: 'u_noah',
+      categoryId: 'cat_design',
+      title: 'Typography & Hierarchy',
+      skillLevel: 'Beginner',
+      description:
+          'Structure readable screens with disciplined spacing, contrast, and responsive font ramps.',
+      memberCount: 240,
     ),
   ];
 
@@ -709,8 +738,16 @@ abstract final class DemoData {
             title: seed.title,
             category: category.name,
             description: seed.description,
+            skillLevel: seed.skillLevel,
+            availability: host.availability,
             author: host.name,
+            authorRole: host.role,
+            authorCompany: host.company,
+            authorLocation: host.location,
+            authorBio: host.bio,
             authorInitials: host.initials,
+            authorRating: host.rating,
+            authorSessions: host.sessionsCompleted,
             memberCount: seed.memberCount,
             isVerified: host.isVerified,
             isBookmarked: seed.isBookmarked,

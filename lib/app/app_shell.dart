@@ -57,7 +57,19 @@ class _AppShellState extends State<AppShell> {
           );
         },
       ),
-      ExplorePage(controller: deps.exploreController),
+      ExplorePage(
+        controller: deps.exploreController,
+        onRequestSkill: (item) {
+          deps.requestsController.createRequest(
+            skillName: item.title,
+            type: RequestType.mentorship,
+            message:
+                'Hi ${item.author}! I would love to learn ${item.title} (${item.skillLevel}) during ${item.availability}.',
+            senderName: item.author,
+            senderRole: item.authorRole,
+          );
+        },
+      ),
       RequestsPage(controller: deps.requestsController),
       ProfilePage(
         controller: deps.profileController,

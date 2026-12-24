@@ -42,7 +42,10 @@ class ExploreController extends ChangeNotifier {
       if (normalizedQuery.isEmpty) return true;
       return item.title.toLowerCase().contains(normalizedQuery) ||
           item.category.toLowerCase().contains(normalizedQuery) ||
-          item.description.toLowerCase().contains(normalizedQuery);
+          item.description.toLowerCase().contains(normalizedQuery) ||
+          item.author.toLowerCase().contains(normalizedQuery) ||
+          item.skillLevel.toLowerCase().contains(normalizedQuery) ||
+          item.availability.toLowerCase().contains(normalizedQuery);
     }).toList(growable: false);
   }
 

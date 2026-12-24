@@ -86,6 +86,9 @@ void main() {
     await tester.enterText(explorerSearch, 'Material');
     await tester.pump();
     expect(find.text('Material 3 Design Systems'), findsWidgets);
+    expect(find.text('Daniel Kim'), findsWidgets);
+    expect(find.text('All Levels'), findsWidgets);
+    expect(find.text('Wed · 5–7 PM'), findsWidgets);
 
     // Go to Requests, accept a pending request, verify badge decrements.
     await tester.tap(navTab('Requests'));
