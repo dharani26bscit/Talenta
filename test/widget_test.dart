@@ -4,6 +4,7 @@ import 'package:talenta/app/app.dart';
 import 'package:talenta/app/app_dependencies.dart';
 import 'package:talenta/core/storage/in_memory_local_storage.dart';
 import 'package:talenta/core/storage/local_storage_service.dart';
+import 'package:talenta/features/auth/presentation/pages/welcome_page.dart';
 import 'package:talenta/features/explore/presentation/pages/explore_page.dart';
 import 'package:talenta/features/explore/presentation/pages/favorites_page.dart';
 import 'package:talenta/features/explore/presentation/pages/skill_details_page.dart';
@@ -20,6 +21,7 @@ void main() {
   ) async {
     final dependencies = AppDependencies.create(
       storage: InMemoryLocalStorage(),
+      initialSignedIn: true,
     );
     addTearDown(dependencies.dispose);
 
@@ -179,6 +181,7 @@ void main() {
   ) async {
     final dependencies = AppDependencies.create(
       storage: InMemoryLocalStorage(),
+      initialSignedIn: true,
     );
     addTearDown(dependencies.dispose);
 
@@ -244,7 +247,10 @@ void main() {
     WidgetTester tester,
   ) async {
     final storage = InMemoryLocalStorage();
-    final dependencies = AppDependencies.create(storage: storage);
+    final dependencies = AppDependencies.create(
+      storage: storage,
+      initialSignedIn: true,
+    );
     addTearDown(dependencies.dispose);
 
     await tester.pumpWidget(TalentaApp(dependencies: dependencies));
@@ -296,7 +302,10 @@ void main() {
     WidgetTester tester,
   ) async {
     final storage = InMemoryLocalStorage();
-    final dependencies = AppDependencies.create(storage: storage);
+    final dependencies = AppDependencies.create(
+      storage: storage,
+      initialSignedIn: true,
+    );
     addTearDown(dependencies.dispose);
 
     await tester.pumpWidget(TalentaApp(dependencies: dependencies));
@@ -346,7 +355,10 @@ void main() {
     WidgetTester tester,
   ) async {
     final storage = InMemoryLocalStorage();
-    final dependencies = AppDependencies.create(storage: storage);
+    final dependencies = AppDependencies.create(
+      storage: storage,
+      initialSignedIn: true,
+    );
     addTearDown(dependencies.dispose);
 
     await tester.pumpWidget(TalentaApp(dependencies: dependencies));
@@ -415,7 +427,10 @@ void main() {
     WidgetTester tester,
   ) async {
     final storage = InMemoryLocalStorage();
-    final dependencies = AppDependencies.create(storage: storage);
+    final dependencies = AppDependencies.create(
+      storage: storage,
+      initialSignedIn: true,
+    );
     addTearDown(dependencies.dispose);
 
     await tester.pumpWidget(TalentaApp(dependencies: dependencies));
@@ -444,5 +459,60 @@ void main() {
     final savedReadIds =
         await storage.read(StorageKeys.readNotificationIds) as List<Object?>;
     expect(savedReadIds.length, 8);
+  });
+
+  testWidgets('welcome screen, demo login, logout, and re-entry work', (
+    WidgetTester tester,
+  ) async {
+    final storage = InMemoryLocalStorage();
+    final dependencies = AppDependencies.create(storage: storage);
+    addTearDown(dependencies.dispose);
+
+    await tester.pumpWidget(TalentaApp(dependencies: dependencies));
+    await tester.pumpAndSettle();
+
+    // Fresh start displays Welcome screen with Talenta branding.
+    expect(find.byType(WelcomePage), findsOneWidget);
+    expect(find.text('Talenta'), findsOneWidget);
+    expect(find.text('Continue as Demo User'), findsOneWidget);
+
+    // Enter app as demo user.
+    await tester.tap(find.text('Continue as Demo User'));
+    await tester.pumpAndSettle();
+    expect(find.byType(WelcomePage), findsNothing);
+    expect(find.text('Welcome back, Alex'), findsOneWidget);
+    expect(await storage.read(StorageKeys.demoAuthSignedIn), isTrue);
+
+    // Log out from Profile screen.
+    await tester.tap(navTab('Profile'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('Log Out'),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.ensureVisible(find.text('Log Out'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Log Out'));
+    await tester.pumpAndSettle();
+
+    // Confirm dialog logout.
+    expect(find.text('Log out of demo mode?'), findsOneWidget);
+    await tester.tap(
+      find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.text('Log Out'),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byType(WelcomePage), findsOneWidget);
+    expect(await storage.read(StorageKeys.demoAuthSignedIn), isFalse);
+
+    // Re-enter demo mode cleanly.
+    await tester.tap(find.text('Continue as Demo User'));
+    await tester.pumpAndSettle();
+    expect(find.byType(WelcomePage), findsNothing);
+    expect(await storage.read(StorageKeys.demoAuthSignedIn), isTrue);
   });
 }

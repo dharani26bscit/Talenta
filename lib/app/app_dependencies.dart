@@ -1,6 +1,7 @@
 import '../core/storage/file_local_storage.dart';
 import '../core/storage/local_storage_service.dart';
 import '../core/theme/theme_controller.dart';
+import '../features/auth/presentation/controllers/auth_controller.dart';
 import '../features/explore/data/datasources/local_explore_data_source.dart';
 import '../features/explore/data/repositories/explore_repository_impl.dart';
 import '../features/explore/presentation/controllers/explore_controller.dart';
@@ -21,6 +22,7 @@ import '../features/requests/presentation/controllers/requests_controller.dart';
 class AppDependencies {
   AppDependencies({
     required this.storage,
+    required this.authController,
     required this.themeController,
     required this.homeController,
     required this.exploreController,
@@ -29,7 +31,10 @@ class AppDependencies {
     required this.profileController,
   });
 
-  factory AppDependencies.create({LocalStorageService? storage}) {
+  factory AppDependencies.create({
+    LocalStorageService? storage,
+    bool initialSignedIn = false,
+  }) {
     final localStorage = storage ?? FileLocalStorage();
 
     final homeRepository = HomeRepositoryImpl(
@@ -50,6 +55,10 @@ class AppDependencies {
 
     return AppDependencies(
       storage: localStorage,
+      authController: AuthController(
+        storage: localStorage,
+        initialSignedIn: initialSignedIn,
+      )..load(),
       themeController: ThemeController(storage: localStorage)..load(),
       homeController: HomeController(homeRepository)..load(),
       exploreController: ExploreController(exploreRepository)..load(),
@@ -62,6 +71,7 @@ class AppDependencies {
   }
 
   final LocalStorageService storage;
+  final AuthController authController;
   final ThemeController themeController;
   final HomeController homeController;
   final ExploreController exploreController;
@@ -70,6 +80,7 @@ class AppDependencies {
   final ProfileController profileController;
 
   void dispose() {
+    authController.dispose();
     themeController.dispose();
     homeController.dispose();
     exploreController.dispose();

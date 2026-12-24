@@ -143,6 +143,7 @@ class _AppShellState extends State<AppShell> {
       ProfilePage(
         controller: deps.profileController,
         themeController: deps.themeController,
+        authController: deps.authController,
         exploreController: deps.exploreController,
         requestsController: deps.requestsController,
         onOpenFavorites: openFavorites,

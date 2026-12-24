@@ -8,6 +8,7 @@ import '../../../../core/theme/theme_controller.dart';
 import '../../../../core/widgets/category_style.dart';
 import '../../../../core/widgets/section_header.dart';
 import '../../../../core/widgets/stat_tile.dart';
+import '../../../auth/presentation/controllers/auth_controller.dart';
 import '../../../explore/presentation/controllers/explore_controller.dart';
 import '../../../requests/presentation/controllers/requests_controller.dart';
 import '../../domain/entities/user_profile.dart';
@@ -23,6 +24,7 @@ class ProfilePage extends StatelessWidget {
     super.key,
     required this.controller,
     required this.themeController,
+    this.authController,
     this.exploreController,
     this.requestsController,
     this.onOpenFavorites,
@@ -30,6 +32,7 @@ class ProfilePage extends StatelessWidget {
 
   final ProfileController controller;
   final ThemeController themeController;
+  final AuthController? authController;
   final ExploreController? exploreController;
   final RequestsController? requestsController;
   final VoidCallback? onOpenFavorites;
@@ -202,11 +205,66 @@ class ProfilePage extends StatelessWidget {
                   ],
                 ),
               ),
+              if (authController != null) ...[
+                const SizedBox(height: AppSpacing.lg),
+                Card(
+                  clipBehavior: Clip.antiAlias,
+                  child: ListTile(
+                    leading: const Icon(
+                      Icons.logout_rounded,
+                      color: AppColors.error,
+                    ),
+                    title: Text(
+                      'Log Out',
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        color: AppColors.error,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    subtitle: const Text(
+                      'Return to Welcome screen (local data is kept)',
+                    ),
+                    onTap: () => _confirmLogout(context),
+                  ),
+                ),
+              ],
             ],
           );
         },
       ),
     );
+  }
+
+  Future<void> _confirmLogout(BuildContext context) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          title: const Text('Log out of demo mode?'),
+          content: const Text(
+            'Your saved skills, requests, notifications, and profile edits stay safely stored on this device.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, false),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(dialogContext, true),
+              style: FilledButton.styleFrom(
+                backgroundColor: AppColors.error,
+                foregroundColor: Colors.white,
+              ),
+              child: const Text('Log Out'),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (confirmed == true) {
+      await authController?.logout();
+    }
   }
 
   void _showEditProfileSheet(BuildContext context, UserProfile profile) {
