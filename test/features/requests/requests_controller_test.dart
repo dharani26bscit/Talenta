@@ -16,39 +16,58 @@ void main() {
 
   tearDown(() => controller.dispose());
 
-  test('loads requests and counts pending items', () async {
+  test('loads all 4 statuses and computes live filter counts', () async {
     await controller.load();
 
     expect(controller.status, ViewStatus.loaded);
-    expect(controller.filteredRequests, isNotEmpty);
     expect(controller.pendingCount, 3);
+    expect(controller.acceptedCount, 1);
+    expect(controller.rejectedCount, 1);
+    expect(controller.completedCount, 1);
+    expect(controller.countForFilter(RequestFilter.all), 6);
   });
 
-  test('accepts and declines requests updating pending count', () async {
+  test('transitions pending -> accepted -> completed and rejected -> pending', () async {
     await controller.load();
-    final initialPending = controller.pendingCount;
 
     final pendingItems = controller.filteredRequests
         .where((r) => r.status == RequestStatus.pending)
         .toList();
 
+    // Accept then complete the first pending request.
     await controller.acceptRequest(pendingItems[0].id);
-    expect(controller.pendingCount, initialPending - 1);
+    expect(controller.acceptedCount, 2);
+    await controller.completeRequest(pendingItems[0].id);
+    expect(controller.completedCount, 2);
+    expect(controller.acceptedCount, 1);
 
-    await controller.declineRequest(pendingItems[1].id);
-    expect(controller.pendingCount, initialPending - 2);
+    // Reject then reopen the second pending request.
+    await controller.rejectRequest(pendingItems[1].id);
+    expect(controller.rejectedCount, 2);
+    await controller.reopenRequest(pendingItems[1].id);
+    expect(controller.rejectedCount, 1);
 
-    controller.selectFilter(RequestFilter.accepted);
+    controller.selectFilter(RequestFilter.completed);
     expect(
       controller.filteredRequests.any((r) => r.id == pendingItems[0].id),
       isTrue,
     );
+  });
 
-    controller.selectFilter(RequestFilter.declined);
-    expect(
-      controller.filteredRequests.any((r) => r.id == pendingItems[1].id),
-      isTrue,
-    );
+  test('migrates legacy declined JSON status to rejected', () {
+    final parsed = CommunityRequest.fromJson({
+      'id': 'legacy_1',
+      'senderName': 'Jordan Park',
+      'senderRole': 'Mobile QA Lead',
+      'senderInitials': 'JP',
+      'type': 'mentorship',
+      'message': 'Legacy request',
+      'timeAgo': '2d ago',
+      'status': 'declined',
+    });
+
+    expect(parsed, isNotNull);
+    expect(parsed!.status, RequestStatus.rejected);
   });
 
   test('saves skill and provider and avoids duplicate pending requests', () async {

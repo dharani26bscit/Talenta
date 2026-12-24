@@ -81,7 +81,11 @@ void main() {
       1,
     );
     expect(
-      requests.where((r) => r.status == RequestStatus.declined).length,
+      requests.where((r) => r.status == RequestStatus.rejected).length,
+      1,
+    );
+    expect(
+      requests.where((r) => r.status == RequestStatus.completed).length,
       1,
     );
   });

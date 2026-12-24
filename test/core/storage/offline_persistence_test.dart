@@ -78,17 +78,19 @@ void main() {
     second.dispose();
   });
 
-  test('persists created and updated skill requests across reloads', () async {
+  test('persists created and transitioned skill requests across reloads', () async {
     final storage = InMemoryLocalStorage();
 
     final first = RequestsController(
       RequestsRepositoryImpl(LocalRequestsDataSource(storage: storage)),
     );
     await first.load();
-    final pending = first.filteredRequests.firstWhere(
-      (r) => r.status == RequestStatus.pending,
-    );
-    await first.acceptRequest(pending.id);
+    final pendingItems = first.filteredRequests
+        .where((r) => r.status == RequestStatus.pending)
+        .toList();
+    await first.acceptRequest(pendingItems[0].id);
+    await first.completeRequest(pendingItems[0].id);
+    await first.rejectRequest(pendingItems[1].id);
     await first.createRequest(
       skillName: 'Flutter Clean Architecture',
       type: RequestType.collaboration,
@@ -103,9 +105,15 @@ void main() {
     await second.load();
     expect(
       second.filteredRequests
-          .firstWhere((r) => r.id == pending.id)
+          .firstWhere((r) => r.id == pendingItems[0].id)
           .status,
-      RequestStatus.accepted,
+      RequestStatus.completed,
+    );
+    expect(
+      second.filteredRequests
+          .firstWhere((r) => r.id == pendingItems[1].id)
+          .status,
+      RequestStatus.rejected,
     );
     final savedRequest = second.filteredRequests.firstWhere(
       (r) => r.message == 'Let us pair on an offline-first demo.',

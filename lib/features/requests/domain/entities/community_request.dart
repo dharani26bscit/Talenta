@@ -1,8 +1,17 @@
-/// Status of an incoming or sent community skill request.
-enum RequestStatus { pending, accepted, declined }
+/// Lifecycle statuses for Talenta's local skill request management system.
+enum RequestStatus { pending, accepted, rejected, completed }
 
 /// Type of community request sent by or to a member.
 enum RequestType { mentorship, collaboration, connection }
+
+extension RequestStatusLabel on RequestStatus {
+  String get label => switch (this) {
+    RequestStatus.pending => 'Pending',
+    RequestStatus.accepted => 'Accepted',
+    RequestStatus.rejected => 'Rejected',
+    RequestStatus.completed => 'Completed',
+  };
+}
 
 /// Represents a skill sharing request with explicit [skillName] and
 /// [providerName] fields persisted offline as JSON.
@@ -91,8 +100,11 @@ class CommunityRequest {
     }
 
     final type = RequestType.values.where((t) => t.name == typeName).firstOrNull;
-    final status =
-        RequestStatus.values.where((s) => s.name == statusName).firstOrNull;
+    // Gracefully migrate legacy 'declined' records into RequestStatus.rejected.
+    final normalizedStatus = statusName == 'declined' ? 'rejected' : statusName;
+    final status = RequestStatus.values
+        .where((s) => s.name == normalizedStatus)
+        .firstOrNull;
     if (type == null || status == null) return null;
 
     return CommunityRequest(

@@ -5,18 +5,23 @@ import '../../../../app/theme/app_spacing.dart';
 import '../../../../core/widgets/app_avatar.dart';
 import '../../domain/entities/community_request.dart';
 
-/// Rounded community request card with Accept/Decline actions or status pill.
+/// Rounded community request card supporting Pending, Accepted, Rejected,
+/// and Completed status workflows persisted locally.
 class RequestCard extends StatelessWidget {
   const RequestCard({
     super.key,
     required this.request,
     required this.onAccept,
-    required this.onDecline,
+    required this.onReject,
+    required this.onComplete,
+    required this.onReopen,
   });
 
   final CommunityRequest request;
   final VoidCallback onAccept;
-  final VoidCallback onDecline;
+  final VoidCallback onReject;
+  final VoidCallback onComplete;
+  final VoidCallback onReopen;
 
   @override
   Widget build(BuildContext context) {
@@ -114,49 +119,96 @@ class RequestCard extends StatelessWidget {
             ],
             Text(request.message, style: theme.textTheme.bodyMedium),
             const SizedBox(height: AppSpacing.md),
-            if (request.status == RequestStatus.pending)
-              Row(
-                children: [
-                  Expanded(
-                    child: OutlinedButton(
-                      onPressed: onDecline,
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: colorScheme.onSurfaceVariant,
-                        side: BorderSide(color: colorScheme.outline),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(
-                            AppSpacing.radiusPill,
-                          ),
-                        ),
-                        padding: const EdgeInsets.symmetric(
-                          vertical: AppSpacing.sm + 2,
-                        ),
-                      ),
-                      child: const Text('Decline'),
-                    ),
-                  ),
-                  const SizedBox(width: AppSpacing.sm + 2),
-                  Expanded(
-                    child: FilledButton(
-                      onPressed: onAccept,
-                      style: FilledButton.styleFrom(
-                        backgroundColor: AppColors.primaryBlue,
-                        foregroundColor: Colors.white,
-                        padding: const EdgeInsets.symmetric(
-                          vertical: AppSpacing.sm + 2,
-                        ),
-                      ),
-                      child: const Text('Accept'),
-                    ),
-                  ),
-                ],
-              )
-            else
-              _StatusBadge(status: request.status),
+            _buildActions(context),
           ],
         ),
       ),
     );
+  }
+
+  Widget _buildActions(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+
+    return switch (request.status) {
+      RequestStatus.pending => Row(
+        children: [
+          Expanded(
+            child: OutlinedButton(
+              onPressed: onReject,
+              style: OutlinedButton.styleFrom(
+                foregroundColor: AppColors.error,
+                side: BorderSide(color: AppColors.error.withValues(alpha: 0.4)),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
+                ),
+                padding: const EdgeInsets.symmetric(
+                  vertical: AppSpacing.sm + 2,
+                ),
+              ),
+              child: const Text('Reject'),
+            ),
+          ),
+          const SizedBox(width: AppSpacing.sm + 2),
+          Expanded(
+            child: FilledButton(
+              onPressed: onAccept,
+              style: FilledButton.styleFrom(
+                backgroundColor: AppColors.primaryBlue,
+                foregroundColor: Colors.white,
+                padding: const EdgeInsets.symmetric(
+                  vertical: AppSpacing.sm + 2,
+                ),
+              ),
+              child: const Text('Accept'),
+            ),
+          ),
+        ],
+      ),
+      RequestStatus.accepted => Row(
+        children: [
+          const _StatusBadge(status: RequestStatus.accepted),
+          const Spacer(),
+          FilledButton.tonalIcon(
+            onPressed: onComplete,
+            style: FilledButton.styleFrom(
+              foregroundColor: AppColors.success,
+              backgroundColor: AppColors.success.withValues(alpha: 0.14),
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.md - 2,
+                vertical: AppSpacing.sm,
+              ),
+              minimumSize: Size.zero,
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            ),
+            icon: const Icon(Icons.task_alt_rounded, size: 17),
+            label: const Text('Mark Completed'),
+          ),
+        ],
+      ),
+      RequestStatus.rejected => Row(
+        children: [
+          const _StatusBadge(status: RequestStatus.rejected),
+          const Spacer(),
+          TextButton.icon(
+            onPressed: onReopen,
+            style: TextButton.styleFrom(
+              foregroundColor: colorScheme.primary,
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.sm + 2,
+                vertical: AppSpacing.xs,
+              ),
+              minimumSize: Size.zero,
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            ),
+            icon: const Icon(Icons.replay_rounded, size: 16),
+            label: const Text('Reopen'),
+          ),
+        ],
+      ),
+      RequestStatus.completed => const _StatusBadge(
+        status: RequestStatus.completed,
+      ),
+    };
   }
 }
 
@@ -167,12 +219,18 @@ class _StatusBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isAccepted = status == RequestStatus.accepted;
-    final color = isAccepted ? AppColors.success : AppColors.lightTextMuted;
-    final label = isAccepted ? 'Accepted' : 'Declined';
-    final icon = isAccepted
-        ? Icons.check_circle_outline_rounded
-        : Icons.cancel_outlined;
+    final (color, icon) = switch (status) {
+      RequestStatus.pending => (AppColors.warning, Icons.schedule_rounded),
+      RequestStatus.accepted => (
+        AppColors.primaryBlue,
+        Icons.handshake_outlined,
+      ),
+      RequestStatus.rejected => (AppColors.error, Icons.cancel_outlined),
+      RequestStatus.completed => (
+        AppColors.success,
+        Icons.verified_rounded,
+      ),
+    };
 
     return Container(
       padding: const EdgeInsets.symmetric(
@@ -189,7 +247,7 @@ class _StatusBadge extends StatelessWidget {
           Icon(icon, size: 15, color: color),
           const SizedBox(width: 6),
           Text(
-            label,
+            status.label,
             style: Theme.of(context).textTheme.labelMedium?.copyWith(
               color: color,
               fontWeight: FontWeight.w700,

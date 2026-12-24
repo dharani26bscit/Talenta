@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../../../../core/data/demo_data.dart';
@@ -9,7 +10,8 @@ import '../../domain/entities/community_request.dart';
 import '../controllers/requests_controller.dart';
 import '../widgets/request_card.dart';
 
-/// Requests tab for reviewing mentorship, collaboration, and connection invites.
+/// Requests tab managing Pending, Accepted, Rejected, and Completed requests
+/// with live counts and offline local persistence.
 class RequestsPage extends StatelessWidget {
   const RequestsPage({super.key, required this.controller});
 
@@ -63,7 +65,7 @@ class RequestsPage extends StatelessWidget {
               ),
               const SizedBox(height: AppSpacing.sm + 4),
               SizedBox(
-                height: 40,
+                height: 42,
                 child: ListView.separated(
                   scrollDirection: Axis.horizontal,
                   padding: const EdgeInsets.symmetric(
@@ -74,10 +76,29 @@ class RequestsPage extends StatelessWidget {
                       const SizedBox(width: AppSpacing.sm),
                   itemBuilder: (context, index) {
                     final filter = RequestFilter.values[index];
+                    final count = controller.countForFilter(filter);
+                    final isSelected = controller.filter == filter;
+                    final accent = _accentForFilter(filter);
+
                     return FilterChip(
-                      label: Text(_filterLabel(filter)),
-                      selected: controller.filter == filter,
+                      label: Text(
+                        '${filter.label} ($count)',
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          color: isSelected
+                              ? accent
+                              : theme.colorScheme.onSurfaceVariant,
+                          fontWeight: isSelected
+                              ? FontWeight.w700
+                              : FontWeight.w600,
+                        ),
+                      ),
+                      selected: isSelected,
                       showCheckmark: false,
+                      selectedColor: accent.withValues(alpha: 0.13),
+                      side: BorderSide(
+                        color: isSelected ? accent : theme.colorScheme.outline,
+                        width: isSelected ? 1.4 : 1,
+                      ),
                       onSelected: (_) => controller.selectFilter(filter),
                     );
                   },
@@ -86,10 +107,16 @@ class RequestsPage extends StatelessWidget {
               const SizedBox(height: AppSpacing.sm + 4),
               Expanded(
                 child: items.isEmpty
-                    ? const EmptyStateView(
+                    ? EmptyStateView(
                         icon: Icons.mark_email_read_outlined,
                         title: AppStrings.requestsEmptyTitle,
                         subtitle: AppStrings.requestsEmptySubtitle,
+                        actionLabel: controller.filter != RequestFilter.all
+                            ? 'View all requests'
+                            : null,
+                        onAction: controller.filter != RequestFilter.all
+                            ? () => controller.selectFilter(RequestFilter.all)
+                            : null,
                       )
                     : ListView.separated(
                         key: const PageStorageKey('requests_list_scroll'),
@@ -106,10 +133,26 @@ class RequestsPage extends StatelessWidget {
                           final request = items[index];
                           return RequestCard(
                             request: request,
-                            onAccept: () =>
-                                controller.acceptRequest(request.id),
-                            onDecline: () =>
-                                controller.declineRequest(request.id),
+                            onAccept: () => _runTransition(
+                              context,
+                              () => controller.acceptRequest(request.id),
+                              'Request from ${request.senderName} accepted',
+                            ),
+                            onReject: () => _runTransition(
+                              context,
+                              () => controller.rejectRequest(request.id),
+                              'Request from ${request.senderName} rejected',
+                            ),
+                            onComplete: () => _runTransition(
+                              context,
+                              () => controller.completeRequest(request.id),
+                              'Marked ${request.skillName.isNotEmpty ? request.skillName : 'session'} as completed',
+                            ),
+                            onReopen: () => _runTransition(
+                              context,
+                              () => controller.reopenRequest(request.id),
+                              'Moved request back to pending',
+                            ),
                           );
                         },
                       ),
@@ -121,11 +164,28 @@ class RequestsPage extends StatelessWidget {
     );
   }
 
-  String _filterLabel(RequestFilter filter) => switch (filter) {
-    RequestFilter.all => 'All',
-    RequestFilter.pending => 'Pending',
-    RequestFilter.accepted => 'Accepted',
-    RequestFilter.declined => 'Declined',
+  void _runTransition(
+    BuildContext context,
+    Future<void> Function() action,
+    String feedback,
+  ) {
+    action();
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(feedback),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+  }
+
+  Color _accentForFilter(RequestFilter filter) => switch (filter) {
+    RequestFilter.all => AppColors.primaryIndigo,
+    RequestFilter.pending => AppColors.warning,
+    RequestFilter.accepted => AppColors.primaryBlue,
+    RequestFilter.rejected => AppColors.error,
+    RequestFilter.completed => AppColors.success,
   };
 
   Future<void> _showNewRequestSheet(BuildContext context) async {
@@ -213,6 +273,7 @@ class RequestsPage extends StatelessWidget {
                       final currentUser = DemoData.currentUser;
                       controller.createRequest(
                         skillName: selectedSkill.name,
+                        providerName: currentUser.name,
                         type: selectedType,
                         message: message,
                         senderName: currentUser.name,

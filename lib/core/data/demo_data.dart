@@ -685,7 +685,17 @@ abstract final class DemoData {
       message:
           'Would you have 20 minutes next week to review my evening street photography shots?',
       timeAgo: '3d ago',
-      status: RequestStatus.declined,
+      status: RequestStatus.rejected,
+    ),
+    _RequestSeed(
+      id: 'r6',
+      senderId: 'u_sofia',
+      skillId: 'sk_home_cooking',
+      type: RequestType.mentorship,
+      message:
+          'Thanks for the spice pairing walkthrough! Those three quick sauces worked brilliantly.',
+      timeAgo: '1w ago',
+      status: RequestStatus.completed,
     ),
   ];
 

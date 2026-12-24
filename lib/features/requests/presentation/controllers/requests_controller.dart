@@ -4,10 +4,20 @@ import '../../../../core/state/view_state.dart';
 import '../../domain/entities/community_request.dart';
 import '../../domain/repositories/requests_repository.dart';
 
-/// Filter options for the Requests screen.
-enum RequestFilter { all, pending, accepted, declined }
+/// Filter options for Talenta's local request management screen.
+enum RequestFilter { all, pending, accepted, rejected, completed }
 
-/// Manages loading, filtering, accepting, and declining community requests.
+extension RequestFilterLabel on RequestFilter {
+  String get label => switch (this) {
+    RequestFilter.all => 'All',
+    RequestFilter.pending => 'Pending',
+    RequestFilter.accepted => 'Accepted',
+    RequestFilter.rejected => 'Rejected',
+    RequestFilter.completed => 'Completed',
+  };
+}
+
+/// Manages local skill requests and persists every status transition offline.
 class RequestsController extends ChangeNotifier {
   RequestsController(this._repository);
 
@@ -22,8 +32,23 @@ class RequestsController extends ChangeNotifier {
   RequestFilter get filter => _filter;
   String? get errorMessage => _errorMessage;
 
-  int get pendingCount =>
-      _requests.where((item) => item.status == RequestStatus.pending).length;
+  int get totalCount => _requests.length;
+
+  int get pendingCount => countForStatus(RequestStatus.pending);
+  int get acceptedCount => countForStatus(RequestStatus.accepted);
+  int get rejectedCount => countForStatus(RequestStatus.rejected);
+  int get completedCount => countForStatus(RequestStatus.completed);
+
+  int countForStatus(RequestStatus target) =>
+      _requests.where((item) => item.status == target).length;
+
+  int countForFilter(RequestFilter filter) => switch (filter) {
+    RequestFilter.all => _requests.length,
+    RequestFilter.pending => pendingCount,
+    RequestFilter.accepted => acceptedCount,
+    RequestFilter.rejected => rejectedCount,
+    RequestFilter.completed => completedCount,
+  };
 
   /// Returns true when a pending request already exists for this skill and
   /// provider pair (prevents accidental duplicate local requests).
@@ -52,9 +77,13 @@ class RequestsController extends ChangeNotifier {
         _requests
             .where((item) => item.status == RequestStatus.accepted)
             .toList(growable: false),
-      RequestFilter.declined =>
+      RequestFilter.rejected =>
         _requests
-            .where((item) => item.status == RequestStatus.declined)
+            .where((item) => item.status == RequestStatus.rejected)
+            .toList(growable: false),
+      RequestFilter.completed =>
+        _requests
+            .where((item) => item.status == RequestStatus.completed)
             .toList(growable: false),
     };
   }
@@ -83,8 +112,14 @@ class RequestsController extends ChangeNotifier {
   Future<void> acceptRequest(String requestId) =>
       _updateStatus(requestId, RequestStatus.accepted);
 
-  Future<void> declineRequest(String requestId) =>
-      _updateStatus(requestId, RequestStatus.declined);
+  Future<void> rejectRequest(String requestId) =>
+      _updateStatus(requestId, RequestStatus.rejected);
+
+  Future<void> completeRequest(String requestId) =>
+      _updateStatus(requestId, RequestStatus.completed);
+
+  Future<void> reopenRequest(String requestId) =>
+      _updateStatus(requestId, RequestStatus.pending);
 
   Future<void> createRequest({
     required String skillName,
