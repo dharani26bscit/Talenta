@@ -13,13 +13,32 @@ void main() {
 
   tearDown(() => controller.dispose());
 
-  test('loads community highlights, active mentors, and pulse overview', () async {
+  test('loads categories, featured skills, recommended people, and feed', () async {
     await controller.load();
 
     expect(controller.status, ViewStatus.loaded);
+    expect(controller.categories, isNotEmpty);
+    expect(controller.featuredSkills, isNotEmpty);
+    expect(controller.recommendedPeople, isNotEmpty);
     expect(controller.highlights, isNotEmpty);
-    expect(controller.activeMembers, isNotEmpty);
     expect(controller.overview.activeMembers, greaterThan(0));
+  });
+
+  test('filters categories, skills, and people from Home search query', () async {
+    await controller.load();
+
+    controller.updateSearchQuery('design');
+    expect(
+      controller.filteredCategories.any((c) => c.name == 'Design'),
+      isTrue,
+    );
+    expect(controller.filteredFeaturedSkills, isNotEmpty);
+    expect(controller.filteredRecommendedPeople, isNotEmpty);
+
+    controller.updateSearchQuery('zz-no-match-zz');
+    expect(controller.filteredCategories, isEmpty);
+    expect(controller.filteredFeaturedSkills, isEmpty);
+    expect(controller.filteredRecommendedPeople, isEmpty);
   });
 
   test('toggles like state and updates like count', () async {

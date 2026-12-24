@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:talenta/app/app.dart';
 import 'package:talenta/app/app_dependencies.dart';
 import 'package:talenta/core/storage/in_memory_local_storage.dart';
+import 'package:talenta/features/explore/presentation/pages/explore_page.dart';
+import 'package:talenta/features/home/presentation/pages/home_page.dart';
 
 void main() {
   Finder navTab(String label) =>
@@ -25,16 +27,47 @@ void main() {
     expect(navTab('Requests'), findsOneWidget);
     expect(navTab('Profile'), findsOneWidget);
 
-    // Home tab is shown initially.
+    // Home screen displays branding, welcome, search, categories, and skills.
+    expect(find.text('Talenta'), findsOneWidget);
     expect(find.text('Welcome back, Alex'), findsOneWidget);
-    expect(find.text('Community Pulse'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(HomePage),
+        matching: find.byType(TextField),
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('Skill Categories'), findsOneWidget);
+
+    // Scroll Home to confirm Featured Skills and Recommended People render.
+    final homeScrollable = find.descendant(
+      of: find.byType(HomePage),
+      matching: find.byType(Scrollable),
+    ).first;
+    await tester.scrollUntilVisible(
+      find.text('Featured Skills'),
+      250,
+      scrollable: homeScrollable,
+    );
+    expect(find.text('Featured Skills'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text('Recommended People'),
+      250,
+      scrollable: homeScrollable,
+    );
+    expect(find.text('Recommended People'), findsOneWidget);
 
     // Go to Explorer and enter a search query.
+    final explorerSearch = find.descendant(
+      of: find.byType(ExplorePage),
+      matching: find.byType(TextField),
+    );
     await tester.tap(navTab('Explorer'));
     await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField), 'Material');
+    await tester.enterText(explorerSearch, 'Material');
     await tester.pump();
-    expect(find.text('Material 3 Design Systems'), findsOneWidget);
+    expect(find.text('Material 3 Design Systems'), findsWidgets);
 
     // Go to Requests, accept a pending request, verify badge decrements.
     await tester.tap(navTab('Requests'));
@@ -48,7 +81,7 @@ void main() {
     // Return to Explorer — search query MUST still be preserved without reset.
     await tester.tap(navTab('Explorer'));
     await tester.pumpAndSettle();
-    final searchField = tester.widget<TextField>(find.byType(TextField));
+    final searchField = tester.widget<TextField>(explorerSearch);
     expect(searchField.controller?.text, 'Material');
 
     // Switch to Profile and toggle Dark theme mode.

@@ -1,10 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/models/skill_category.dart';
 import '../../../../core/state/view_state.dart';
 import '../../domain/entities/highlight_item.dart';
 import '../../domain/repositories/home_repository.dart';
 
-/// Manages state and interactions for the community Feed screen.
+/// Manages state, inline search, and interactions for the Home screen.
 class HomeController extends ChangeNotifier {
   HomeController(this._repository);
 
@@ -13,18 +14,64 @@ class HomeController extends ChangeNotifier {
   ViewStatus _status = ViewStatus.initial;
   List<HighlightItem> _highlights = const [];
   List<CommunityMember> _activeMembers = const [];
+  List<SkillCategory> _categories = const [];
+  List<FeaturedSkill> _featuredSkills = const [];
+  List<RecommendedPerson> _recommendedPeople = const [];
   HomeOverview _overview = const HomeOverview(
     activeMembers: 0,
     savedItems: 0,
     weeklyPosts: 0,
   );
+  String _searchQuery = '';
   String? _errorMessage;
 
   ViewStatus get status => _status;
   List<HighlightItem> get highlights => _highlights;
   List<CommunityMember> get activeMembers => _activeMembers;
+  List<SkillCategory> get categories => _categories;
+  List<FeaturedSkill> get featuredSkills => _featuredSkills;
+  List<RecommendedPerson> get recommendedPeople => _recommendedPeople;
   HomeOverview get overview => _overview;
+  String get searchQuery => _searchQuery;
   String? get errorMessage => _errorMessage;
+
+  List<SkillCategory> get filteredCategories {
+    final query = _searchQuery.trim().toLowerCase();
+    if (query.isEmpty) return _categories;
+    return _categories
+        .where(
+          (cat) =>
+              cat.name.toLowerCase().contains(query) ||
+              cat.description.toLowerCase().contains(query),
+        )
+        .toList(growable: false);
+  }
+
+  List<FeaturedSkill> get filteredFeaturedSkills {
+    final query = _searchQuery.trim().toLowerCase();
+    if (query.isEmpty) return _featuredSkills;
+    return _featuredSkills
+        .where(
+          (item) =>
+              item.skill.name.toLowerCase().contains(query) ||
+              item.categoryName.toLowerCase().contains(query),
+        )
+        .toList(growable: false);
+  }
+
+  List<RecommendedPerson> get filteredRecommendedPeople {
+    final query = _searchQuery.trim().toLowerCase();
+    if (query.isEmpty) return _recommendedPeople;
+    return _recommendedPeople
+        .where(
+          (person) =>
+              person.name.toLowerCase().contains(query) ||
+              person.role.toLowerCase().contains(query) ||
+              person.company.toLowerCase().contains(query) ||
+              person.skills.any((s) => s.toLowerCase().contains(query)),
+        )
+        .toList(growable: false);
+  }
 
   Future<void> load() async {
     _status = ViewStatus.loading;
@@ -35,16 +82,28 @@ class HomeController extends ChangeNotifier {
       final results = await Future.wait([
         _repository.getHighlights(),
         _repository.getActiveMembers(),
+        _repository.getCategories(),
+        _repository.getFeaturedSkills(),
+        _repository.getRecommendedPeople(),
         _repository.getOverview(),
       ]);
       _highlights = results[0] as List<HighlightItem>;
       _activeMembers = results[1] as List<CommunityMember>;
-      _overview = results[2] as HomeOverview;
+      _categories = results[2] as List<SkillCategory>;
+      _featuredSkills = results[3] as List<FeaturedSkill>;
+      _recommendedPeople = results[4] as List<RecommendedPerson>;
+      _overview = results[5] as HomeOverview;
       _status = ViewStatus.loaded;
     } catch (error) {
       _errorMessage = error.toString();
       _status = ViewStatus.error;
     }
+    notifyListeners();
+  }
+
+  void updateSearchQuery(String query) {
+    if (_searchQuery == query) return;
+    _searchQuery = query;
     notifyListeners();
   }
 

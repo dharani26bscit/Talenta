@@ -1,4 +1,5 @@
 import '../../../../core/data/demo_data.dart';
+import '../../../../core/models/skill_category.dart';
 import '../../../../core/storage/local_storage_service.dart';
 import '../../domain/entities/highlight_item.dart';
 
@@ -25,6 +26,23 @@ class LocalHomeDataSource {
 
   Future<List<CommunityMember>> fetchActiveMembers() async =>
       DemoData.buildActiveMembers();
+
+  Future<List<SkillCategory>> fetchCategories() async => DemoData.categories;
+
+  Future<List<FeaturedSkill>> fetchFeaturedSkills() async {
+    return DemoData.skills
+        .take(6)
+        .map(
+          (skill) => FeaturedSkill(
+            skill: skill,
+            categoryName: DemoData.categoryById(skill.categoryId).name,
+          ),
+        )
+        .toList(growable: false);
+  }
+
+  Future<List<RecommendedPerson>> fetchRecommendedPeople() async =>
+      DemoData.mentors;
 
   Future<HomeOverview> fetchOverview() async => DemoData.buildOverview();
 

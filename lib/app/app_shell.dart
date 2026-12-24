@@ -4,6 +4,7 @@ import '../core/constants/app_strings.dart';
 import '../features/explore/presentation/pages/explore_page.dart';
 import '../features/home/presentation/pages/home_page.dart';
 import '../features/profile/presentation/pages/profile_page.dart';
+import '../features/requests/domain/entities/community_request.dart';
 import '../features/requests/presentation/pages/requests_page.dart';
 import 'app_dependencies.dart';
 
@@ -39,6 +40,20 @@ class _AppShellState extends State<AppShell> {
             controller: deps.homeController,
             savedCount: deps.exploreController.bookmarkedCount,
             onNavigateToExplore: () => _selectTab(1),
+            onCategorySelected: (category) {
+              deps.exploreController.selectCategory(category.name);
+              _selectTab(1);
+            },
+            onConnectPerson: (person) {
+              deps.requestsController.createRequest(
+                skillName: person.skills.first,
+                type: RequestType.connection,
+                message:
+                    'Would love to connect and learn more about ${person.skills.first}.',
+                senderName: person.name,
+                senderRole: person.role,
+              );
+            },
           );
         },
       ),

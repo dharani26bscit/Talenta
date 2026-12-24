@@ -1,4 +1,7 @@
-/// Represents a trending community discussion on the Feed screen.
+import '../../../../core/models/demo_user.dart';
+import '../../../../core/models/skill_category.dart';
+
+/// Represents a trending community discussion on the Home screen.
 class HighlightItem {
   const HighlightItem({
     required this.id,
@@ -75,3 +78,14 @@ class HomeOverview {
   final int savedItems;
   final int weeklyPosts;
 }
+
+/// Featured skill card projection combining [SkillItem] with its category name.
+class FeaturedSkill {
+  const FeaturedSkill({required this.skill, required this.categoryName});
+
+  final SkillItem skill;
+  final String categoryName;
+}
+
+/// Recommended person projection backed directly by [DemoUser].
+typedef RecommendedPerson = DemoUser;
