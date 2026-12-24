@@ -39,6 +39,13 @@ class ExploreController extends ChangeNotifier {
 
   int get totalCount => _allItems.length;
 
+  TalentItem? findByTitle(String title) {
+    final normalized = title.trim().toLowerCase();
+    return _allItems
+        .where((item) => item.title.trim().toLowerCase() == normalized)
+        .firstOrNull;
+  }
+
   bool get hasActiveFilters =>
       _searchQuery.trim().isNotEmpty ||
       _selectedCategory != AppStrings.exploreAllCategory ||

@@ -26,6 +26,7 @@ class HomePage extends StatefulWidget {
     required this.savedCount,
     this.onNavigateToExplore,
     this.onCategorySelected,
+    this.onSkillSelected,
     this.onConnectPerson,
   });
 
@@ -33,6 +34,7 @@ class HomePage extends StatefulWidget {
   final int savedCount;
   final VoidCallback? onNavigateToExplore;
   final ValueChanged<SkillCategory>? onCategorySelected;
+  final ValueChanged<FeaturedSkill>? onSkillSelected;
   final ValueChanged<RecommendedPerson>? onConnectPerson;
 
   @override
@@ -232,7 +234,9 @@ class _HomePageState extends State<HomePage> {
                   FeaturedSkillsSection(
                     skills: featuredSkills,
                     onSkillTap: (skill) {
-                      if (selectedCategory != null &&
+                      if (widget.onSkillSelected != null) {
+                        widget.onSkillSelected!(skill);
+                      } else if (selectedCategory != null &&
                           widget.onCategorySelected != null) {
                         widget.onCategorySelected!(selectedCategory);
                       } else {

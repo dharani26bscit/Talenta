@@ -4,6 +4,7 @@ import 'package:talenta/app/app.dart';
 import 'package:talenta/app/app_dependencies.dart';
 import 'package:talenta/core/storage/in_memory_local_storage.dart';
 import 'package:talenta/features/explore/presentation/pages/explore_page.dart';
+import 'package:talenta/features/explore/presentation/pages/skill_details_page.dart';
 import 'package:talenta/features/home/presentation/pages/home_page.dart';
 
 void main() {
@@ -138,5 +139,53 @@ void main() {
 
     final materialApp = tester.widget<MaterialApp>(find.byType(MaterialApp));
     expect(materialApp.themeMode, ThemeMode.dark);
+  });
+
+  testWidgets('tapping a skill card opens SkillDetailsPage and sends request', (
+    WidgetTester tester,
+  ) async {
+    final dependencies = AppDependencies.create(
+      storage: InMemoryLocalStorage(),
+    );
+    addTearDown(dependencies.dispose);
+
+    await tester.pumpWidget(TalentaApp(dependencies: dependencies));
+    await tester.pumpAndSettle();
+
+    final initialPending = dependencies.requestsController.pendingCount;
+
+    await tester.tap(navTab('Explorer'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Flutter Clean Architecture').last);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(SkillDetailsPage), findsOneWidget);
+    expect(find.text('Skill Details'), findsOneWidget);
+    expect(find.text('About this skill'), findsOneWidget);
+    expect(find.text('Skill Provider'), findsOneWidget);
+    expect(find.text('Maya Patel'), findsOneWidget);
+    expect(find.text('Intermediate'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text('Availability'),
+      200,
+      scrollable: find.descendant(
+        of: find.byType(SkillDetailsPage),
+        matching: find.byType(Scrollable),
+      ),
+    );
+    expect(find.text('Availability'), findsOneWidget);
+    expect(find.text('Tue & Thu · 7 PM'), findsOneWidget);
+    expect(find.text('Request Skill Sharing'), findsOneWidget);
+
+    await tester.tap(find.text('Request Skill Sharing'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Skill Sharing Requested'), findsOneWidget);
+    expect(
+      dependencies.requestsController.pendingCount,
+      initialPending + 1,
+    );
   });
 }

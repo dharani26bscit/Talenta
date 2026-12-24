@@ -1,7 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../core/constants/app_strings.dart';
+import '../features/explore/domain/entities/talent_item.dart';
 import '../features/explore/presentation/pages/explore_page.dart';
+import '../features/explore/presentation/pages/skill_details_page.dart';
 import '../features/home/presentation/pages/home_page.dart';
 import '../features/profile/presentation/pages/profile_page.dart';
 import '../features/requests/domain/entities/community_request.dart';
@@ -31,6 +33,17 @@ class _AppShellState extends State<AppShell> {
   void initState() {
     super.initState();
     final deps = widget.dependencies;
+    void handleRequestSkill(TalentItem item) {
+      deps.requestsController.createRequest(
+        skillName: item.title,
+        type: RequestType.mentorship,
+        message:
+            'Hi ${item.author}! I would love to learn ${item.title} (${item.skillLevel}) during ${item.availability}.',
+        senderName: item.author,
+        senderRole: item.authorRole,
+      );
+    }
+
     // Build the tab subtree list once so widgets are preserved across switches.
     _pages = [
       ListenableBuilder(
@@ -43,6 +56,25 @@ class _AppShellState extends State<AppShell> {
             onCategorySelected: (category) {
               deps.exploreController.selectCategory(category.name);
               _selectTab(1);
+            },
+            onSkillSelected: (featured) {
+              final match = deps.exploreController.findByTitle(
+                featured.skill.name,
+              );
+              if (match == null) {
+                deps.exploreController.selectCategory(featured.categoryName);
+                _selectTab(1);
+                return;
+              }
+              Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => SkillDetailsPage(
+                    item: match,
+                    exploreController: deps.exploreController,
+                    onRequestSkill: handleRequestSkill,
+                  ),
+                ),
+              );
             },
             onConnectPerson: (person) {
               deps.requestsController.createRequest(
@@ -59,16 +91,7 @@ class _AppShellState extends State<AppShell> {
       ),
       ExplorePage(
         controller: deps.exploreController,
-        onRequestSkill: (item) {
-          deps.requestsController.createRequest(
-            skillName: item.title,
-            type: RequestType.mentorship,
-            message:
-                'Hi ${item.author}! I would love to learn ${item.title} (${item.skillLevel}) during ${item.availability}.',
-            senderName: item.author,
-            senderRole: item.authorRole,
-          );
-        },
+        onRequestSkill: handleRequestSkill,
       ),
       RequestsPage(controller: deps.requestsController),
       ProfilePage(
