@@ -17,4 +17,8 @@ class HomeRepositoryImpl implements HomeRepository {
 
   @override
   Future<HomeOverview> getOverview() => _dataSource.fetchOverview();
+
+  @override
+  Future<void> setLikedIds(Set<String> likedIds) =>
+      _dataSource.saveLikedIds(likedIds);
 }

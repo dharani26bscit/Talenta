@@ -82,5 +82,10 @@ class ExploreController extends ChangeNotifier {
     updated[index] = current.copyWith(isBookmarked: !current.isBookmarked);
     _allItems = updated;
     notifyListeners();
+    final favoriteIds = _allItems
+        .where((item) => item.isBookmarked)
+        .map((item) => item.id)
+        .toSet();
+    _repository.setFavoriteIds(favoriteIds);
   }
 }

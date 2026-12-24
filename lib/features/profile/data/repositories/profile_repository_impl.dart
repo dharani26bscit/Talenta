@@ -14,4 +14,11 @@ class ProfileRepositoryImpl implements ProfileRepository {
   @override
   Future<void> setNotificationsEnabled(bool enabled) =>
       _dataSource.saveNotificationsEnabled(enabled);
+
+  @override
+  Future<void> updateProfile({
+    required String name,
+    required String role,
+    required String bio,
+  }) => _dataSource.saveProfileEdits(name: name, role: role, bio: bio);
 }

@@ -41,4 +41,21 @@ class ProfileController extends ChangeNotifier {
     _profile = current.copyWith(notificationsEnabled: enabled);
     notifyListeners();
   }
+
+  Future<void> updateProfile({
+    required String name,
+    required String role,
+    required String bio,
+  }) async {
+    final current = _profile;
+    if (current == null) return;
+
+    await _repository.updateProfile(name: name, role: role, bio: bio);
+    _profile = current.copyWith(
+      name: name.trim(),
+      role: role.trim(),
+      bio: bio.trim(),
+    );
+    notifyListeners();
+  }
 }

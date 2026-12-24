@@ -61,5 +61,10 @@ class HomeController extends ChangeNotifier {
     );
     _highlights = updated;
     notifyListeners();
+    final likedIds = _highlights
+        .where((item) => item.isLiked)
+        .map((item) => item.id)
+        .toSet();
+    _repository.setLikedIds(likedIds);
   }
 }

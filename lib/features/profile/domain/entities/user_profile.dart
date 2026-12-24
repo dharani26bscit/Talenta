@@ -1,4 +1,5 @@
-/// Represents the current member profile displayed in the Profile tab.
+/// Represents the current member profile with JSON serialization for local
+/// offline persistence.
 class UserProfile {
   const UserProfile({
     required this.name,
@@ -58,6 +59,31 @@ class UserProfile {
       skills: skills ?? this.skills,
       isVerified: isVerified ?? this.isVerified,
       notificationsEnabled: notificationsEnabled ?? this.notificationsEnabled,
+    );
+  }
+
+  Map<String, Object?> toJson() => {
+    'name': name,
+    'role': role,
+    'email': email,
+    'bio': bio,
+    'notificationsEnabled': notificationsEnabled,
+  };
+
+  UserProfile applyOverrides(Object? raw) {
+    if (raw is! Map) return this;
+    return copyWith(
+      name: raw['name'] is String && (raw['name'] as String).trim().isNotEmpty
+          ? raw['name'] as String
+          : name,
+      role: raw['role'] is String && (raw['role'] as String).trim().isNotEmpty
+          ? raw['role'] as String
+          : role,
+      email: raw['email'] is String ? raw['email'] as String : email,
+      bio: raw['bio'] is String ? raw['bio'] as String : bio,
+      notificationsEnabled: raw['notificationsEnabled'] is bool
+          ? raw['notificationsEnabled'] as bool
+          : notificationsEnabled,
     );
   }
 }

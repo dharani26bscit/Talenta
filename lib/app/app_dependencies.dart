@@ -1,3 +1,5 @@
+import '../core/storage/file_local_storage.dart';
+import '../core/storage/local_storage_service.dart';
 import '../core/theme/theme_controller.dart';
 import '../features/explore/data/datasources/local_explore_data_source.dart';
 import '../features/explore/data/repositories/explore_repository_impl.dart';
@@ -12,9 +14,10 @@ import '../features/requests/data/datasources/local_requests_data_source.dart';
 import '../features/requests/data/repositories/requests_repository_impl.dart';
 import '../features/requests/presentation/controllers/requests_controller.dart';
 
-/// Composition root assembling repositories and controllers for the app.
+/// Composition root assembling offline storage, repositories, and controllers.
 class AppDependencies {
   AppDependencies({
+    required this.storage,
     required this.themeController,
     required this.homeController,
     required this.exploreController,
@@ -22,16 +25,25 @@ class AppDependencies {
     required this.profileController,
   });
 
-  factory AppDependencies.create() {
-    final homeRepository = HomeRepositoryImpl(LocalHomeDataSource());
-    final exploreRepository = ExploreRepositoryImpl(LocalExploreDataSource());
-    final requestsRepository = RequestsRepositoryImpl(
-      LocalRequestsDataSource(),
+  factory AppDependencies.create({LocalStorageService? storage}) {
+    final localStorage = storage ?? FileLocalStorage();
+
+    final homeRepository = HomeRepositoryImpl(
+      LocalHomeDataSource(storage: localStorage),
     );
-    final profileRepository = ProfileRepositoryImpl(LocalProfileDataSource());
+    final exploreRepository = ExploreRepositoryImpl(
+      LocalExploreDataSource(storage: localStorage),
+    );
+    final requestsRepository = RequestsRepositoryImpl(
+      LocalRequestsDataSource(storage: localStorage),
+    );
+    final profileRepository = ProfileRepositoryImpl(
+      LocalProfileDataSource(storage: localStorage),
+    );
 
     return AppDependencies(
-      themeController: ThemeController(),
+      storage: localStorage,
+      themeController: ThemeController(storage: localStorage)..load(),
       homeController: HomeController(homeRepository)..load(),
       exploreController: ExploreController(exploreRepository)..load(),
       requestsController: RequestsController(requestsRepository)..load(),
@@ -39,6 +51,7 @@ class AppDependencies {
     );
   }
 
+  final LocalStorageService storage;
   final ThemeController themeController;
   final HomeController homeController;
   final ExploreController exploreController;

@@ -5,6 +5,7 @@ import '../../../../core/constants/app_strings.dart';
 import '../../../../core/state/view_state.dart';
 import '../../../../core/theme/theme_controller.dart';
 import '../../../../core/widgets/section_header.dart';
+import '../../domain/entities/user_profile.dart';
 import '../controllers/profile_controller.dart';
 import '../widgets/profile_header_card.dart';
 import '../widgets/settings_section.dart';
@@ -26,7 +27,24 @@ class ProfilePage extends StatelessWidget {
     final colorScheme = theme.colorScheme;
 
     return Scaffold(
-      appBar: AppBar(title: const Text(AppStrings.profileTitle)),
+      appBar: AppBar(
+        title: const Text(AppStrings.profileTitle),
+        actions: [
+          ListenableBuilder(
+            listenable: controller,
+            builder: (context, _) {
+              final profile = controller.profile;
+              if (profile == null) return const SizedBox.shrink();
+              return IconButton(
+                onPressed: () => _showEditProfileSheet(context, profile),
+                tooltip: 'Edit profile',
+                icon: const Icon(Icons.edit_outlined),
+              );
+            },
+          ),
+          const SizedBox(width: AppSpacing.xs),
+        ],
+      ),
       body: ListenableBuilder(
         listenable: Listenable.merge([controller, themeController]),
         builder: (context, _) {
@@ -136,5 +154,75 @@ class ProfilePage extends StatelessWidget {
         },
       ),
     );
+  }
+
+  Future<void> _showEditProfileSheet(
+    BuildContext context,
+    UserProfile profile,
+  ) async {
+    final nameController = TextEditingController(text: profile.name);
+    final roleController = TextEditingController(text: profile.role);
+    final bioController = TextEditingController(text: profile.bio);
+
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (sheetContext) {
+        return Padding(
+          padding: EdgeInsets.fromLTRB(
+            AppSpacing.md,
+            AppSpacing.sm,
+            AppSpacing.md,
+            MediaQuery.viewInsetsOf(sheetContext).bottom + AppSpacing.lg,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                'Edit Profile',
+                style: Theme.of(sheetContext).textTheme.titleLarge,
+              ),
+              const SizedBox(height: AppSpacing.md),
+              TextField(
+                controller: nameController,
+                decoration: const InputDecoration(labelText: 'Name'),
+              ),
+              const SizedBox(height: AppSpacing.sm + 4),
+              TextField(
+                controller: roleController,
+                decoration: const InputDecoration(labelText: 'Role'),
+              ),
+              const SizedBox(height: AppSpacing.sm + 4),
+              TextField(
+                controller: bioController,
+                maxLines: 3,
+                decoration: const InputDecoration(labelText: 'Bio'),
+              ),
+              const SizedBox(height: AppSpacing.md),
+              FilledButton(
+                onPressed: () {
+                  final nextName = nameController.text.trim();
+                  final nextRole = roleController.text.trim();
+                  if (nextName.isEmpty || nextRole.isEmpty) return;
+                  controller.updateProfile(
+                    name: nextName,
+                    role: nextRole,
+                    bio: bioController.text.trim(),
+                  );
+                  Navigator.pop(sheetContext);
+                },
+                child: const Text('Save changes'),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+
+    nameController.dispose();
+    roleController.dispose();
+    bioController.dispose();
   }
 }

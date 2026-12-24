@@ -10,4 +10,8 @@ class ExploreRepositoryImpl implements ExploreRepository {
 
   @override
   Future<List<TalentItem>> getItems() => _dataSource.fetchItems();
+
+  @override
+  Future<void> setFavoriteIds(Set<String> favoriteIds) =>
+      _dataSource.saveFavoriteIds(favoriteIds);
 }

@@ -1,9 +1,14 @@
 import '../../../../core/data/demo_data.dart';
+import '../../../../core/storage/local_storage_service.dart';
 import '../../domain/entities/user_profile.dart';
 
-/// Offline-first in-memory profile data source backed by [DemoData.currentUser].
+/// Offline-first profile data source seeded from [DemoData.currentUser] and
+/// persisted via [LocalStorageService].
 class LocalProfileDataSource {
-  UserProfile _profile = _fromDemoUser();
+  LocalProfileDataSource({this.storage});
+
+  final LocalStorageService? storage;
+  UserProfile? _profile;
 
   static UserProfile _fromDemoUser() {
     final user = DemoData.currentUser;
@@ -22,9 +27,39 @@ class LocalProfileDataSource {
     );
   }
 
-  Future<UserProfile> fetchProfile() async => _profile;
+  Future<UserProfile> _ensureLoaded() async {
+    if (_profile != null) return _profile!;
+    final base = _fromDemoUser();
+    final saved = await storage?.read(StorageKeys.userProfile);
+    _profile = base.applyOverrides(saved);
+    return _profile!;
+  }
+
+  Future<void> _persist() async {
+    final current = _profile;
+    if (current == null) return;
+    await storage?.write(StorageKeys.userProfile, current.toJson());
+  }
+
+  Future<UserProfile> fetchProfile() async => _ensureLoaded();
 
   Future<void> saveNotificationsEnabled(bool enabled) async {
-    _profile = _profile.copyWith(notificationsEnabled: enabled);
+    final current = await _ensureLoaded();
+    _profile = current.copyWith(notificationsEnabled: enabled);
+    await _persist();
+  }
+
+  Future<void> saveProfileEdits({
+    required String name,
+    required String role,
+    required String bio,
+  }) async {
+    final current = await _ensureLoaded();
+    _profile = current.copyWith(
+      name: name.trim(),
+      role: role.trim(),
+      bio: bio.trim(),
+    );
+    await _persist();
   }
 }

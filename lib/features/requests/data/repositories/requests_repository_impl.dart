@@ -14,4 +14,8 @@ class RequestsRepositoryImpl implements RequestsRepository {
   @override
   Future<void> updateStatus(String requestId, RequestStatus status) =>
       _dataSource.saveStatus(requestId, status);
+
+  @override
+  Future<void> addRequest(CommunityRequest request) =>
+      _dataSource.insertRequest(request);
 }

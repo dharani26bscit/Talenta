@@ -2,8 +2,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../core/constants/app_strings.dart';
+import '../../../../core/data/demo_data.dart';
 import '../../../../core/state/view_state.dart';
 import '../../../../core/widgets/empty_state_view.dart';
+import '../../domain/entities/community_request.dart';
 import '../controllers/requests_controller.dart';
 import '../widgets/request_card.dart';
 
@@ -18,7 +20,17 @@ class RequestsPage extends StatelessWidget {
     final theme = Theme.of(context);
 
     return Scaffold(
-      appBar: AppBar(title: const Text(AppStrings.requestsTitle)),
+      appBar: AppBar(
+        title: const Text(AppStrings.requestsTitle),
+        actions: [
+          IconButton(
+            onPressed: () => _showNewRequestSheet(context),
+            tooltip: 'New skill request',
+            icon: const Icon(Icons.add_circle_outline_rounded),
+          ),
+          const SizedBox(width: AppSpacing.xs),
+        ],
+      ),
       body: ListenableBuilder(
         listenable: controller,
         builder: (context, _) {
@@ -115,4 +127,109 @@ class RequestsPage extends StatelessWidget {
     RequestFilter.accepted => 'Accepted',
     RequestFilter.declined => 'Declined',
   };
+
+  Future<void> _showNewRequestSheet(BuildContext context) async {
+    final messageController = TextEditingController();
+    var selectedSkill = DemoData.skills.first;
+    var selectedType = RequestType.mentorship;
+
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (sheetContext) {
+        return StatefulBuilder(
+          builder: (sheetContext, setSheetState) {
+            return Padding(
+              padding: EdgeInsets.fromLTRB(
+                AppSpacing.md,
+                AppSpacing.sm,
+                AppSpacing.md,
+                MediaQuery.viewInsetsOf(sheetContext).bottom + AppSpacing.lg,
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    'New Skill Request',
+                    style: Theme.of(sheetContext).textTheme.titleLarge,
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                  DropdownButtonFormField<String>(
+                    initialValue: selectedSkill.id,
+                    decoration: const InputDecoration(labelText: 'Skill'),
+                    items: [
+                      for (final skill in DemoData.skills)
+                        DropdownMenuItem(
+                          value: skill.id,
+                          child: Text(skill.name),
+                        ),
+                    ],
+                    onChanged: (value) {
+                      if (value == null) return;
+                      setSheetState(() {
+                        selectedSkill = DemoData.skillById(value);
+                      });
+                    },
+                  ),
+                  const SizedBox(height: AppSpacing.sm + 4),
+                  SegmentedButton<RequestType>(
+                    segments: const [
+                      ButtonSegment(
+                        value: RequestType.mentorship,
+                        label: Text('Mentor'),
+                      ),
+                      ButtonSegment(
+                        value: RequestType.collaboration,
+                        label: Text('Collab'),
+                      ),
+                      ButtonSegment(
+                        value: RequestType.connection,
+                        label: Text('Connect'),
+                      ),
+                    ],
+                    selected: {selectedType},
+                    onSelectionChanged: (selection) {
+                      setSheetState(() {
+                        selectedType = selection.first;
+                      });
+                    },
+                  ),
+                  const SizedBox(height: AppSpacing.sm + 4),
+                  TextField(
+                    controller: messageController,
+                    maxLines: 3,
+                    decoration: const InputDecoration(
+                      labelText: 'Message',
+                      hintText: 'Share what you would like to work on...',
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                  FilledButton(
+                    onPressed: () {
+                      final message = messageController.text.trim();
+                      if (message.isEmpty) return;
+                      final currentUser = DemoData.currentUser;
+                      controller.createRequest(
+                        skillName: selectedSkill.name,
+                        type: selectedType,
+                        message: message,
+                        senderName: currentUser.name,
+                        senderRole: currentUser.role,
+                      );
+                      Navigator.pop(sheetContext);
+                    },
+                    child: const Text('Save request'),
+                  ),
+                ],
+              ),
+            );
+          },
+        );
+      },
+    );
+
+    messageController.dispose();
+  }
 }

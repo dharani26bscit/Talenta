@@ -1,6 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:talenta/app/app.dart';
+import 'package:talenta/app/app_dependencies.dart';
+import 'package:talenta/core/storage/in_memory_local_storage.dart';
 
 void main() {
   Finder navTab(String label) =>
@@ -9,7 +11,12 @@ void main() {
   testWidgets('navigates smoothly across all 4 tabs and preserves page state', (
     WidgetTester tester,
   ) async {
-    await tester.pumpWidget(const TalentaApp());
+    final dependencies = AppDependencies.create(
+      storage: InMemoryLocalStorage(),
+    );
+    addTearDown(dependencies.dispose);
+
+    await tester.pumpWidget(TalentaApp(dependencies: dependencies));
     await tester.pumpAndSettle();
 
     // All 4 navigation destinations exist.

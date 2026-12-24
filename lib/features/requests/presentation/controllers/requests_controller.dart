@@ -70,6 +70,35 @@ class RequestsController extends ChangeNotifier {
   Future<void> declineRequest(String requestId) =>
       _updateStatus(requestId, RequestStatus.declined);
 
+  Future<void> createRequest({
+    required String skillName,
+    required RequestType type,
+    required String message,
+    required String senderName,
+    required String senderRole,
+  }) async {
+    final parts = senderName.trim().split(RegExp(r'\s+'));
+    final initials = parts.isEmpty
+        ? '?'
+        : parts.length == 1
+        ? parts.first[0].toUpperCase()
+        : (parts.first[0] + parts.last[0]).toUpperCase();
+
+    final request = CommunityRequest(
+      id: 'req_${DateTime.now().microsecondsSinceEpoch}',
+      senderName: senderName.trim(),
+      senderRole: '$senderRole · $skillName',
+      senderInitials: initials,
+      type: type,
+      message: message.trim(),
+      timeAgo: 'Just now',
+    );
+
+    await _repository.addRequest(request);
+    _requests = [request, ..._requests];
+    notifyListeners();
+  }
+
   Future<void> _updateStatus(String requestId, RequestStatus newStatus) async {
     final index = _requests.indexWhere((item) => item.id == requestId);
     if (index == -1 || _requests[index].status == newStatus) return;
