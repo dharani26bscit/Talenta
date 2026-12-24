@@ -4,6 +4,7 @@ import '../../../../app/theme/app_spacing.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../../../../core/state/view_state.dart';
 import '../../../../core/widgets/empty_state_view.dart';
+import '../../../messages/presentation/controllers/messages_controller.dart';
 import '../../../requests/presentation/controllers/requests_controller.dart';
 import '../../domain/entities/talent_item.dart';
 import '../controllers/explore_controller.dart';
@@ -20,12 +21,14 @@ class ExplorePage extends StatefulWidget {
     super.key,
     required this.controller,
     this.requestsController,
+    this.messagesController,
     this.onRequestSkill,
     this.onViewRequests,
   });
 
   final ExploreController controller;
   final RequestsController? requestsController;
+  final MessagesController? messagesController;
   final ValueChanged<TalentItem>? onRequestSkill;
   final VoidCallback? onViewRequests;
 
@@ -255,6 +258,7 @@ class _ExplorePageState extends State<ExplorePage> {
           item: item,
           exploreController: widget.controller,
           requestsController: widget.requestsController,
+          messagesController: widget.messagesController,
           onRequestSkill: widget.onRequestSkill,
           onViewRequests: widget.onViewRequests,
         ),
@@ -268,6 +272,7 @@ class _ExplorePageState extends State<ExplorePage> {
         builder: (_) => FavoritesPage(
           exploreController: widget.controller,
           requestsController: widget.requestsController,
+          messagesController: widget.messagesController,
           onRequestSkill: widget.onRequestSkill,
           onViewRequests: widget.onViewRequests,
         ),

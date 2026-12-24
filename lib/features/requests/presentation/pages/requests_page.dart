@@ -6,6 +6,8 @@ import '../../../../core/constants/app_strings.dart';
 import '../../../../core/data/demo_data.dart';
 import '../../../../core/state/view_state.dart';
 import '../../../../core/widgets/empty_state_view.dart';
+import '../../../messages/presentation/controllers/messages_controller.dart';
+import '../../../messages/presentation/pages/user_profile_page.dart';
 import '../../domain/entities/community_request.dart';
 import '../controllers/requests_controller.dart';
 import '../widgets/request_card.dart';
@@ -13,9 +15,14 @@ import '../widgets/request_card.dart';
 /// Requests tab managing Pending, Accepted, Rejected, and Completed requests
 /// with live counts and offline local persistence.
 class RequestsPage extends StatelessWidget {
-  const RequestsPage({super.key, required this.controller});
+  const RequestsPage({
+    super.key,
+    required this.controller,
+    this.messagesController,
+  });
 
   final RequestsController controller;
+  final MessagesController? messagesController;
 
   @override
   Widget build(BuildContext context) {
@@ -123,6 +130,26 @@ class RequestsPage extends StatelessWidget {
                           final request = items[index];
                           return RequestCard(
                             request: request,
+                            onOpenProfile: messagesController == null
+                                ? null
+                                : () {
+                                    final user = DemoData.users
+                                        .where(
+                                          (u) => u.name == request.senderName,
+                                        )
+                                        .firstOrNull;
+                                    if (user == null) return;
+                                    Navigator.of(context).push(
+                                      MaterialPageRoute<void>(
+                                        builder: (_) => UserProfilePage(
+                                          user: user,
+                                          messagesController:
+                                              messagesController!,
+                                          requestsController: controller,
+                                        ),
+                                      ),
+                                    );
+                                  },
                             onAccept: () => _runTransition(
                               context,
                               () => controller.acceptRequest(request.id),

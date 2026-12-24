@@ -15,6 +15,7 @@ class RequestCard extends StatelessWidget {
     required this.onReject,
     required this.onComplete,
     required this.onReopen,
+    this.onOpenProfile,
   });
 
   final CommunityRequest request;
@@ -22,6 +23,7 @@ class RequestCard extends StatelessWidget {
   final VoidCallback onReject;
   final VoidCallback onComplete;
   final VoidCallback onReopen;
+  final VoidCallback? onOpenProfile;
 
   @override
   Widget build(BuildContext context) {
@@ -45,9 +47,12 @@ class RequestCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 // Header: Participant + Provider/Learner role + Status badge
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
+                InkWell(
+                  onTap: onOpenProfile,
+                  borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
                     AppAvatar(
                       initials: request.senderInitials,
                       radius: 21,
@@ -108,6 +113,7 @@ class RequestCard extends StatelessWidget {
                     const SizedBox(width: AppSpacing.sm),
                     _StatusBadge(status: request.status),
                   ],
+                ),
                 ),
                 const SizedBox(height: AppSpacing.sm + 4),
                 // Request details box: skill name, type, timestamp, message

@@ -25,7 +25,10 @@ class HomePage extends StatefulWidget {
     required this.controller,
     required this.savedCount,
     this.unreadNotifications = 0,
+    this.unreadMessages = 0,
     this.onOpenNotifications,
+    this.onOpenMessages,
+    this.onPersonSelected,
     this.onNavigateToExplore,
     this.onCategorySelected,
     this.onSkillSelected,
@@ -38,7 +41,10 @@ class HomePage extends StatefulWidget {
   final HomeController controller;
   final int savedCount;
   final int unreadNotifications;
+  final int unreadMessages;
   final VoidCallback? onOpenNotifications;
+  final VoidCallback? onOpenMessages;
+  final ValueChanged<RecommendedPerson>? onPersonSelected;
   final VoidCallback? onNavigateToExplore;
   final ValueChanged<SkillCategory>? onCategorySelected;
   final ValueChanged<FeaturedSkill>? onSkillSelected;
@@ -121,6 +127,22 @@ class _HomePageState extends State<HomePage> {
           ],
         ),
         actions: [
+          IconButton(
+            onPressed: widget.onOpenMessages,
+            tooltip: 'Messages',
+            icon: widget.unreadMessages > 0
+                ? Badge(
+                    label: Text('${widget.unreadMessages}'),
+                    child: Icon(
+                      Icons.chat_bubble_outline_rounded,
+                      color: colorScheme.onSurface,
+                    ),
+                  )
+                : Icon(
+                    Icons.chat_bubble_outline_rounded,
+                    color: colorScheme.onSurface,
+                  ),
+          ),
           IconButton(
             onPressed: widget.onOpenNotifications,
             tooltip: 'Notifications',
@@ -278,6 +300,9 @@ class _HomePageState extends State<HomePage> {
                   )) ...[
                     RecommendedPersonCard(
                       person: person,
+                      onTap: widget.onPersonSelected != null
+                          ? () => widget.onPersonSelected!(person)
+                          : null,
                       onConnect: () => _handleConnect(context, person),
                     ),
                     const SizedBox(height: AppSpacing.sm + 2),

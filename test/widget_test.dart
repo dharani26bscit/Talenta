@@ -9,6 +9,9 @@ import 'package:talenta/features/explore/presentation/pages/explore_page.dart';
 import 'package:talenta/features/explore/presentation/pages/favorites_page.dart';
 import 'package:talenta/features/explore/presentation/pages/skill_details_page.dart';
 import 'package:talenta/features/home/presentation/pages/home_page.dart';
+import 'package:talenta/features/messages/presentation/pages/chat_page.dart';
+import 'package:talenta/features/messages/presentation/pages/messages_page.dart';
+import 'package:talenta/features/messages/presentation/pages/user_profile_page.dart';
 import 'package:talenta/features/notifications/presentation/pages/notifications_page.dart';
 import 'package:talenta/features/profile/presentation/pages/edit_profile_page.dart';
 
@@ -514,5 +517,56 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(WelcomePage), findsNothing);
     expect(await storage.read(StorageKeys.demoAuthSignedIn), isTrue);
+  });
+
+  testWidgets('local demo chat and user profile flow work cleanly', (
+    WidgetTester tester,
+  ) async {
+    final storage = InMemoryLocalStorage();
+    final dependencies = AppDependencies.create(
+      storage: storage,
+      initialSignedIn: true,
+    );
+    addTearDown(dependencies.dispose);
+
+    await tester.pumpWidget(TalentaApp(dependencies: dependencies));
+    await tester.pumpAndSettle();
+
+    // Open Messages screen from Home AppBar.
+    await tester.tap(find.byTooltip('Messages'));
+    await tester.pumpAndSettle();
+    expect(find.byType(MessagesPage), findsOneWidget);
+    expect(find.text('Maya Patel'), findsOneWidget);
+
+    // Open Maya Patel conversation.
+    await tester.tap(find.text('Maya Patel'));
+    await tester.pumpAndSettle();
+    expect(find.byType(ChatPage), findsOneWidget);
+
+    // Send a demo message and wait for local auto-reply.
+    await tester.enterText(
+      find.descendant(
+        of: find.byType(ChatPage),
+        matching: find.byType(TextField),
+      ),
+      'Hello Maya, thanks for the tips!',
+    );
+    await tester.tap(find.byTooltip('Send message'));
+    await tester.pump();
+    expect(find.text('Hello Maya, thanks for the tips!'), findsOneWidget);
+
+    await tester.pump(const Duration(milliseconds: 700));
+    await tester.pumpAndSettle();
+
+    final savedConvs =
+        await storage.read(StorageKeys.chatConversations) as List<Object?>;
+    expect(savedConvs, isNotEmpty);
+
+    // Open Maya's profile from the Chat AppBar.
+    await tester.tap(find.byTooltip('View profile'));
+    await tester.pumpAndSettle();
+    expect(find.byType(UserProfilePage), findsOneWidget);
+    expect(find.text('Staff Flutter Developer · Cloudbeam'), findsOneWidget);
+    expect(find.text('Message'), findsOneWidget);
   });
 }

@@ -7,6 +7,7 @@ abstract final class StorageKeys {
   static const String userProfile = 'user_profile';
   static const String readNotificationIds = 'read_notification_ids';
   static const String demoAuthSignedIn = 'demo_auth_signed_in';
+  static const String chatConversations = 'chat_conversations';
 }
 
 /// Minimal key-value JSON storage contract for offline-first persistence.

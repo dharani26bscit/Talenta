@@ -11,10 +11,12 @@ class RecommendedPersonCard extends StatelessWidget {
     super.key,
     required this.person,
     required this.onConnect,
+    this.onTap,
   });
 
   final RecommendedPerson person;
   final VoidCallback onConnect;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -22,9 +24,13 @@ class RecommendedPersonCard extends StatelessWidget {
     final colorScheme = theme.colorScheme;
 
     return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.md),
-        child: Column(
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.md),
+          child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
@@ -136,6 +142,7 @@ class RecommendedPersonCard extends StatelessWidget {
             ),
           ],
         ),
+      ),
       ),
     );
   }

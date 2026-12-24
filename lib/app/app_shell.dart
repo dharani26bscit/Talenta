@@ -6,6 +6,8 @@ import '../features/explore/presentation/pages/explore_page.dart';
 import '../features/explore/presentation/pages/favorites_page.dart';
 import '../features/explore/presentation/pages/skill_details_page.dart';
 import '../features/home/presentation/pages/home_page.dart';
+import '../features/messages/presentation/pages/messages_page.dart';
+import '../features/messages/presentation/pages/user_profile_page.dart';
 import '../features/notifications/presentation/pages/notifications_page.dart';
 import '../features/profile/presentation/pages/profile_page.dart';
 import '../features/requests/domain/entities/community_request.dart';
@@ -53,9 +55,21 @@ class _AppShellState extends State<AppShell> {
           builder: (_) => FavoritesPage(
             exploreController: deps.exploreController,
             requestsController: deps.requestsController,
+            messagesController: deps.messagesController,
             onRequestSkill: handleRequestSkill,
             onExploreMore: () => _selectTab(1),
             onViewRequests: () => _selectTab(2),
+          ),
+        ),
+      );
+    }
+
+    void openMessages() {
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => MessagesPage(
+            controller: deps.messagesController,
+            requestsController: deps.requestsController,
           ),
         ),
       );
@@ -76,13 +90,38 @@ class _AppShellState extends State<AppShell> {
         listenable: Listenable.merge([
           deps.exploreController,
           deps.notificationsController,
+          deps.messagesController,
         ]),
         builder: (context, _) {
           return HomePage(
             controller: deps.homeController,
             savedCount: deps.exploreController.bookmarkedCount,
             unreadNotifications: deps.notificationsController.unreadCount,
+            unreadMessages: deps.messagesController.totalUnreadCount,
             onOpenNotifications: openNotifications,
+            onOpenMessages: openMessages,
+            onPersonSelected: (person) {
+              Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => UserProfilePage(
+                    user: person,
+                    messagesController: deps.messagesController,
+                    requestsController: deps.requestsController,
+                    onRequestSkill: () {
+                      deps.requestsController.createRequest(
+                        skillName: person.skills.first,
+                        providerName: person.name,
+                        type: RequestType.connection,
+                        message:
+                            'Would love to connect and learn more about ${person.skills.first}.',
+                        senderName: person.name,
+                        senderRole: person.role,
+                      );
+                    },
+                  ),
+                ),
+              );
+            },
             onNavigateToExplore: () => _selectTab(1),
             onOpenFavorites: openFavorites,
             onCategorySelected: (category) {
@@ -114,6 +153,7 @@ class _AppShellState extends State<AppShell> {
                     item: match,
                     exploreController: deps.exploreController,
                     requestsController: deps.requestsController,
+                    messagesController: deps.messagesController,
                     onRequestSkill: handleRequestSkill,
                     onViewRequests: () => _selectTab(2),
                   ),
@@ -123,6 +163,7 @@ class _AppShellState extends State<AppShell> {
             onConnectPerson: (person) {
               deps.requestsController.createRequest(
                 skillName: person.skills.first,
+                providerName: person.name,
                 type: RequestType.connection,
                 message:
                     'Would love to connect and learn more about ${person.skills.first}.',
@@ -136,10 +177,14 @@ class _AppShellState extends State<AppShell> {
       ExplorePage(
         controller: deps.exploreController,
         requestsController: deps.requestsController,
+        messagesController: deps.messagesController,
         onRequestSkill: handleRequestSkill,
         onViewRequests: () => _selectTab(2),
       ),
-      RequestsPage(controller: deps.requestsController),
+      RequestsPage(
+        controller: deps.requestsController,
+        messagesController: deps.messagesController,
+      ),
       ProfilePage(
         controller: deps.profileController,
         themeController: deps.themeController,

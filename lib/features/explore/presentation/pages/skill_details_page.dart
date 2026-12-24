@@ -4,7 +4,10 @@ import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../core/widgets/app_avatar.dart';
 import '../../../../core/widgets/category_style.dart';
+import '../../../messages/presentation/controllers/messages_controller.dart';
+import '../../../messages/presentation/pages/user_profile_page.dart';
 import '../../../requests/presentation/controllers/requests_controller.dart';
+import '../../../../core/data/demo_data.dart';
 import '../../domain/entities/talent_item.dart';
 import '../controllers/explore_controller.dart';
 
@@ -16,6 +19,7 @@ class SkillDetailsPage extends StatefulWidget {
     required this.item,
     required this.exploreController,
     this.requestsController,
+    this.messagesController,
     this.onRequestSkill,
     this.onViewRequests,
   });
@@ -23,6 +27,7 @@ class SkillDetailsPage extends StatefulWidget {
   final TalentItem item;
   final ExploreController exploreController;
   final RequestsController? requestsController;
+  final MessagesController? messagesController;
   final ValueChanged<TalentItem>? onRequestSkill;
   final VoidCallback? onViewRequests;
 
@@ -228,9 +233,30 @@ class _SkillDetailsPageState extends State<SkillDetailsPage> {
               Text('Skill Provider', style: theme.textTheme.titleMedium),
               const SizedBox(height: AppSpacing.sm),
               Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(AppSpacing.md + 2),
-                  child: Column(
+                clipBehavior: Clip.antiAlias,
+                child: InkWell(
+                  onTap: widget.messagesController == null
+                      ? null
+                      : () {
+                          final provider = DemoData.users
+                              .where((u) => u.name == currentItem.author)
+                              .firstOrNull;
+                          if (provider == null) return;
+                          Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => UserProfilePage(
+                                user: provider,
+                                messagesController: widget.messagesController!,
+                                requestsController: widget.requestsController,
+                                onRequestSkill: () =>
+                                    widget.onRequestSkill?.call(currentItem),
+                              ),
+                            ),
+                          );
+                        },
+                  child: Padding(
+                    padding: const EdgeInsets.all(AppSpacing.md + 2),
+                    child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Row(
@@ -291,6 +317,7 @@ class _SkillDetailsPageState extends State<SkillDetailsPage> {
                       ),
                     ],
                   ),
+                ),
                 ),
               ),
               const SizedBox(height: AppSpacing.lg),

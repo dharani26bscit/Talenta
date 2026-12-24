@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../core/widgets/empty_state_view.dart';
+import '../../../messages/presentation/controllers/messages_controller.dart';
 import '../../../requests/presentation/controllers/requests_controller.dart';
 import '../../domain/entities/talent_item.dart';
 import '../controllers/explore_controller.dart';
@@ -14,6 +15,7 @@ class FavoritesPage extends StatelessWidget {
     super.key,
     required this.exploreController,
     this.requestsController,
+    this.messagesController,
     this.onRequestSkill,
     this.onExploreMore,
     this.onViewRequests,
@@ -21,6 +23,7 @@ class FavoritesPage extends StatelessWidget {
 
   final ExploreController exploreController;
   final RequestsController? requestsController;
+  final MessagesController? messagesController;
   final ValueChanged<TalentItem>? onRequestSkill;
   final VoidCallback? onExploreMore;
   final VoidCallback? onViewRequests;
@@ -72,6 +75,7 @@ class FavoritesPage extends StatelessWidget {
                       item: item,
                       exploreController: exploreController,
                       requestsController: requestsController,
+                      messagesController: messagesController,
                       onRequestSkill: onRequestSkill,
                       onViewRequests: onViewRequests,
                     ),
