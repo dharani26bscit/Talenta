@@ -5,6 +5,7 @@ abstract final class StorageKeys {
   static const String favoriteCircleIds = 'favorite_circle_ids';
   static const String skillRequests = 'skill_requests';
   static const String userProfile = 'user_profile';
+  static const String readNotificationIds = 'read_notification_ids';
 }
 
 /// Minimal key-value JSON storage contract for offline-first persistence.

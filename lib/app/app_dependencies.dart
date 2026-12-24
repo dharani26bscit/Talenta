@@ -7,6 +7,9 @@ import '../features/explore/presentation/controllers/explore_controller.dart';
 import '../features/home/data/datasources/local_home_data_source.dart';
 import '../features/home/data/repositories/home_repository_impl.dart';
 import '../features/home/presentation/controllers/home_controller.dart';
+import '../features/notifications/data/datasources/local_notifications_data_source.dart';
+import '../features/notifications/data/repositories/notifications_repository_impl.dart';
+import '../features/notifications/presentation/controllers/notifications_controller.dart';
 import '../features/profile/data/datasources/local_profile_data_source.dart';
 import '../features/profile/data/repositories/profile_repository_impl.dart';
 import '../features/profile/presentation/controllers/profile_controller.dart';
@@ -22,6 +25,7 @@ class AppDependencies {
     required this.homeController,
     required this.exploreController,
     required this.requestsController,
+    required this.notificationsController,
     required this.profileController,
   });
 
@@ -37,6 +41,9 @@ class AppDependencies {
     final requestsRepository = RequestsRepositoryImpl(
       LocalRequestsDataSource(storage: localStorage),
     );
+    final notificationsRepository = NotificationsRepositoryImpl(
+      LocalNotificationsDataSource(storage: localStorage),
+    );
     final profileRepository = ProfileRepositoryImpl(
       LocalProfileDataSource(storage: localStorage),
     );
@@ -47,6 +54,9 @@ class AppDependencies {
       homeController: HomeController(homeRepository)..load(),
       exploreController: ExploreController(exploreRepository)..load(),
       requestsController: RequestsController(requestsRepository)..load(),
+      notificationsController: NotificationsController(
+        notificationsRepository,
+      )..load(),
       profileController: ProfileController(profileRepository)..load(),
     );
   }
@@ -56,6 +66,7 @@ class AppDependencies {
   final HomeController homeController;
   final ExploreController exploreController;
   final RequestsController requestsController;
+  final NotificationsController notificationsController;
   final ProfileController profileController;
 
   void dispose() {
@@ -63,6 +74,7 @@ class AppDependencies {
     homeController.dispose();
     exploreController.dispose();
     requestsController.dispose();
+    notificationsController.dispose();
     profileController.dispose();
   }
 }

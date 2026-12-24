@@ -8,6 +8,7 @@ import 'package:talenta/features/explore/presentation/pages/explore_page.dart';
 import 'package:talenta/features/explore/presentation/pages/favorites_page.dart';
 import 'package:talenta/features/explore/presentation/pages/skill_details_page.dart';
 import 'package:talenta/features/home/presentation/pages/home_page.dart';
+import 'package:talenta/features/notifications/presentation/pages/notifications_page.dart';
 import 'package:talenta/features/profile/presentation/pages/edit_profile_page.dart';
 
 void main() {
@@ -408,5 +409,40 @@ void main() {
     final updatedFavorites =
         await storage.read(StorageKeys.favoriteCircleIds) as List<Object?>;
     expect(updatedFavorites, isNot(contains('t5')));
+  });
+
+  testWidgets('notifications screen supports read/unread and persistence', (
+    WidgetTester tester,
+  ) async {
+    final storage = InMemoryLocalStorage();
+    final dependencies = AppDependencies.create(storage: storage);
+    addTearDown(dependencies.dispose);
+
+    await tester.pumpWidget(TalentaApp(dependencies: dependencies));
+    await tester.pumpAndSettle();
+
+    // Open Notifications from the Home bell icon button.
+    await tester.tap(find.byTooltip('Notifications'));
+    await tester.pumpAndSettle();
+    expect(find.byType(NotificationsPage), findsOneWidget);
+    expect(find.text('4 unread notifications'), findsOneWidget);
+
+    // Mark the first unread notification as read.
+    await tester.tap(find.byTooltip('Mark as read').first);
+    await tester.pump();
+    expect(find.text('3 unread notifications'), findsOneWidget);
+
+    // Mark all read and confirm storage persists every read ID.
+    await tester.tap(find.text('Mark all read'));
+    await tester.pump();
+    expect(find.text('All caught up — no unread notifications'), findsOneWidget);
+
+    await tester.tap(find.text('Unread (0)'));
+    await tester.pump();
+    expect(find.text('No unread notifications'), findsOneWidget);
+
+    final savedReadIds =
+        await storage.read(StorageKeys.readNotificationIds) as List<Object?>;
+    expect(savedReadIds.length, 8);
   });
 }

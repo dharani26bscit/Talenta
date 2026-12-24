@@ -24,6 +24,8 @@ class HomePage extends StatefulWidget {
     super.key,
     required this.controller,
     required this.savedCount,
+    this.unreadNotifications = 0,
+    this.onOpenNotifications,
     this.onNavigateToExplore,
     this.onCategorySelected,
     this.onSkillSelected,
@@ -35,6 +37,8 @@ class HomePage extends StatefulWidget {
 
   final HomeController controller;
   final int savedCount;
+  final int unreadNotifications;
+  final VoidCallback? onOpenNotifications;
   final VoidCallback? onNavigateToExplore;
   final ValueChanged<SkillCategory>? onCategorySelected;
   final ValueChanged<FeaturedSkill>? onSkillSelected;
@@ -118,12 +122,20 @@ class _HomePageState extends State<HomePage> {
         ),
         actions: [
           IconButton(
-            onPressed: () {},
+            onPressed: widget.onOpenNotifications,
             tooltip: 'Notifications',
-            icon: Icon(
-              Icons.notifications_none_rounded,
-              color: colorScheme.onSurface,
-            ),
+            icon: widget.unreadNotifications > 0
+                ? Badge(
+                    label: Text('${widget.unreadNotifications}'),
+                    child: Icon(
+                      Icons.notifications_none_rounded,
+                      color: colorScheme.onSurface,
+                    ),
+                  )
+                : Icon(
+                    Icons.notifications_none_rounded,
+                    color: colorScheme.onSurface,
+                  ),
           ),
           const SizedBox(width: AppSpacing.xs),
         ],

@@ -6,6 +6,7 @@ import '../features/explore/presentation/pages/explore_page.dart';
 import '../features/explore/presentation/pages/favorites_page.dart';
 import '../features/explore/presentation/pages/skill_details_page.dart';
 import '../features/home/presentation/pages/home_page.dart';
+import '../features/notifications/presentation/pages/notifications_page.dart';
 import '../features/profile/presentation/pages/profile_page.dart';
 import '../features/requests/domain/entities/community_request.dart';
 import '../features/requests/presentation/pages/requests_page.dart';
@@ -60,14 +61,28 @@ class _AppShellState extends State<AppShell> {
       );
     }
 
+    void openNotifications() {
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) =>
+              NotificationsPage(controller: deps.notificationsController),
+        ),
+      );
+    }
+
     // Build the tab subtree list once so widgets are preserved across switches.
     _pages = [
       ListenableBuilder(
-        listenable: deps.exploreController,
+        listenable: Listenable.merge([
+          deps.exploreController,
+          deps.notificationsController,
+        ]),
         builder: (context, _) {
           return HomePage(
             controller: deps.homeController,
             savedCount: deps.exploreController.bookmarkedCount,
+            unreadNotifications: deps.notificationsController.unreadCount,
+            onOpenNotifications: openNotifications,
             onNavigateToExplore: () => _selectTab(1),
             onOpenFavorites: openFavorites,
             onCategorySelected: (category) {
