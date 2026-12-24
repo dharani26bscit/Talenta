@@ -2,10 +2,11 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/constants/app_strings.dart';
 import '../../../../core/state/view_state.dart';
+import '../../../../core/utils/local_search_matcher.dart';
 import '../../domain/entities/talent_item.dart';
 import '../../domain/repositories/explore_repository.dart';
 
-/// Manages filtering, searching, and bookmark state for the Explore screen.
+/// Manages instant local search, category filtering, and favorites on Explorer.
 class ExploreController extends ChangeNotifier {
   ExploreController(this._repository);
 
@@ -22,6 +23,10 @@ class ExploreController extends ChangeNotifier {
   String get searchQuery => _searchQuery;
   String? get errorMessage => _errorMessage;
 
+  bool get hasActiveFilters =>
+      _searchQuery.trim().isNotEmpty ||
+      _selectedCategory != AppStrings.exploreAllCategory;
+
   int get bookmarkedCount =>
       _allItems.where((item) => item.isBookmarked).length;
 
@@ -31,21 +36,20 @@ class ExploreController extends ChangeNotifier {
   }
 
   List<TalentItem> get filteredItems {
-    final normalizedQuery = _searchQuery.trim().toLowerCase();
-
     return _allItems.where((item) {
       final matchesCategory =
           _selectedCategory == AppStrings.exploreAllCategory ||
           item.category == _selectedCategory;
       if (!matchesCategory) return false;
 
-      if (normalizedQuery.isEmpty) return true;
-      return item.title.toLowerCase().contains(normalizedQuery) ||
-          item.category.toLowerCase().contains(normalizedQuery) ||
-          item.description.toLowerCase().contains(normalizedQuery) ||
-          item.author.toLowerCase().contains(normalizedQuery) ||
-          item.skillLevel.toLowerCase().contains(normalizedQuery) ||
-          item.availability.toLowerCase().contains(normalizedQuery);
+      return LocalSearchMatcher.matches(_searchQuery, [
+        item.title,
+        item.category,
+        item.author,
+        item.description,
+        item.skillLevel,
+        item.availability,
+      ]);
     }).toList(growable: false);
   }
 
@@ -73,6 +77,13 @@ class ExploreController extends ChangeNotifier {
   void updateSearchQuery(String query) {
     if (_searchQuery == query) return;
     _searchQuery = query;
+    notifyListeners();
+  }
+
+  void clearFilters() {
+    if (!hasActiveFilters) return;
+    _searchQuery = '';
+    _selectedCategory = AppStrings.exploreAllCategory;
     notifyListeners();
   }
 

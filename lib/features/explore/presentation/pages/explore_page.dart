@@ -65,16 +65,17 @@ class _ExplorePageState extends State<ExplorePage> {
           }
 
           final items = widget.controller.filteredItems;
+          final query = widget.controller.searchQuery.trim();
+          final resultSummary = query.isNotEmpty
+              ? '${items.length} ${items.length == 1 ? 'result' : 'results'} for "$query"'
+              : '${items.length} ${items.length == 1 ? 'skill' : 'skills'} available from verified mentors';
 
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-                child: Text(
-                  '${items.length} ${items.length == 1 ? 'skill' : 'skills'} available from verified mentors',
-                  style: theme.textTheme.bodyMedium,
-                ),
+                child: Text(resultSummary, style: theme.textTheme.bodyMedium),
               ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(
@@ -88,7 +89,7 @@ class _ExplorePageState extends State<ExplorePage> {
                   onChanged: widget.controller.updateSearchQuery,
                   textInputAction: TextInputAction.search,
                   decoration: InputDecoration(
-                    hintText: 'Search skill, provider, or level...',
+                    hintText: 'Search skills, categories, or providers...',
                     prefixIcon: Icon(
                       Icons.search_rounded,
                       color: theme.colorScheme.primary,
@@ -114,10 +115,22 @@ class _ExplorePageState extends State<ExplorePage> {
               const SizedBox(height: AppSpacing.sm + 4),
               Expanded(
                 child: items.isEmpty
-                    ? const EmptyStateView(
+                    ? EmptyStateView(
                         icon: Icons.search_off_rounded,
-                        title: AppStrings.exploreEmptyTitle,
-                        subtitle: AppStrings.exploreEmptySubtitle,
+                        title: query.isNotEmpty
+                            ? 'No results for "$query"'
+                            : AppStrings.exploreEmptyTitle,
+                        subtitle:
+                            'Try searching by skill name, category, or provider name.',
+                        actionLabel: widget.controller.hasActiveFilters
+                            ? 'Reset search'
+                            : null,
+                        onAction: widget.controller.hasActiveFilters
+                            ? () {
+                                _searchController.clear();
+                                widget.controller.clearFilters();
+                              }
+                            : null,
                       )
                     : ListView.separated(
                         key: const PageStorageKey('explorer_list_scroll'),

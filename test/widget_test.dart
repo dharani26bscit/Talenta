@@ -83,6 +83,16 @@ void main() {
     );
     await tester.tap(navTab('Explorer'));
     await tester.pumpAndSettle();
+    // Search with no matches shows proper empty state with Reset search action.
+    await tester.enterText(explorerSearch, 'unmatched-term');
+    await tester.pump();
+    expect(find.text('No results for "unmatched-term"'), findsOneWidget);
+    expect(find.text('Reset search'), findsOneWidget);
+    await tester.tap(find.text('Reset search'));
+    await tester.pump();
+    expect(find.text('Material 3 Design Systems'), findsWidgets);
+
+    // Re-enter query to verify state preservation across tab switches.
     await tester.enterText(explorerSearch, 'Material');
     await tester.pump();
     expect(find.text('Material 3 Design Systems'), findsWidgets);

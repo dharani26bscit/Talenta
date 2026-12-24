@@ -2,10 +2,11 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/models/skill_category.dart';
 import '../../../../core/state/view_state.dart';
+import '../../../../core/utils/local_search_matcher.dart';
 import '../../domain/entities/highlight_item.dart';
 import '../../domain/repositories/home_repository.dart';
 
-/// Manages state, category selection, inline search, and likes on Home.
+/// Manages state, category selection, instant local search, and likes on Home.
 class HomeController extends ChangeNotifier {
   HomeController(this._repository);
 
@@ -44,19 +45,17 @@ class HomeController extends ChangeNotifier {
   }
 
   List<SkillCategory> get filteredCategories {
-    final query = _searchQuery.trim().toLowerCase();
-    if (query.isEmpty) return _categories;
     return _categories
         .where(
-          (cat) =>
-              cat.name.toLowerCase().contains(query) ||
-              cat.description.toLowerCase().contains(query),
+          (cat) => LocalSearchMatcher.matches(_searchQuery, [
+            cat.name,
+            cat.description,
+          ]),
         )
         .toList(growable: false);
   }
 
   List<FeaturedSkill> get filteredFeaturedSkills {
-    final query = _searchQuery.trim().toLowerCase();
     final activeCat = selectedCategory?.name.toLowerCase();
 
     return _featuredSkills
@@ -65,15 +64,16 @@ class HomeController extends ChangeNotifier {
               item.categoryName.toLowerCase() != activeCat) {
             return false;
           }
-          if (query.isEmpty) return true;
-          return item.skill.name.toLowerCase().contains(query) ||
-              item.categoryName.toLowerCase().contains(query);
+          return LocalSearchMatcher.matches(_searchQuery, [
+            item.skill.name,
+            item.categoryName,
+            item.skill.levelLabel,
+          ]);
         })
         .toList(growable: false);
   }
 
   List<RecommendedPerson> get filteredRecommendedPeople {
-    final query = _searchQuery.trim().toLowerCase();
     final activeCat = selectedCategory?.name.toLowerCase();
 
     return _recommendedPeople
@@ -82,20 +82,29 @@ class HomeController extends ChangeNotifier {
               !person.skills.any((s) => s.toLowerCase() == activeCat)) {
             return false;
           }
-          if (query.isEmpty) return true;
-          return person.name.toLowerCase().contains(query) ||
-              person.role.toLowerCase().contains(query) ||
-              person.company.toLowerCase().contains(query) ||
-              person.skills.any((s) => s.toLowerCase().contains(query));
+          return LocalSearchMatcher.matches(_searchQuery, [
+            person.name,
+            person.role,
+            person.company,
+            ...person.skills,
+          ]);
         })
         .toList(growable: false);
   }
 
   List<HighlightItem> get filteredHighlights {
     final activeCat = selectedCategory?.name.toLowerCase();
-    if (activeCat == null) return _highlights;
     return _highlights
-        .where((item) => item.tag.toLowerCase() == activeCat)
+        .where((item) {
+          if (activeCat != null && item.tag.toLowerCase() != activeCat) {
+            return false;
+          }
+          return LocalSearchMatcher.matches(_searchQuery, [
+            item.title,
+            item.tag,
+            item.authorName,
+          ]);
+        })
         .toList(growable: false);
   }
 
@@ -138,6 +147,13 @@ class HomeController extends ChangeNotifier {
   void updateSearchQuery(String query) {
     if (_searchQuery == query) return;
     _searchQuery = query;
+    notifyListeners();
+  }
+
+  void clearSearchAndFilters() {
+    if (_searchQuery.isEmpty && _selectedCategoryId == null) return;
+    _searchQuery = '';
+    _selectedCategoryId = null;
     notifyListeners();
   }
 

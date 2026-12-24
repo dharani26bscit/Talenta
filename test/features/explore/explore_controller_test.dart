@@ -51,6 +51,19 @@ void main() {
       controller.filteredItems.every((item) => item.skillLevel == 'Beginner'),
       isTrue,
     );
+
+    // Multi-word search across provider name + category.
+    controller.updateSearchQuery('maya coding');
+    expect(controller.filteredItems.length, 1);
+    expect(controller.filteredItems.first.title, 'Flutter Clean Architecture');
+
+    // Resetting clears both query and category filter.
+    controller.selectCategory('Music');
+    expect(controller.filteredItems, isEmpty);
+    controller.clearFilters();
+    expect(controller.searchQuery, isEmpty);
+    expect(controller.selectedCategory, 'All');
+    expect(controller.filteredItems, isNotEmpty);
   });
 
   test('toggles bookmark status and updates count', () async {

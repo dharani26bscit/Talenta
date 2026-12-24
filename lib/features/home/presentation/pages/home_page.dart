@@ -174,11 +174,16 @@ class _HomePageState extends State<HomePage> {
                 ),
                 if (noSearchMatches) ...[
                   const SizedBox(height: AppSpacing.lg),
-                  const EmptyStateView(
+                  EmptyStateView(
                     icon: Icons.search_off_rounded,
-                    title: 'No matching results',
+                    title: 'No results for "${controller.searchQuery.trim()}"',
                     subtitle:
-                        'Try searching for Flutter, Design, Career, or a mentor name.',
+                        'Try searching by skill name, category, or provider name.',
+                    actionLabel: 'Reset search',
+                    onAction: () {
+                      _searchController.clear();
+                      controller.clearSearchAndFilters();
+                    },
                   ),
                 ],
                 if (categories.isNotEmpty) ...[
