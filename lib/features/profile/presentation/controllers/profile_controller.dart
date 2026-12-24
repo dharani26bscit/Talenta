@@ -46,16 +46,41 @@ class ProfileController extends ChangeNotifier {
     required String name,
     required String role,
     required String bio,
+    List<String>? skillsOffered,
+    List<String>? skillsLearning,
   }) async {
     final current = _profile;
     if (current == null) return;
 
-    await _repository.updateProfile(name: name, role: role, bio: bio);
+    final nextOffered = skillsOffered != null
+        ? List<String>.unmodifiable(skillsOffered)
+        : current.skillsOffered;
+    final nextLearning = skillsLearning != null
+        ? List<String>.unmodifiable(skillsLearning)
+        : current.skillsLearning;
+
+    // Update UI immediately, then persist to local storage.
     _profile = current.copyWith(
       name: name.trim(),
       role: role.trim(),
       bio: bio.trim(),
+      skillsOffered: nextOffered,
+      skillsLearning: nextLearning,
     );
     notifyListeners();
+
+    try {
+      await _repository.updateProfile(
+        name: name.trim(),
+        role: role.trim(),
+        bio: bio.trim(),
+        skillsOffered: nextOffered,
+        skillsLearning: nextLearning,
+      );
+    } catch (_) {
+      _profile = current;
+      notifyListeners();
+      rethrow;
+    }
   }
 }

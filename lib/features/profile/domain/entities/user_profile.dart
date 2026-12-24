@@ -84,6 +84,8 @@ class UserProfile {
     'location': location,
     'email': email,
     'bio': bio,
+    'skillsOffered': skillsOffered,
+    'skillsLearning': skillsLearning,
     'notificationsEnabled': notificationsEnabled,
   };
 
@@ -101,6 +103,12 @@ class UserProfile {
           : location,
       email: raw['email'] is String ? raw['email'] as String : email,
       bio: raw['bio'] is String ? raw['bio'] as String : bio,
+      skillsOffered: raw['skillsOffered'] is List
+          ? (raw['skillsOffered'] as List).whereType<String>().toList()
+          : skillsOffered,
+      skillsLearning: raw['skillsLearning'] is List
+          ? (raw['skillsLearning'] as List).whereType<String>().toList()
+          : skillsLearning,
       notificationsEnabled: raw['notificationsEnabled'] is bool
           ? raw['notificationsEnabled'] as bool
           : notificationsEnabled,

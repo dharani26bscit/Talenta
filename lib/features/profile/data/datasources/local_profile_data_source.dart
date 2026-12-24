@@ -57,12 +57,20 @@ class LocalProfileDataSource {
     required String name,
     required String role,
     required String bio,
+    List<String>? skillsOffered,
+    List<String>? skillsLearning,
   }) async {
     final current = await _ensureLoaded();
     _profile = current.copyWith(
       name: name.trim(),
       role: role.trim(),
       bio: bio.trim(),
+      skillsOffered: skillsOffered != null
+          ? List<String>.unmodifiable(skillsOffered)
+          : current.skillsOffered,
+      skillsLearning: skillsLearning != null
+          ? List<String>.unmodifiable(skillsLearning)
+          : current.skillsLearning,
     );
     await _persist();
   }

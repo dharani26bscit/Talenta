@@ -7,6 +7,7 @@ import 'package:talenta/core/storage/local_storage_service.dart';
 import 'package:talenta/features/explore/presentation/pages/explore_page.dart';
 import 'package:talenta/features/explore/presentation/pages/skill_details_page.dart';
 import 'package:talenta/features/home/presentation/pages/home_page.dart';
+import 'package:talenta/features/profile/presentation/pages/edit_profile_page.dart';
 
 void main() {
   Finder navTab(String label) =>
@@ -287,5 +288,55 @@ void main() {
       saved.cast<Map<Object?, Object?>>().firstWhere((r) => r['id'] == 'r2')['status'],
       'rejected',
     );
+  });
+
+  testWidgets('edit profile updates name, bio, skills, and local storage', (
+    WidgetTester tester,
+  ) async {
+    final storage = InMemoryLocalStorage();
+    final dependencies = AppDependencies.create(storage: storage);
+    addTearDown(dependencies.dispose);
+
+    await tester.pumpWidget(TalentaApp(dependencies: dependencies));
+    await tester.pumpAndSettle();
+
+    await tester.tap(navTab('Profile'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('Edit profile'));
+    await tester.pumpAndSettle();
+    expect(find.byType(EditProfilePage), findsOneWidget);
+
+    // Edit Name and Bio.
+    final fields = find.descendant(
+      of: find.byType(EditProfilePage),
+      matching: find.byType(TextFormField),
+    );
+    await tester.enterText(fields.at(0), 'Jordan Taylor');
+    await tester.enterText(fields.at(2), 'Sharing Flutter, design, and music.');
+    await tester.pump();
+
+    // Add a new skill offered via quick suggestion chip.
+    final suggestion = find.text('+ Cooking').first;
+    await tester.ensureVisible(suggestion);
+    await tester.pumpAndSettle();
+    await tester.tap(suggestion);
+    await tester.pump();
+
+    await tester.tap(find.text('Save Changes'));
+    await tester.pumpAndSettle();
+
+    // Profile updates immediately and storage persists changes.
+    expect(find.text('Jordan Taylor'), findsOneWidget);
+    expect(find.text('Sharing Flutter, design, and music.'), findsOneWidget);
+    expect(
+      find.text('Profile updated and saved locally'),
+      findsOneWidget,
+    );
+
+    final stored = await storage.read(StorageKeys.userProfile) as Map<Object?, Object?>;
+    expect(stored['name'], 'Jordan Taylor');
+    expect(stored['bio'], 'Sharing Flutter, design, and music.');
+    expect((stored['skillsOffered'] as List<Object?>), contains('Cooking'));
   });
 }

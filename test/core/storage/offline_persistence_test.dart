@@ -144,6 +144,8 @@ void main() {
       name: 'Alex M.',
       role: 'Principal Mobile Engineer',
       bio: 'Shipping resilient offline-first Flutter apps.',
+      skillsOffered: ['Coding', 'Design', 'Mentorship'],
+      skillsLearning: ['Music', 'Photography'],
     );
 
     final second = ProfileController(
@@ -156,6 +158,8 @@ void main() {
       second.profile!.bio,
       'Shipping resilient offline-first Flutter apps.',
     );
+    expect(second.profile!.skillsOffered, ['Coding', 'Design', 'Mentorship']);
+    expect(second.profile!.skillsLearning, ['Music', 'Photography']);
     expect(second.profile!.notificationsEnabled, isFalse);
 
     first.dispose();

@@ -8,5 +8,7 @@ abstract interface class ProfileRepository {
     required String name,
     required String role,
     required String bio,
+    List<String>? skillsOffered,
+    List<String>? skillsLearning,
   });
 }

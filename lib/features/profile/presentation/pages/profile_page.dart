@@ -14,6 +14,7 @@ import '../../domain/entities/user_profile.dart';
 import '../controllers/profile_controller.dart';
 import '../widgets/profile_header_card.dart';
 import '../widgets/settings_section.dart';
+import 'edit_profile_page.dart';
 
 /// Member profile screen featuring demo avatar, name, bio, skills offered,
 /// skills learning, live profile statistics, and offline preferences.
@@ -205,74 +206,13 @@ class ProfilePage extends StatelessWidget {
     );
   }
 
-  Future<void> _showEditProfileSheet(
-    BuildContext context,
-    UserProfile profile,
-  ) async {
-    final nameController = TextEditingController(text: profile.name);
-    final roleController = TextEditingController(text: profile.role);
-    final bioController = TextEditingController(text: profile.bio);
-
-    await showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      showDragHandle: true,
-      builder: (sheetContext) {
-        return Padding(
-          padding: EdgeInsets.fromLTRB(
-            AppSpacing.md,
-            AppSpacing.sm,
-            AppSpacing.md,
-            MediaQuery.viewInsetsOf(sheetContext).bottom + AppSpacing.lg,
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                'Edit Profile',
-                style: Theme.of(sheetContext).textTheme.titleLarge,
-              ),
-              const SizedBox(height: AppSpacing.md),
-              TextField(
-                controller: nameController,
-                decoration: const InputDecoration(labelText: 'Name'),
-              ),
-              const SizedBox(height: AppSpacing.sm + 4),
-              TextField(
-                controller: roleController,
-                decoration: const InputDecoration(labelText: 'Role'),
-              ),
-              const SizedBox(height: AppSpacing.sm + 4),
-              TextField(
-                controller: bioController,
-                maxLines: 3,
-                decoration: const InputDecoration(labelText: 'Bio'),
-              ),
-              const SizedBox(height: AppSpacing.md),
-              FilledButton(
-                onPressed: () {
-                  final nextName = nameController.text.trim();
-                  final nextRole = roleController.text.trim();
-                  if (nextName.isEmpty || nextRole.isEmpty) return;
-                  controller.updateProfile(
-                    name: nextName,
-                    role: nextRole,
-                    bio: bioController.text.trim(),
-                  );
-                  Navigator.pop(sheetContext);
-                },
-                child: const Text('Save changes'),
-              ),
-            ],
-          ),
-        );
-      },
+  void _showEditProfileSheet(BuildContext context, UserProfile profile) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) =>
+            EditProfilePage(profile: profile, controller: controller),
+      ),
     );
-
-    nameController.dispose();
-    roleController.dispose();
-    bioController.dispose();
   }
 }
 

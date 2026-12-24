@@ -20,5 +20,13 @@ class ProfileRepositoryImpl implements ProfileRepository {
     required String name,
     required String role,
     required String bio,
-  }) => _dataSource.saveProfileEdits(name: name, role: role, bio: bio);
+    List<String>? skillsOffered,
+    List<String>? skillsLearning,
+  }) => _dataSource.saveProfileEdits(
+    name: name,
+    role: role,
+    bio: bio,
+    skillsOffered: skillsOffered,
+    skillsLearning: skillsLearning,
+  );
 }
