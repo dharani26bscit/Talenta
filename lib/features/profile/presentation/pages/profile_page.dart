@@ -25,12 +25,14 @@ class ProfilePage extends StatelessWidget {
     required this.themeController,
     this.exploreController,
     this.requestsController,
+    this.onOpenFavorites,
   });
 
   final ProfileController controller;
   final ThemeController themeController;
   final ExploreController? exploreController;
   final RequestsController? requestsController;
+  final VoidCallback? onOpenFavorites;
 
   @override
   Widget build(BuildContext context) {
@@ -126,6 +128,7 @@ class ProfilePage extends StatelessWidget {
                       value: '$savedFavorites',
                       icon: Icons.bookmark_outline_rounded,
                       usePurpleAccent: true,
+                      onTap: onOpenFavorites,
                     ),
                   ),
                   const SizedBox(width: AppSpacing.sm),

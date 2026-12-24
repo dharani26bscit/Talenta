@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../core/constants/app_strings.dart';
 import '../features/explore/domain/entities/talent_item.dart';
 import '../features/explore/presentation/pages/explore_page.dart';
+import '../features/explore/presentation/pages/favorites_page.dart';
 import '../features/explore/presentation/pages/skill_details_page.dart';
 import '../features/home/presentation/pages/home_page.dart';
 import '../features/profile/presentation/pages/profile_page.dart';
@@ -45,6 +46,20 @@ class _AppShellState extends State<AppShell> {
       );
     }
 
+    void openFavorites() {
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => FavoritesPage(
+            exploreController: deps.exploreController,
+            requestsController: deps.requestsController,
+            onRequestSkill: handleRequestSkill,
+            onExploreMore: () => _selectTab(1),
+            onViewRequests: () => _selectTab(2),
+          ),
+        ),
+      );
+    }
+
     // Build the tab subtree list once so widgets are preserved across switches.
     _pages = [
       ListenableBuilder(
@@ -54,9 +69,20 @@ class _AppShellState extends State<AppShell> {
             controller: deps.homeController,
             savedCount: deps.exploreController.bookmarkedCount,
             onNavigateToExplore: () => _selectTab(1),
+            onOpenFavorites: openFavorites,
             onCategorySelected: (category) {
               deps.exploreController.selectCategory(category.name);
               _selectTab(1);
+            },
+            isSkillBookmarked: (featured) =>
+                deps.exploreController.isBookmarkedByTitle(featured.skill.name),
+            onToggleSkillBookmark: (featured) {
+              final match = deps.exploreController.findByTitle(
+                featured.skill.name,
+              );
+              if (match != null) {
+                deps.exploreController.toggleBookmark(match.id);
+              }
             },
             onSkillSelected: (featured) {
               final match = deps.exploreController.findByTitle(
@@ -104,6 +130,7 @@ class _AppShellState extends State<AppShell> {
         themeController: deps.themeController,
         exploreController: deps.exploreController,
         requestsController: deps.requestsController,
+        onOpenFavorites: openFavorites,
       ),
     ];
   }

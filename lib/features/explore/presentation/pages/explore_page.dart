@@ -10,6 +10,7 @@ import '../controllers/explore_controller.dart';
 import '../widgets/category_filter_bar.dart';
 import '../widgets/level_filter_bar.dart';
 import '../widgets/talent_item_card.dart';
+import 'favorites_page.dart';
 import 'skill_details_page.dart';
 
 /// Explore tab showcasing realistic skill cards with provider profiles,
@@ -58,16 +59,30 @@ class _ExplorePageState extends State<ExplorePage> {
           ListenableBuilder(
             listenable: widget.controller,
             builder: (context, _) {
-              if (!widget.controller.hasActiveFilters) {
-                return const SizedBox.shrink();
-              }
-              return TextButton.icon(
-                onPressed: () {
-                  _searchController.clear();
-                  widget.controller.clearFilters();
-                },
-                icon: const Icon(Icons.filter_alt_off_outlined, size: 17),
-                label: const Text('Clear filters'),
+              final savedCount = widget.controller.bookmarkedCount;
+              return Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (widget.controller.hasActiveFilters)
+                    TextButton.icon(
+                      onPressed: () {
+                        _searchController.clear();
+                        widget.controller.clearFilters();
+                      },
+                      icon: const Icon(Icons.filter_alt_off_outlined, size: 17),
+                      label: const Text('Clear filters'),
+                    ),
+                  IconButton(
+                    onPressed: () => _openFavorites(context),
+                    tooltip: 'Saved favorites',
+                    icon: savedCount > 0
+                        ? Badge(
+                            label: Text('$savedCount'),
+                            child: const Icon(Icons.bookmark_rounded),
+                          )
+                        : const Icon(Icons.bookmark_outline_rounded),
+                  ),
+                ],
               );
             },
           ),
@@ -238,6 +253,19 @@ class _ExplorePageState extends State<ExplorePage> {
       MaterialPageRoute<void>(
         builder: (_) => SkillDetailsPage(
           item: item,
+          exploreController: widget.controller,
+          requestsController: widget.requestsController,
+          onRequestSkill: widget.onRequestSkill,
+          onViewRequests: widget.onViewRequests,
+        ),
+      ),
+    );
+  }
+
+  void _openFavorites(BuildContext context) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => FavoritesPage(
           exploreController: widget.controller,
           requestsController: widget.requestsController,
           onRequestSkill: widget.onRequestSkill,

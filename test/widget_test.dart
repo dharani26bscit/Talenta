@@ -5,6 +5,7 @@ import 'package:talenta/app/app_dependencies.dart';
 import 'package:talenta/core/storage/in_memory_local_storage.dart';
 import 'package:talenta/core/storage/local_storage_service.dart';
 import 'package:talenta/features/explore/presentation/pages/explore_page.dart';
+import 'package:talenta/features/explore/presentation/pages/favorites_page.dart';
 import 'package:talenta/features/explore/presentation/pages/skill_details_page.dart';
 import 'package:talenta/features/home/presentation/pages/home_page.dart';
 import 'package:talenta/features/profile/presentation/pages/edit_profile_page.dart';
@@ -338,5 +339,74 @@ void main() {
     expect(stored['name'], 'Jordan Taylor');
     expect(stored['bio'], 'Sharing Flutter, design, and music.');
     expect((stored['skillsOffered'] as List<Object?>), contains('Cooking'));
+  });
+
+  testWidgets('favorite bookmark button updates Favorites view and storage', (
+    WidgetTester tester,
+  ) async {
+    final storage = InMemoryLocalStorage();
+    final dependencies = AppDependencies.create(storage: storage);
+    addTearDown(dependencies.dispose);
+
+    await tester.pumpWidget(TalentaApp(dependencies: dependencies));
+    await tester.pumpAndSettle();
+
+    await tester.tap(navTab('Explorer'));
+    await tester.pumpAndSettle();
+
+    final initialSaved = dependencies.exploreController.bookmarkedCount;
+
+    // Filter to Mehendi (not initially bookmarked) and bookmark it.
+    await tester.enterText(
+      find.descendant(
+        of: find.byType(ExplorePage),
+        matching: find.byType(TextField),
+      ),
+      'Bridal Floral Mehendi',
+    );
+    await tester.pump();
+
+    await tester.tap(
+      find.descendant(
+        of: find.byType(ExplorePage),
+        matching: find.byTooltip('Save favorite'),
+      ),
+    );
+    await tester.pump();
+    expect(dependencies.exploreController.bookmarkedCount, initialSaved + 1);
+
+    final storedFavorites =
+        await storage.read(StorageKeys.favoriteCircleIds) as List<Object?>;
+    expect(storedFavorites, contains('t5'));
+
+    // Open Saved Favorites view and confirm the saved skill appears.
+    await tester.tap(find.byTooltip('Saved favorites'));
+    await tester.pumpAndSettle();
+    expect(find.byType(FavoritesPage), findsOneWidget);
+    expect(find.text('Saved Favorites'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text('Bridal Floral Mehendi'),
+      200,
+      scrollable: find.descendant(
+        of: find.byType(FavoritesPage),
+        matching: find.byType(Scrollable),
+      ),
+    );
+    expect(find.text('Bridal Floral Mehendi'), findsOneWidget);
+    await tester.tap(
+      find
+          .descendant(
+            of: find.byType(FavoritesPage),
+            matching: find.byTooltip('Remove favorite'),
+          )
+          .last,
+    );
+    await tester.pump();
+    expect(dependencies.exploreController.bookmarkedCount, initialSaved);
+
+    final updatedFavorites =
+        await storage.read(StorageKeys.favoriteCircleIds) as List<Object?>;
+    expect(updatedFavorites, isNot(contains('t5')));
   });
 }

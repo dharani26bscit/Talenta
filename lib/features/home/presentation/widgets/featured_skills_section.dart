@@ -4,16 +4,20 @@ import '../../../../app/theme/app_spacing.dart';
 import '../../../../core/widgets/category_style.dart';
 import '../../domain/entities/highlight_item.dart';
 
-/// Horizontal carousel of featured community skills styled by category.
+/// Horizontal carousel of featured community skills with favorite bookmarking.
 class FeaturedSkillsSection extends StatelessWidget {
   const FeaturedSkillsSection({
     super.key,
     required this.skills,
     required this.onSkillTap,
+    this.isBookmarked,
+    this.onToggleBookmark,
   });
 
   final List<FeaturedSkill> skills;
   final ValueChanged<FeaturedSkill> onSkillTap;
+  final bool Function(FeaturedSkill skill)? isBookmarked;
+  final ValueChanged<FeaturedSkill>? onToggleBookmark;
 
   @override
   Widget build(BuildContext context) {
@@ -22,7 +26,7 @@ class FeaturedSkillsSection extends StatelessWidget {
     final brightness = theme.brightness;
 
     return SizedBox(
-      height: 162,
+      height: 168,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         itemCount: skills.length,
@@ -31,9 +35,10 @@ class FeaturedSkillsSection extends StatelessWidget {
           final item = skills[index];
           final skill = item.skill;
           final style = CategoryStyle.resolve(item.categoryName);
+          final saved = isBookmarked?.call(item) ?? false;
 
           return SizedBox(
-            width: 252,
+            width: 256,
             child: Card(
               clipBehavior: Clip.antiAlias,
               child: InkWell(
@@ -54,7 +59,6 @@ class FeaturedSkillsSection extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
                                 Flexible(
                                   child: Container(
@@ -93,20 +97,29 @@ class FeaturedSkillsSection extends StatelessWidget {
                                     ),
                                   ),
                                 ),
-                                const SizedBox(width: AppSpacing.sm),
-                                Flexible(
-                                  child: Text(
-                                    skill.levelLabel,
-                                    style: theme.textTheme.labelSmall?.copyWith(
-                                      color: colorScheme.onSurfaceVariant,
+                                const Spacer(),
+                                if (onToggleBookmark != null)
+                                  IconButton(
+                                    onPressed: () => onToggleBookmark!(item),
+                                    visualDensity: VisualDensity.compact,
+                                    constraints: const BoxConstraints(),
+                                    padding: const EdgeInsets.all(2),
+                                    tooltip: saved
+                                        ? 'Remove favorite'
+                                        : 'Save favorite',
+                                    icon: Icon(
+                                      saved
+                                          ? Icons.bookmark_rounded
+                                          : Icons.bookmark_outline_rounded,
+                                      size: 20,
+                                      color: saved
+                                          ? colorScheme.secondary
+                                          : colorScheme.onSurfaceVariant,
                                     ),
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
                                   ),
-                                ),
                               ],
                             ),
-                            const SizedBox(height: AppSpacing.sm + 4),
+                            const SizedBox(height: AppSpacing.sm + 2),
                             Text(
                               skill.name,
                               style: theme.textTheme.titleMedium?.copyWith(
@@ -131,11 +144,17 @@ class FeaturedSkillsSection extends StatelessWidget {
                                     fontWeight: FontWeight.w600,
                                   ),
                                 ),
-                                const Spacer(),
-                                Icon(
-                                  Icons.arrow_forward_rounded,
-                                  size: 16,
-                                  color: style.accent,
+                                const SizedBox(width: AppSpacing.sm),
+                                Expanded(
+                                  child: Text(
+                                    skill.levelLabel,
+                                    style: theme.textTheme.labelSmall?.copyWith(
+                                      color: colorScheme.onSurfaceVariant,
+                                    ),
+                                    textAlign: TextAlign.end,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
                                 ),
                               ],
                             ),

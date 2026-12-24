@@ -27,6 +27,9 @@ class HomePage extends StatefulWidget {
     this.onNavigateToExplore,
     this.onCategorySelected,
     this.onSkillSelected,
+    this.isSkillBookmarked,
+    this.onToggleSkillBookmark,
+    this.onOpenFavorites,
     this.onConnectPerson,
   });
 
@@ -35,6 +38,9 @@ class HomePage extends StatefulWidget {
   final VoidCallback? onNavigateToExplore;
   final ValueChanged<SkillCategory>? onCategorySelected;
   final ValueChanged<FeaturedSkill>? onSkillSelected;
+  final bool Function(FeaturedSkill skill)? isSkillBookmarked;
+  final ValueChanged<FeaturedSkill>? onToggleSkillBookmark;
+  final VoidCallback? onOpenFavorites;
   final ValueChanged<RecommendedPerson>? onConnectPerson;
 
   @override
@@ -233,6 +239,8 @@ class _HomePageState extends State<HomePage> {
                   const SizedBox(height: AppSpacing.sm),
                   FeaturedSkillsSection(
                     skills: featuredSkills,
+                    isBookmarked: widget.isSkillBookmarked,
+                    onToggleBookmark: widget.onToggleSkillBookmark,
                     onSkillTap: (skill) {
                       if (widget.onSkillSelected != null) {
                         widget.onSkillSelected!(skill);
@@ -286,6 +294,7 @@ class _HomePageState extends State<HomePage> {
                             value: '${widget.savedCount}',
                             icon: Icons.bookmark_outline_rounded,
                             usePurpleAccent: true,
+                            onTap: widget.onOpenFavorites,
                           ),
                         ),
                         const SizedBox(width: AppSpacing.sm),

@@ -62,6 +62,12 @@ class ExploreController extends ChangeNotifier {
   int get bookmarkedCount =>
       _allItems.where((item) => item.isBookmarked).length;
 
+  List<TalentItem> get favoriteItems =>
+      _allItems.where((item) => item.isBookmarked).toList(growable: false);
+
+  bool isBookmarkedByTitle(String title) =>
+      findByTitle(title)?.isBookmarked ?? false;
+
   List<String> get categories {
     final unique = <String>{for (final item in _allItems) item.category};
     return [AppStrings.exploreAllCategory, ...unique];
