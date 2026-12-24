@@ -1,58 +1,73 @@
 import '../../domain/entities/talent_item.dart';
 
-/// Offline-first seed catalog for the Explore screen.
+/// Offline-first seed data for community circles and resources in Discover.
 class LocalExploreDataSource {
   Future<List<TalentItem>> fetchItems() async {
     return const [
       TalentItem(
         id: 't1',
-        title: 'Repository Pattern Guide',
-        category: 'Architecture',
+        title: 'Flutter Architecture Circle',
+        category: 'Engineering',
         description:
-            'Decouple UI state from data sources with clean interface contracts.',
-        author: 'Talenta Core',
+            'Share clean layering patterns, state tradeoffs, and production code reviews with mobile engineers.',
+        author: 'Maya Patel',
+        authorInitials: 'MP',
+        memberCount: 412,
+        isVerified: true,
         isBookmarked: true,
       ),
       TalentItem(
         id: 't2',
-        title: 'Material 3 Color Tokens',
+        title: 'Material 3 Design Systems',
         category: 'Design',
         description:
-            'Build harmonious light and dark themes from a single seed color.',
-        author: 'Talenta UI',
+            'Explore modern typography, spacing tokens, and accessible blue-purple palettes built for real products.',
+        author: 'Daniel Kim',
+        authorInitials: 'DK',
+        memberCount: 328,
+        isVerified: true,
       ),
       TalentItem(
         id: 't3',
-        title: 'ChangeNotifier Best Practices',
-        category: 'State',
+        title: 'State Management Playbook',
+        category: 'Engineering',
         description:
-            'Keep rebuilds minimal with ListenableBuilder and immutable entities.',
-        author: 'Talenta Core',
+            'Practical guides on keeping rebuilds lean with ChangeNotifier, ValueNotifier, and immutable models.',
+        author: 'Sofia Rossi',
+        authorInitials: 'SR',
+        memberCount: 274,
         isBookmarked: true,
       ),
       TalentItem(
         id: 't4',
-        title: 'Widget & Unit Testing Setup',
-        category: 'Testing',
+        title: 'Career Growth & Mentorship',
+        category: 'Career',
         description:
-            'Verify controller logic and screen interactions without external mocks.',
-        author: 'Talenta QA',
+            'Weekly peer feedback, portfolio reviews, and candid advice on stepping into senior leadership roles.',
+        author: 'Liam Chen',
+        authorInitials: 'LC',
+        memberCount: 519,
+        isVerified: true,
       ),
       TalentItem(
         id: 't5',
-        title: 'Accessible Navigation Shell',
-        category: 'Design',
+        title: 'Product Critique Lounge',
+        category: 'Product',
         description:
-            'Adaptive bottom navigation preserving tab state using IndexedStack.',
-        author: 'Talenta UI',
+            'Bring onboarding flows, retention experiments, and early prototypes for thoughtful community feedback.',
+        author: 'Nadia Ali',
+        authorInitials: 'NA',
+        memberCount: 196,
       ),
       TalentItem(
         id: 't6',
-        title: 'Offline-First Data Layer',
-        category: 'Architecture',
+        title: 'Testing & Release Craft',
+        category: 'Engineering',
         description:
-            'Swap local data sources for REST or SQLite without touching widgets.',
-        author: 'Talenta Core',
+            'Reliable widget tests, CI pipelines, and rollout habits that keep Android releases calm and fast.',
+        author: 'Jordan Park',
+        authorInitials: 'JP',
+        memberCount: 185,
       ),
     ];
   }

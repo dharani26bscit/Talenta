@@ -1,13 +1,19 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../app/theme/app_spacing.dart';
+import '../../../../core/widgets/app_avatar.dart';
 import '../../domain/entities/highlight_item.dart';
 
-/// Card displaying a single [HighlightItem].
+/// Community discussion post card with author header and interactive likes.
 class HighlightCard extends StatelessWidget {
-  const HighlightCard({super.key, required this.item});
+  const HighlightCard({
+    super.key,
+    required this.item,
+    required this.onToggleLike,
+  });
 
   final HighlightItem item;
+  final VoidCallback onToggleLike;
 
   @override
   Widget build(BuildContext context) {
@@ -16,80 +22,122 @@ class HighlightCard extends StatelessWidget {
 
     return Card(
       child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.md),
-        child: Row(
+        padding: const EdgeInsets.all(AppSpacing.md + 2),
+        child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Container(
-              padding: const EdgeInsets.all(AppSpacing.sm + 2),
-              decoration: BoxDecoration(
-                color: colorScheme.primaryContainer,
-                borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
-              ),
-              child: Icon(
-                _resolveIcon(item.iconName),
-                color: colorScheme.onPrimaryContainer,
-                size: 22,
-              ),
-            ),
-            const SizedBox(width: AppSpacing.md),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
+            Row(
+              children: [
+                AppAvatar(
+                  initials: item.authorInitials,
+                  radius: 19,
+                  isVerified: item.isVerified,
+                ),
+                const SizedBox(width: AppSpacing.sm + 4),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Expanded(
-                        child: Text(
-                          item.title,
-                          style: theme.textTheme.titleSmall?.copyWith(
-                            fontWeight: FontWeight.w700,
-                          ),
+                      Text(
+                        item.authorName,
+                        style: theme.textTheme.titleSmall?.copyWith(
+                          fontWeight: FontWeight.w700,
                         ),
                       ),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: AppSpacing.sm,
-                          vertical: 2,
-                        ),
-                        decoration: BoxDecoration(
-                          color: colorScheme.secondaryContainer,
-                          borderRadius: BorderRadius.circular(
-                            AppSpacing.radiusXl,
-                          ),
-                        ),
-                        child: Text(
-                          item.tag,
-                          style: theme.textTheme.labelSmall?.copyWith(
-                            color: colorScheme.onSecondaryContainer,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
+                      Text(
+                        '${item.authorRole} · ${item.timeAgo}',
+                        style: theme.textTheme.bodySmall,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
                     ],
                   ),
-                  const SizedBox(height: AppSpacing.xs),
-                  Text(
-                    item.subtitle,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: colorScheme.onSurfaceVariant,
+                ),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.sm + 2,
+                    vertical: AppSpacing.xs,
+                  ),
+                  decoration: BoxDecoration(
+                    color: colorScheme.secondaryContainer,
+                    borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
+                  ),
+                  child: Text(
+                    item.tag,
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: colorScheme.onSecondaryContainer,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
-                ],
-              ),
+                ),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.sm + 4),
+            Text(
+              item.title,
+              style: theme.textTheme.titleMedium?.copyWith(height: 1.3),
+            ),
+            const SizedBox(height: AppSpacing.xs + 2),
+            Text(
+              item.subtitle,
+              style: theme.textTheme.bodyMedium,
+              maxLines: 3,
+              overflow: TextOverflow.ellipsis,
+            ),
+            const SizedBox(height: AppSpacing.sm + 4),
+            const Divider(),
+            const SizedBox(height: AppSpacing.xs),
+            Row(
+              children: [
+                TextButton.icon(
+                  onPressed: onToggleLike,
+                  style: TextButton.styleFrom(
+                    foregroundColor: item.isLiked
+                        ? colorScheme.secondary
+                        : colorScheme.onSurfaceVariant,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.sm,
+                      vertical: AppSpacing.xs,
+                    ),
+                    minimumSize: Size.zero,
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  ),
+                  icon: Icon(
+                    item.isLiked
+                        ? Icons.thumb_up_rounded
+                        : Icons.thumb_up_outlined,
+                    size: 16,
+                  ),
+                  label: Text('${item.likes}'),
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                Row(
+                  children: [
+                    Icon(
+                      Icons.chat_bubble_outline_rounded,
+                      size: 16,
+                      color: colorScheme.onSurfaceVariant,
+                    ),
+                    const SizedBox(width: 6),
+                    Text(
+                      '${item.comments}',
+                      style: theme.textTheme.labelMedium?.copyWith(
+                        color: colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
+                const Spacer(),
+                Icon(
+                  Icons.share_outlined,
+                  size: 18,
+                  color: colorScheme.onSurfaceVariant,
+                ),
+              ],
             ),
           ],
         ),
       ),
     );
-  }
-
-  IconData _resolveIcon(String name) {
-    return switch (name) {
-      'layers' => Icons.layers_outlined,
-      'palette' => Icons.palette_outlined,
-      'bolt' => Icons.bolt_outlined,
-      _ => Icons.star_outline,
-    };
   }
 }

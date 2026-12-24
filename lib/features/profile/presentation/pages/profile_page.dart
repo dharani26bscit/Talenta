@@ -9,7 +9,7 @@ import '../controllers/profile_controller.dart';
 import '../widgets/profile_header_card.dart';
 import '../widgets/settings_section.dart';
 
-/// Profile and preferences tab.
+/// Community member profile, focus areas, and app preferences tab.
 class ProfilePage extends StatelessWidget {
   const ProfilePage({
     super.key,
@@ -22,6 +22,9 @@ class ProfilePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
     return Scaffold(
       appBar: AppBar(title: const Text(AppStrings.profileTitle)),
       body: ListenableBuilder(
@@ -43,11 +46,47 @@ class ProfilePage extends StatelessWidget {
           }
 
           return ListView(
-            padding: const EdgeInsets.all(AppSpacing.md),
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.md,
+              AppSpacing.sm,
+              AppSpacing.md,
+              AppSpacing.lg,
+            ),
             children: [
               ProfileHeaderCard(profile: profile),
+              if (profile.skills.isNotEmpty) ...[
+                const SizedBox(height: AppSpacing.lg),
+                const SectionHeader(title: AppStrings.profileSkillsTitle),
+                const SizedBox(height: AppSpacing.sm),
+                Wrap(
+                  spacing: AppSpacing.sm,
+                  runSpacing: AppSpacing.sm,
+                  children: [
+                    for (final skill in profile.skills)
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.md - 2,
+                          vertical: AppSpacing.sm,
+                        ),
+                        decoration: BoxDecoration(
+                          color: colorScheme.secondaryContainer,
+                          borderRadius: BorderRadius.circular(
+                            AppSpacing.radiusPill,
+                          ),
+                        ),
+                        child: Text(
+                          skill,
+                          style: theme.textTheme.labelMedium?.copyWith(
+                            color: colorScheme.onSecondaryContainer,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ],
               const SizedBox(height: AppSpacing.lg),
-              const SectionHeader(title: AppStrings.profileAppearance),
+              const SectionHeader(title: AppStrings.profilePreferences),
               const SizedBox(height: AppSpacing.sm),
               SettingsSection(
                 themeMode: themeController.themeMode,
@@ -62,15 +101,31 @@ class ProfilePage extends StatelessWidget {
                 child: Column(
                   children: [
                     ListTile(
-                      leading: const Icon(Icons.info_outline),
+                      leading: Icon(
+                        Icons.info_outline_rounded,
+                        color: colorScheme.primary,
+                      ),
                       title: const Text(AppStrings.profileVersion),
-                      trailing: Text(profile.appVersion),
+                      trailing: Text(
+                        profile.appVersion,
+                        style: theme.textTheme.labelLarge?.copyWith(
+                          color: colorScheme.onSurfaceVariant,
+                        ),
+                      ),
                     ),
                     const Divider(),
-                    const ListTile(
-                      leading: Icon(Icons.account_tree_outlined),
-                      title: Text(AppStrings.profileArchitecture),
-                      trailing: Text(AppStrings.profileArchitectureValue),
+                    ListTile(
+                      leading: Icon(
+                        Icons.account_tree_outlined,
+                        color: colorScheme.secondary,
+                      ),
+                      title: const Text(AppStrings.profileArchitecture),
+                      trailing: Text(
+                        AppStrings.profileArchitectureValue,
+                        style: theme.textTheme.labelLarge?.copyWith(
+                          color: colorScheme.onSurfaceVariant,
+                        ),
+                      ),
                     ),
                   ],
                 ),

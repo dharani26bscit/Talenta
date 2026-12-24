@@ -33,9 +33,9 @@ void main() {
       isTrue,
     );
 
-    controller.updateSearchQuery('color');
+    controller.updateSearchQuery('material');
     expect(controller.filteredItems.length, 1);
-    expect(controller.filteredItems.first.title, contains('Color'));
+    expect(controller.filteredItems.first.title, contains('Material'));
 
     controller.updateSearchQuery('nonexistent-xyz');
     expect(controller.filteredItems, isEmpty);

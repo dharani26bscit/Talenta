@@ -1,37 +1,42 @@
-/// Centralized user-facing strings for the app.
+/// Centralized user-facing copy for the Talenta community app.
 abstract final class AppStrings {
   static const String appName = 'Talenta';
-  static const String appTagline = 'Clean Architecture Starter';
+  static const String appTagline = 'Professional Community';
 
   // Navigation
-  static const String navHome = 'Home';
+  static const String navHome = 'Feed';
   static const String navExplore = 'Explore';
   static const String navProfile = 'Profile';
 
   // Home
-  static const String homeGreeting = 'Welcome back';
+  static const String homeGreeting = 'Welcome back, Alex';
   static const String homeSubtitle =
-      'Everything is organized and ready to build on.';
-  static const String homeHighlightsTitle = 'Highlights';
-  static const String homeOverviewTitle = 'Quick Overview';
+      'Connect with builders, designers, and mentors sharing real-world insights.';
+  static const String homeHighlightsTitle = 'Trending Discussions';
+  static const String homeOverviewTitle = 'Community Pulse';
+  static const String homeSeeAll = 'See all';
+  static const String homeJoinAction = 'Explore topics';
 
   // Explore
-  static const String exploreTitle = 'Explore';
-  static const String exploreSearchHint = 'Search items or categories...';
+  static const String exploreTitle = 'Discover';
+  static const String exploreSubtitle =
+      'Find circles, mentors, and curated playbooks';
+  static const String exploreSearchHint = 'Search people, topics, or posts...';
   static const String exploreAllCategory = 'All';
-  static const String exploreEmptyTitle = 'No matching items';
+  static const String exploreEmptyTitle = 'No matching discussions';
   static const String exploreEmptySubtitle =
-      'Try adjusting your search query or selecting a different category.';
+      'Try another keyword or switch to a different community topic.';
 
   // Profile
   static const String profileTitle = 'Profile';
-  static const String profileAppearance = 'Appearance';
-  static const String profileThemeMode = 'Theme Mode';
-  static const String profileNotifications = 'Notifications';
+  static const String profilePreferences = 'Preferences';
+  static const String profileThemeMode = 'Appearance';
+  static const String profileNotifications = 'Community notifications';
   static const String profileNotificationsSubtitle =
-      'Receive local updates and reminders';
-  static const String profileAbout = 'About';
+      'Replies, mentions, and weekly digest updates';
+  static const String profileAbout = 'About Talenta';
   static const String profileVersion = 'Version';
-  static const String profileArchitecture = 'Architecture';
-  static const String profileArchitectureValue = 'Feature-first Clean';
+  static const String profileArchitecture = 'Community Edition';
+  static const String profileArchitectureValue = 'Clean Architecture';
+  static const String profileSkillsTitle = 'Focus Areas';
 }

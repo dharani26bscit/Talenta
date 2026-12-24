@@ -12,5 +12,9 @@ class HomeRepositoryImpl implements HomeRepository {
   Future<List<HighlightItem>> getHighlights() => _dataSource.fetchHighlights();
 
   @override
+  Future<List<CommunityMember>> getActiveMembers() =>
+      _dataSource.fetchActiveMembers();
+
+  @override
   Future<HomeOverview> getOverview() => _dataSource.fetchOverview();
 }

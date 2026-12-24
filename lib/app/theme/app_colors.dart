@@ -1,19 +1,47 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Brand palette and semantic color seeds for Talenta.
+/// Modern blue and purple palette paired with crisp white surfaces.
 abstract final class AppColors {
-  static const Color seed = Color(0xFF2F5BEA);
-  static const Color accent = Color(0xFF00A896);
-  static const Color warning = Color(0xFFE69F00);
-  static const Color error = Color(0xFFD64550);
+  // Primary blue-to-purple brand tokens
+  static const Color primaryBlue = Color(0xFF2563EB);
+  static const Color primaryIndigo = Color(0xFF4F46E5);
+  static const Color secondaryPurple = Color(0xFF7C3AED);
+  static const Color softViolet = Color(0xFFEDE9FE);
+  static const Color softBlue = Color(0xFFEFF6FF);
 
-  // Light neutral surfaces
-  static const Color lightBackground = Color(0xFFF6F8FC);
+  // Semantic accents
+  static const Color success = Color(0xFF10B981);
+  static const Color warning = Color(0xFFF59E0B);
+  static const Color error = Color(0xFFEF4444);
+
+  // Light mode — pure white backgrounds & subtle slate borders
+  static const Color lightBackground = Color(0xFFFFFFFF);
   static const Color lightSurface = Color(0xFFFFFFFF);
+  static const Color lightSurfaceMuted = Color(0xFFF8FAFC);
+  static const Color lightTextPrimary = Color(0xFF0F172A);
+  static const Color lightTextSecondary = Color(0xFF475569);
+  static const Color lightTextMuted = Color(0xFF64748B);
   static const Color lightOutline = Color(0xFFE2E8F0);
+  static const Color lightShadow = Color(0x142563EB);
 
-  // Dark neutral surfaces
-  static const Color darkBackground = Color(0xFF0F141E);
-  static const Color darkSurface = Color(0xFF171E2B);
-  static const Color darkOutline = Color(0xFF2A3446);
+  // Dark mode — deep navy-violet surfaces
+  static const Color darkBackground = Color(0xFF0B1020);
+  static const Color darkSurface = Color(0xFF12182B);
+  static const Color darkSurfaceMuted = Color(0xFF182038);
+  static const Color darkTextPrimary = Color(0xFFF8FAFC);
+  static const Color darkTextSecondary = Color(0xFFCBD5E1);
+  static const Color darkOutline = Color(0xFF24304D);
+
+  // Reusable brand gradients
+  static const LinearGradient brandGradient = LinearGradient(
+    colors: [primaryBlue, secondaryPurple],
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+  );
+
+  static const LinearGradient subtleGradient = LinearGradient(
+    colors: [softBlue, softViolet],
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+  );
 }

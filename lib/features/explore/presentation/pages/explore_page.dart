@@ -8,7 +8,7 @@ import '../controllers/explore_controller.dart';
 import '../widgets/category_filter_bar.dart';
 import '../widgets/talent_item_card.dart';
 
-/// Explore tab with live search, category filtering, and bookmark toggling.
+/// Community discovery tab with search, category pills, and rounded cards.
 class ExplorePage extends StatefulWidget {
   const ExplorePage({super.key, required this.controller});
 
@@ -35,6 +35,8 @@ class _ExplorePageState extends State<ExplorePage> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
     return Scaffold(
       appBar: AppBar(title: const Text(AppStrings.exploreTitle)),
       body: ListenableBuilder(
@@ -55,13 +57,21 @@ class _ExplorePageState extends State<ExplorePage> {
           final items = widget.controller.filteredItems;
 
           return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+                child: Text(
+                  AppStrings.exploreSubtitle,
+                  style: theme.textTheme.bodyMedium,
+                ),
+              ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(
                   AppSpacing.md,
-                  AppSpacing.sm,
+                  AppSpacing.sm + 4,
                   AppSpacing.md,
-                  AppSpacing.sm,
+                  AppSpacing.sm + 4,
                 ),
                 child: TextField(
                   controller: _searchController,
@@ -69,14 +79,14 @@ class _ExplorePageState extends State<ExplorePage> {
                   textInputAction: TextInputAction.search,
                   decoration: InputDecoration(
                     hintText: AppStrings.exploreSearchHint,
-                    prefixIcon: const Icon(Icons.search),
+                    prefixIcon: const Icon(Icons.search_rounded),
                     suffixIcon: widget.controller.searchQuery.isNotEmpty
                         ? IconButton(
                             onPressed: () {
                               _searchController.clear();
                               widget.controller.updateSearchQuery('');
                             },
-                            icon: const Icon(Icons.close),
+                            icon: const Icon(Icons.close_rounded),
                             tooltip: 'Clear search',
                           )
                         : null,
@@ -88,11 +98,11 @@ class _ExplorePageState extends State<ExplorePage> {
                 selectedCategory: widget.controller.selectedCategory,
                 onSelected: widget.controller.selectCategory,
               ),
-              const SizedBox(height: AppSpacing.sm),
+              const SizedBox(height: AppSpacing.sm + 4),
               Expanded(
                 child: items.isEmpty
                     ? const EmptyStateView(
-                        icon: Icons.search_off_outlined,
+                        icon: Icons.search_off_rounded,
                         title: AppStrings.exploreEmptyTitle,
                         subtitle: AppStrings.exploreEmptySubtitle,
                       )
@@ -105,7 +115,7 @@ class _ExplorePageState extends State<ExplorePage> {
                         ),
                         itemCount: items.length,
                         separatorBuilder: (_, _) =>
-                            const SizedBox(height: AppSpacing.sm),
+                            const SizedBox(height: AppSpacing.sm + 4),
                         itemBuilder: (context, index) {
                           final item = items[index];
                           return TalentItemCard(
