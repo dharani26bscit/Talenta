@@ -5,14 +5,19 @@ import 'package:path_provider/path_provider.dart';
 
 import 'local_storage_service.dart';
 
-/// Stores Talenta user preferences, favorites, profile edits, and skill
-/// requests as an atomic JSON file inside the app-private documents directory.
+/// Stores Talenta user preferences, favorites, profile edits, chat history,
+/// notifications, auth state, and skill requests as an atomic JSON file inside
+/// the app-private documents directory.
 ///
 /// Uses zero Android runtime permissions.
 class FileLocalStorage implements LocalStorageService {
-  FileLocalStorage({this.fileName = 'talenta_local_state.json'});
+  FileLocalStorage({
+    this.fileName = 'talenta_local_state.json',
+    Future<Directory> Function()? directoryProvider,
+  }) : _directoryProvider = directoryProvider ?? getApplicationDocumentsDirectory;
 
   final String fileName;
+  final Future<Directory> Function() _directoryProvider;
 
   Map<String, Object?>? _cache;
   File? _file;
@@ -20,7 +25,7 @@ class FileLocalStorage implements LocalStorageService {
   Future<File?> _resolveFile() async {
     if (_file != null) return _file;
     try {
-      final directory = await getApplicationDocumentsDirectory();
+      final directory = await _directoryProvider();
       _file = File('${directory.path}${Platform.pathSeparator}$fileName');
       return _file;
     } catch (_) {

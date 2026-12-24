@@ -4,6 +4,7 @@ import '../../../../app/app_route.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../core/models/demo_user.dart';
+import '../../../../core/utils/app_feedback.dart';
 import '../../../../core/widgets/app_avatar.dart';
 import '../../../../core/widgets/category_style.dart';
 import '../../../requests/presentation/controllers/requests_controller.dart';
@@ -244,6 +245,11 @@ class _UserProfilePageState extends State<UserProfilePage> {
                         : () {
                             widget.onRequestSkill!();
                             setState(() => _requestSent = true);
+                            AppFeedback.show(
+                              context,
+                              'Request saved for $primarySkill with ${user.name}',
+                              isSuccess: true,
+                            );
                           },
                     style: OutlinedButton.styleFrom(
                       padding: const EdgeInsets.symmetric(

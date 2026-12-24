@@ -569,4 +569,44 @@ void main() {
     expect(find.text('Staff Flutter Developer · Cloudbeam'), findsOneWidget);
     expect(find.text('Message'), findsOneWidget);
   });
+
+  testWidgets('new skill request sheet validates empty message and saves request', (
+    WidgetTester tester,
+  ) async {
+    final storage = InMemoryLocalStorage();
+    final dependencies = AppDependencies.create(
+      storage: storage,
+      initialSignedIn: true,
+    );
+    addTearDown(dependencies.dispose);
+
+    await tester.pumpWidget(TalentaApp(dependencies: dependencies));
+    await tester.pumpAndSettle();
+
+    await tester.tap(navTab('Requests'));
+    await tester.pumpAndSettle();
+
+    final initialCount = dependencies.requestsController.totalCount;
+
+    await tester.tap(find.byTooltip('New skill request'));
+    await tester.pumpAndSettle();
+
+    // Tapping Save with an empty message shows validation error.
+    await tester.tap(find.text('Save request'));
+    await tester.pump();
+    expect(find.text('Please enter a short message'), findsOneWidget);
+
+    // Enter a valid message and save.
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Message'),
+      'Looking forward to a coding review session!',
+    );
+    await tester.tap(find.text('Save request'));
+    await tester.pumpAndSettle();
+
+    expect(dependencies.requestsController.totalCount, initialCount + 1);
+    final saved =
+        await storage.read(StorageKeys.skillRequests) as List<Object?>;
+    expect(saved.length, initialCount + 1);
+  });
 }

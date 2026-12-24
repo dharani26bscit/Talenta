@@ -44,11 +44,26 @@ class _ExplorePageState extends State<ExplorePage> {
   @override
   void initState() {
     super.initState();
-    _searchController = TextEditingController();
+    _searchController = TextEditingController(
+      text: widget.controller.searchQuery,
+    );
+    widget.controller.addListener(_syncSearchText);
+  }
+
+  void _syncSearchText() {
+    if (!mounted) return;
+    final desired = widget.controller.searchQuery;
+    if (_searchController.text != desired) {
+      _searchController.value = TextEditingValue(
+        text: desired,
+        selection: TextSelection.collapsed(offset: desired.length),
+      );
+    }
   }
 
   @override
   void dispose() {
+    widget.controller.removeListener(_syncSearchText);
     _searchController.dispose();
     super.dispose();
   }

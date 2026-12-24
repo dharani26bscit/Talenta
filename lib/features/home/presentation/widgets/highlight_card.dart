@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../app/theme/app_spacing.dart';
+import '../../../../core/utils/app_feedback.dart';
 import '../../../../core/widgets/app_avatar.dart';
 import '../../domain/entities/highlight_item.dart';
 
@@ -128,10 +129,20 @@ class HighlightCard extends StatelessWidget {
                   ],
                 ),
                 const Spacer(),
-                Icon(
-                  Icons.share_outlined,
-                  size: 18,
-                  color: colorScheme.onSurfaceVariant,
+                IconButton(
+                  onPressed: () => AppFeedback.show(
+                    context,
+                    'Ready to share "${item.title}" (offline demo)',
+                  ),
+                  visualDensity: VisualDensity.compact,
+                  constraints: const BoxConstraints(),
+                  padding: const EdgeInsets.all(4),
+                  tooltip: 'Share discussion',
+                  icon: Icon(
+                    Icons.share_outlined,
+                    size: 18,
+                    color: colorScheme.onSurfaceVariant,
+                  ),
                 ),
               ],
             ),

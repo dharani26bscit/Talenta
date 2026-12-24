@@ -1,5 +1,8 @@
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:talenta/core/storage/file_local_storage.dart';
 import 'package:talenta/core/storage/in_memory_local_storage.dart';
 import 'package:talenta/core/theme/theme_controller.dart';
 import 'package:talenta/features/explore/data/datasources/local_explore_data_source.dart';
@@ -164,5 +167,38 @@ void main() {
 
     first.dispose();
     second.dispose();
+  });
+
+  test('FileLocalStorage persists JSON atomically and recovers from corruption', () async {
+    final tempDir = await Directory.systemTemp.createTemp('talenta_qa_');
+    addTearDown(() => tempDir.delete(recursive: true));
+
+    final writer = FileLocalStorage(
+      fileName: 'qa_state.json',
+      directoryProvider: () async => tempDir,
+    );
+    await writer.write('theme_mode', 'dark');
+    await writer.write('favorite_circle_ids', ['t1', 't5']);
+    await writer.write('demo_auth_signed_in', true);
+
+    final reader = FileLocalStorage(
+      fileName: 'qa_state.json',
+      directoryProvider: () async => tempDir,
+    );
+    expect(await reader.read('theme_mode'), 'dark');
+    expect(await reader.read('favorite_circle_ids'), ['t1', 't5']);
+    expect(await reader.read('demo_auth_signed_in'), isTrue);
+
+    // Corrupt the JSON file and verify graceful recovery without crashing.
+    final corruptedFile = File('${tempDir.path}${Platform.pathSeparator}qa_state.json');
+    await corruptedFile.writeAsString('{broken-json');
+
+    final recovered = FileLocalStorage(
+      fileName: 'qa_state.json',
+      directoryProvider: () async => tempDir,
+    );
+    expect(await recovered.read('theme_mode'), isNull);
+    await recovered.write('theme_mode', 'light');
+    expect(await recovered.read('theme_mode'), 'light');
   });
 }
