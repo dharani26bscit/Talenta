@@ -10,6 +10,7 @@ import '../../../../core/widgets/empty_state_view.dart';
 import '../../domain/entities/talent_item.dart';
 import '../controllers/explore_controller.dart';
 import '../widgets/category_filter_bar.dart';
+import '../widgets/level_filter_bar.dart';
 import '../widgets/talent_item_card.dart';
 
 /// Explore tab showcasing realistic skill cards with provider profiles,
@@ -48,7 +49,28 @@ class _ExplorePageState extends State<ExplorePage> {
     final theme = Theme.of(context);
 
     return Scaffold(
-      appBar: AppBar(title: const Text(AppStrings.exploreTitle)),
+      appBar: AppBar(
+        title: const Text(AppStrings.exploreTitle),
+        actions: [
+          ListenableBuilder(
+            listenable: widget.controller,
+            builder: (context, _) {
+              if (!widget.controller.hasActiveFilters) {
+                return const SizedBox.shrink();
+              }
+              return TextButton.icon(
+                onPressed: () {
+                  _searchController.clear();
+                  widget.controller.clearFilters();
+                },
+                icon: const Icon(Icons.filter_alt_off_outlined, size: 17),
+                label: const Text('Clear filters'),
+              );
+            },
+          ),
+          const SizedBox(width: AppSpacing.xs),
+        ],
+      ),
       body: ListenableBuilder(
         listenable: widget.controller,
         builder: (context, _) {
@@ -66,16 +88,47 @@ class _ExplorePageState extends State<ExplorePage> {
 
           final items = widget.controller.filteredItems;
           final query = widget.controller.searchQuery.trim();
+          final total = widget.controller.totalCount;
+          final hasFilters = widget.controller.hasActiveFilters;
           final resultSummary = query.isNotEmpty
-              ? '${items.length} ${items.length == 1 ? 'result' : 'results'} for "$query"'
-              : '${items.length} ${items.length == 1 ? 'skill' : 'skills'} available from verified mentors';
+              ? '${items.length} of $total skills for "$query"'
+              : hasFilters
+              ? 'Showing ${items.length} of $total skills'
+              : '$total skills available from verified mentors';
 
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-                child: Text(resultSummary, style: theme.textTheme.bodyMedium),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        resultSummary,
+                        style: theme.textTheme.bodyMedium,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    if (hasFilters)
+                      TextButton(
+                        onPressed: () {
+                          _searchController.clear();
+                          widget.controller.clearFilters();
+                        },
+                        style: TextButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: AppSpacing.sm,
+                            vertical: 2,
+                          ),
+                          minimumSize: Size.zero,
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        ),
+                        child: const Text('View all skills'),
+                      ),
+                  ],
+                ),
               ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(
@@ -112,7 +165,12 @@ class _ExplorePageState extends State<ExplorePage> {
                 selectedCategory: widget.controller.selectedCategory,
                 onSelected: widget.controller.selectCategory,
               ),
-              const SizedBox(height: AppSpacing.sm + 4),
+              const SizedBox(height: AppSpacing.sm),
+              LevelFilterBar(
+                selectedLevel: widget.controller.selectedLevel,
+                onSelected: widget.controller.selectLevel,
+              ),
+              const SizedBox(height: AppSpacing.sm + 2),
               Expanded(
                 child: items.isEmpty
                     ? EmptyStateView(
@@ -121,11 +179,9 @@ class _ExplorePageState extends State<ExplorePage> {
                             ? 'No results for "$query"'
                             : AppStrings.exploreEmptyTitle,
                         subtitle:
-                            'Try searching by skill name, category, or provider name.',
-                        actionLabel: widget.controller.hasActiveFilters
-                            ? 'Reset search'
-                            : null,
-                        onAction: widget.controller.hasActiveFilters
+                            'Try another category, skill level, or clear your filters to view all skills.',
+                        actionLabel: hasFilters ? 'Clear filters' : null,
+                        onAction: hasFilters
                             ? () {
                                 _searchController.clear();
                                 widget.controller.clearFilters();

@@ -66,6 +66,42 @@ void main() {
     expect(controller.filteredItems, isNotEmpty);
   });
 
+  test('filters by Beginner, Intermediate, and Advanced levels', () async {
+    await controller.load();
+
+    controller.selectLevel(SkillLevelFilter.beginner);
+    expect(controller.filteredItems, isNotEmpty);
+    expect(
+      controller.filteredItems.every((i) => i.skillLevel == 'Beginner'),
+      isTrue,
+    );
+
+    controller.selectLevel(SkillLevelFilter.intermediate);
+    expect(controller.filteredItems, isNotEmpty);
+    expect(
+      controller.filteredItems.every((i) => i.skillLevel == 'Intermediate'),
+      isTrue,
+    );
+
+    controller.selectLevel(SkillLevelFilter.advanced);
+    expect(controller.filteredItems, isNotEmpty);
+    expect(
+      controller.filteredItems.every((i) => i.skillLevel == 'Advanced'),
+      isTrue,
+    );
+
+    // Combine category + skill level filter.
+    controller.selectCategory('Coding');
+    expect(controller.filteredItems.length, 1);
+    expect(controller.filteredItems.first.title, 'Flutter Performance Tuning');
+
+    // Clear filters restores all skills.
+    controller.clearFilters();
+    expect(controller.selectedCategory, 'All');
+    expect(controller.selectedLevel, SkillLevelFilter.all);
+    expect(controller.filteredItems.length, controller.totalCount);
+  });
+
   test('toggles bookmark status and updates count', () async {
     await controller.load();
     final initialCount = controller.bookmarkedCount;

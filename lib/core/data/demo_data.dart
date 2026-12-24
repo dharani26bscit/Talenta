@@ -450,6 +450,20 @@ abstract final class DemoData {
       levelLabel: 'Intermediate',
       learnerCount: 198,
     ),
+    SkillItem(
+      id: 'sk_perf_tuning',
+      categoryId: 'cat_coding',
+      name: 'Flutter Performance Tuning',
+      levelLabel: 'Advanced',
+      learnerCount: 184,
+    ),
+    SkillItem(
+      id: 'sk_color_grading',
+      categoryId: 'cat_photography',
+      name: 'Editorial Color Grading',
+      levelLabel: 'Advanced',
+      learnerCount: 162,
+    ),
   ];
 
   static const List<_DiscussionSeed> _discussions = [
@@ -592,6 +606,36 @@ abstract final class DemoData {
       description:
           'Structure readable screens with disciplined spacing, contrast, and responsive font ramps.',
       memberCount: 240,
+    ),
+    _CircleSeed(
+      id: 't10',
+      hostId: 'u_priya',
+      categoryId: 'cat_coding',
+      title: 'Flutter Performance Tuning',
+      skillLevel: 'Advanced',
+      description:
+          'Profile frame budgets, trim unnecessary rebuilds, and optimize startup on mid-range Android devices.',
+      memberCount: 184,
+    ),
+    _CircleSeed(
+      id: 't11',
+      hostId: 'u_liam',
+      categoryId: 'cat_photography',
+      title: 'Editorial Color Grading',
+      skillLevel: 'Advanced',
+      description:
+          'Craft cohesive film-inspired color palettes, skin-tone balance, and moody portrait retouching.',
+      memberCount: 162,
+    ),
+    _CircleSeed(
+      id: 't12',
+      hostId: 'u_nadia',
+      categoryId: 'cat_communication',
+      title: 'Executive Pitch Coaching',
+      skillLevel: 'Advanced',
+      description:
+          'Lead high-stakes demos, board updates, and sharp Q&A sessions with calm authority.',
+      memberCount: 148,
     ),
   ];
 

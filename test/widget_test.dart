@@ -83,14 +83,22 @@ void main() {
     );
     await tester.tap(navTab('Explorer'));
     await tester.pumpAndSettle();
-    // Search with no matches shows proper empty state with Reset search action.
+    // Search with no matches shows proper empty state with Clear filters action.
     await tester.enterText(explorerSearch, 'unmatched-term');
     await tester.pump();
     expect(find.text('No results for "unmatched-term"'), findsOneWidget);
-    expect(find.text('Reset search'), findsOneWidget);
-    await tester.tap(find.text('Reset search'));
+    expect(find.text('Clear filters'), findsWidgets);
+    await tester.tap(find.text('Clear filters').last);
     await tester.pump();
-    expect(find.text('Material 3 Design Systems'), findsWidgets);
+    expect(find.text('Flutter Clean Architecture'), findsWidgets);
+
+    // Test Beginner / Intermediate / Advanced filter chips and View all skills.
+    await tester.tap(find.text('Advanced'));
+    await tester.pump();
+    expect(find.text('Flutter Performance Tuning'), findsWidgets);
+    await tester.tap(find.text('View all skills'));
+    await tester.pump();
+    expect(find.text('Flutter Clean Architecture'), findsWidgets);
 
     // Re-enter query to verify state preservation across tab switches.
     await tester.enterText(explorerSearch, 'Material');
