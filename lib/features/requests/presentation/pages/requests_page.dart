@@ -107,17 +107,7 @@ class RequestsPage extends StatelessWidget {
               const SizedBox(height: AppSpacing.sm + 4),
               Expanded(
                 child: items.isEmpty
-                    ? EmptyStateView(
-                        icon: Icons.mark_email_read_outlined,
-                        title: AppStrings.requestsEmptyTitle,
-                        subtitle: AppStrings.requestsEmptySubtitle,
-                        actionLabel: controller.filter != RequestFilter.all
-                            ? 'View all requests'
-                            : null,
-                        onAction: controller.filter != RequestFilter.all
-                            ? () => controller.selectFilter(RequestFilter.all)
-                            : null,
-                      )
+                    ? _buildEmptyState(controller)
                     : ListView.separated(
                         key: const PageStorageKey('requests_list_scroll'),
                         padding: const EdgeInsets.fromLTRB(
@@ -161,6 +151,48 @@ class RequestsPage extends StatelessWidget {
           );
         },
       ),
+    );
+  }
+
+  Widget _buildEmptyState(RequestsController controller) {
+    final (icon, title, subtitle) = switch (controller.filter) {
+      RequestFilter.all => (
+        Icons.inbox_outlined,
+        'No skill requests yet',
+        'Explore skills to send your first skill sharing request.',
+      ),
+      RequestFilter.pending => (
+        Icons.mark_email_read_outlined,
+        'No pending requests',
+        'You are all caught up on requests waiting for a response.',
+      ),
+      RequestFilter.accepted => (
+        Icons.handshake_outlined,
+        'No accepted requests',
+        'Accept a pending request to start your next skill sharing session.',
+      ),
+      RequestFilter.rejected => (
+        Icons.cancel_outlined,
+        'No rejected requests',
+        'Rejected requests appear here in case you want to reopen them.',
+      ),
+      RequestFilter.completed => (
+        Icons.verified_outlined,
+        'No completed sessions yet',
+        'Mark an accepted request as completed to track finished sessions.',
+      ),
+    };
+
+    return EmptyStateView(
+      icon: icon,
+      title: title,
+      subtitle: subtitle,
+      actionLabel: controller.filter != RequestFilter.all
+          ? 'View all requests'
+          : null,
+      onAction: controller.filter != RequestFilter.all
+          ? () => controller.selectFilter(RequestFilter.all)
+          : null,
     );
   }
 

@@ -26,6 +26,7 @@ class CommunityRequest {
     required this.timeAgo,
     this.skillName = '',
     this.providerName = '',
+    this.isProvider = true,
     this.isVerified = false,
     this.status = RequestStatus.pending,
   });
@@ -36,11 +37,14 @@ class CommunityRequest {
   final String senderInitials;
   final String skillName;
   final String providerName;
+  final bool isProvider;
   final RequestType type;
   final String message;
   final String timeAgo;
   final bool isVerified;
   final RequestStatus status;
+
+  String get partyRoleLabel => isProvider ? 'Provider' : 'Learner';
 
   String get typeLabel => switch (type) {
     RequestType.mentorship => 'Mentorship',
@@ -56,6 +60,7 @@ class CommunityRequest {
       senderInitials: senderInitials,
       skillName: skillName,
       providerName: providerName,
+      isProvider: isProvider,
       type: type,
       message: message,
       timeAgo: timeAgo,
@@ -71,6 +76,7 @@ class CommunityRequest {
     'senderInitials': senderInitials,
     'skillName': skillName,
     'providerName': providerName,
+    'isProvider': isProvider,
     'type': type.name,
     'message': message,
     'timeAgo': timeAgo,
@@ -116,6 +122,7 @@ class CommunityRequest {
       providerName: raw['providerName'] is String
           ? raw['providerName'] as String
           : senderName,
+      isProvider: raw['isProvider'] is bool ? raw['isProvider'] as bool : true,
       type: type,
       message: message,
       timeAgo: timeAgo,

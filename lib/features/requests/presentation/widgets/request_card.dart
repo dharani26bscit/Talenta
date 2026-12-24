@@ -5,8 +5,8 @@ import '../../../../app/theme/app_spacing.dart';
 import '../../../../core/widgets/app_avatar.dart';
 import '../../domain/entities/community_request.dart';
 
-/// Rounded community request card supporting Pending, Accepted, Rejected,
-/// and Completed status workflows persisted locally.
+/// Rounded request card clearly displaying participant role (Provider/Learner),
+/// skill name, request details, clean status label, and lifecycle actions.
 class RequestCard extends StatelessWidget {
   const RequestCard({
     super.key,
@@ -27,107 +27,154 @@ class RequestCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+    final statusColor = _colorForStatus(request.status);
+    final isDark = theme.brightness == Brightness.dark;
+    final partyAccent = request.isProvider
+        ? AppColors.primaryBlue
+        : AppColors.secondaryPurple;
 
     return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.md + 2),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(height: 4, width: double.infinity, color: statusColor),
+          Padding(
+            padding: const EdgeInsets.all(AppSpacing.md + 2),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                AppAvatar(
-                  initials: request.senderInitials,
-                  radius: 21,
-                  showGradientRing: request.status == RequestStatus.pending,
-                  isVerified: request.isVerified,
+                // Header: Participant + Provider/Learner role + Status badge
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    AppAvatar(
+                      initials: request.senderInitials,
+                      radius: 21,
+                      showGradientRing: request.status == RequestStatus.pending,
+                      isVerified: request.isVerified,
+                    ),
+                    const SizedBox(width: AppSpacing.sm + 4),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            request.senderName,
+                            style: theme.textTheme.titleSmall?.copyWith(
+                              fontWeight: FontWeight.w700,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          const SizedBox(height: 3),
+                          Row(
+                            children: [
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 7,
+                                  vertical: 2,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: partyAccent.withValues(
+                                    alpha: isDark ? 0.24 : 0.1,
+                                  ),
+                                  borderRadius: BorderRadius.circular(
+                                    AppSpacing.radiusPill,
+                                  ),
+                                ),
+                                child: Text(
+                                  request.partyRoleLabel,
+                                  style: theme.textTheme.labelSmall?.copyWith(
+                                    color: partyAccent,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 6),
+                              Expanded(
+                                child: Text(
+                                  request.senderRole,
+                                  style: theme.textTheme.bodySmall,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.sm),
+                    _StatusBadge(status: request.status),
+                  ],
                 ),
-                const SizedBox(width: AppSpacing.sm + 4),
-                Expanded(
+                const SizedBox(height: AppSpacing.sm + 4),
+                // Request details box: skill name, type, timestamp, message
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(AppSpacing.sm + 4),
+                  decoration: BoxDecoration(
+                    color: isDark
+                        ? AppColors.darkSurfaceMuted
+                        : AppColors.lightSurfaceMuted,
+                    borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+                    border: Border.all(
+                      color: colorScheme.outline.withValues(alpha: 0.65),
+                    ),
+                  ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        request.senderName,
-                        style: theme.textTheme.titleSmall?.copyWith(
-                          fontWeight: FontWeight.w700,
-                        ),
+                      Row(
+                        children: [
+                          if (request.skillName.isNotEmpty) ...[
+                            Icon(
+                              Icons.auto_awesome_outlined,
+                              size: 14,
+                              color: colorScheme.secondary,
+                            ),
+                            const SizedBox(width: 5),
+                            Expanded(
+                              child: Text(
+                                request.skillName,
+                                style: theme.textTheme.labelMedium?.copyWith(
+                                  color: colorScheme.onSurface,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          ] else
+                            const Spacer(),
+                          const SizedBox(width: AppSpacing.sm),
+                          Text(
+                            '${request.typeLabel} · ${request.timeAgo}',
+                            style: theme.textTheme.labelSmall?.copyWith(
+                              color: colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                        ],
                       ),
-                      Text(
-                        '${request.senderRole} · ${request.timeAgo}',
-                        style: theme.textTheme.bodySmall,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
+                      const SizedBox(height: AppSpacing.xs + 2),
+                      Text(request.message, style: theme.textTheme.bodyMedium),
                     ],
                   ),
                 ),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.sm + 2,
-                    vertical: AppSpacing.xs,
-                  ),
-                  decoration: BoxDecoration(
-                    color: colorScheme.primaryContainer,
-                    borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
-                  ),
-                  child: Text(
-                    request.typeLabel,
-                    style: theme.textTheme.labelSmall?.copyWith(
-                      color: colorScheme.onPrimaryContainer,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ),
+                const SizedBox(height: AppSpacing.md),
+                _buildActions(context),
               ],
             ),
-            const SizedBox(height: AppSpacing.sm + 4),
-            if (request.skillName.isNotEmpty) ...[
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.sm + 2,
-                  vertical: AppSpacing.xs,
-                ),
-                decoration: BoxDecoration(
-                  color: colorScheme.secondaryContainer,
-                  borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      Icons.auto_awesome_outlined,
-                      size: 13,
-                      color: colorScheme.onSecondaryContainer,
-                    ),
-                    const SizedBox(width: 5),
-                    Flexible(
-                      child: Text(
-                        request.skillName,
-                        style: theme.textTheme.labelSmall?.copyWith(
-                          color: colorScheme.onSecondaryContainer,
-                          fontWeight: FontWeight.w700,
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: AppSpacing.sm),
-            ],
-            Text(request.message, style: theme.textTheme.bodyMedium),
-            const SizedBox(height: AppSpacing.md),
-            _buildActions(context),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
 
   Widget _buildActions(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
 
     return switch (request.status) {
       RequestStatus.pending => Row(
@@ -166,8 +213,18 @@ class RequestCard extends StatelessWidget {
       ),
       RequestStatus.accepted => Row(
         children: [
-          const _StatusBadge(status: RequestStatus.accepted),
-          const Spacer(),
+          Icon(
+            Icons.event_available_outlined,
+            size: 16,
+            color: colorScheme.primary,
+          ),
+          const SizedBox(width: 6),
+          Expanded(
+            child: Text(
+              'Ready to schedule session',
+              style: theme.textTheme.bodySmall,
+            ),
+          ),
           FilledButton.tonalIcon(
             onPressed: onComplete,
             style: FilledButton.styleFrom(
@@ -187,8 +244,12 @@ class RequestCard extends StatelessWidget {
       ),
       RequestStatus.rejected => Row(
         children: [
-          const _StatusBadge(status: RequestStatus.rejected),
-          const Spacer(),
+          Expanded(
+            child: Text(
+              'This request was rejected',
+              style: theme.textTheme.bodySmall,
+            ),
+          ),
           TextButton.icon(
             onPressed: onReopen,
             style: TextButton.styleFrom(
@@ -205,11 +266,32 @@ class RequestCard extends StatelessWidget {
           ),
         ],
       ),
-      RequestStatus.completed => const _StatusBadge(
-        status: RequestStatus.completed,
+      RequestStatus.completed => Row(
+        children: [
+          const Icon(
+            Icons.check_circle_rounded,
+            size: 16,
+            color: AppColors.success,
+          ),
+          const SizedBox(width: 6),
+          Text(
+            'Skill sharing session completed',
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: AppColors.success,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ],
       ),
     };
   }
+
+  static Color _colorForStatus(RequestStatus status) => switch (status) {
+    RequestStatus.pending => AppColors.warning,
+    RequestStatus.accepted => AppColors.primaryBlue,
+    RequestStatus.rejected => AppColors.error,
+    RequestStatus.completed => AppColors.success,
+  };
 }
 
 class _StatusBadge extends StatelessWidget {
@@ -226,29 +308,26 @@ class _StatusBadge extends StatelessWidget {
         Icons.handshake_outlined,
       ),
       RequestStatus.rejected => (AppColors.error, Icons.cancel_outlined),
-      RequestStatus.completed => (
-        AppColors.success,
-        Icons.verified_rounded,
-      ),
+      RequestStatus.completed => (AppColors.success, Icons.verified_rounded),
     };
 
     return Container(
       padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.sm + 4,
-        vertical: AppSpacing.xs + 2,
+        horizontal: AppSpacing.sm + 2,
+        vertical: AppSpacing.xs + 1,
       ),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.12),
+        color: color.withValues(alpha: 0.13),
         borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 15, color: color),
-          const SizedBox(width: 6),
+          Icon(icon, size: 13, color: color),
+          const SizedBox(width: 4),
           Text(
             status.label,
-            style: Theme.of(context).textTheme.labelMedium?.copyWith(
+            style: Theme.of(context).textTheme.labelSmall?.copyWith(
               color: color,
               fontWeight: FontWeight.w700,
             ),

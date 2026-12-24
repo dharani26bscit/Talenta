@@ -109,10 +109,14 @@ void main() {
     expect(find.text('All Levels'), findsWidgets);
     expect(find.text('Wed · 5–7 PM'), findsWidgets);
 
-    // Go to Requests, accept a pending request, verify badge decrements.
+    // Go to Requests, verify Provider/Learner, skill name, status label,
+    // accept a pending request, and verify badge decrements.
     await tester.tap(navTab('Requests'));
     await tester.pumpAndSettle();
     expect(find.text('3 pending requests waiting for your reply'), findsOneWidget);
+    expect(find.text('Learner'), findsWidgets);
+    expect(find.text('Pending'), findsWidgets);
+    expect(find.text('Flutter Clean Architecture'), findsWidgets);
 
     await tester.tap(find.text('Accept').first);
     await tester.pumpAndSettle();

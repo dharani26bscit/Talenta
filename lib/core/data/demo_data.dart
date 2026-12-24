@@ -822,6 +822,7 @@ abstract final class DemoData {
             senderInitials: sender.initials,
             skillName: skill.name,
             providerName: sender.name,
+            isProvider: sender.isMentor,
             type: seed.type,
             message: seed.message,
             timeAgo: seed.timeAgo,
