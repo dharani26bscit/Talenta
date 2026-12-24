@@ -1,11 +1,11 @@
-/// Status of an incoming community request.
+/// Status of an incoming or sent community skill request.
 enum RequestStatus { pending, accepted, declined }
 
-/// Type of community request sent by another member.
+/// Type of community request sent by or to a member.
 enum RequestType { mentorship, collaboration, connection }
 
-/// Represents a skill request on the Requests tab with JSON serialization
-/// for offline local persistence.
+/// Represents a skill sharing request with explicit [skillName] and
+/// [providerName] fields persisted offline as JSON.
 class CommunityRequest {
   const CommunityRequest({
     required this.id,
@@ -15,6 +15,8 @@ class CommunityRequest {
     required this.type,
     required this.message,
     required this.timeAgo,
+    this.skillName = '',
+    this.providerName = '',
     this.isVerified = false,
     this.status = RequestStatus.pending,
   });
@@ -23,6 +25,8 @@ class CommunityRequest {
   final String senderName;
   final String senderRole;
   final String senderInitials;
+  final String skillName;
+  final String providerName;
   final RequestType type;
   final String message;
   final String timeAgo;
@@ -41,6 +45,8 @@ class CommunityRequest {
       senderName: senderName,
       senderRole: senderRole,
       senderInitials: senderInitials,
+      skillName: skillName,
+      providerName: providerName,
       type: type,
       message: message,
       timeAgo: timeAgo,
@@ -54,6 +60,8 @@ class CommunityRequest {
     'senderName': senderName,
     'senderRole': senderRole,
     'senderInitials': senderInitials,
+    'skillName': skillName,
+    'providerName': providerName,
     'type': type.name,
     'message': message,
     'timeAgo': timeAgo,
@@ -92,6 +100,10 @@ class CommunityRequest {
       senderName: senderName,
       senderRole: senderRole,
       senderInitials: senderInitials,
+      skillName: raw['skillName'] is String ? raw['skillName'] as String : '',
+      providerName: raw['providerName'] is String
+          ? raw['providerName'] as String
+          : senderName,
       type: type,
       message: message,
       timeAgo: timeAgo,

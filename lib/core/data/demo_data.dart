@@ -808,8 +808,10 @@ abstract final class DemoData {
           return CommunityRequest(
             id: seed.id,
             senderName: sender.name,
-            senderRole: '${sender.role} · ${skill.name}',
+            senderRole: sender.role,
             senderInitials: sender.initials,
+            skillName: skill.name,
+            providerName: sender.name,
             type: seed.type,
             message: seed.message,
             timeAgo: seed.timeAgo,

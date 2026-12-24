@@ -36,6 +36,7 @@ class _AppShellState extends State<AppShell> {
     void handleRequestSkill(TalentItem item) {
       deps.requestsController.createRequest(
         skillName: item.title,
+        providerName: item.author,
         type: RequestType.mentorship,
         message:
             'Hi ${item.author}! I would love to learn ${item.title} (${item.skillLevel}) during ${item.availability}.',
@@ -71,7 +72,9 @@ class _AppShellState extends State<AppShell> {
                   builder: (_) => SkillDetailsPage(
                     item: match,
                     exploreController: deps.exploreController,
+                    requestsController: deps.requestsController,
                     onRequestSkill: handleRequestSkill,
+                    onViewRequests: () => _selectTab(2),
                   ),
                 ),
               );
@@ -91,7 +94,9 @@ class _AppShellState extends State<AppShell> {
       ),
       ExplorePage(
         controller: deps.exploreController,
+        requestsController: deps.requestsController,
         onRequestSkill: handleRequestSkill,
+        onViewRequests: () => _selectTab(2),
       ),
       RequestsPage(controller: deps.requestsController),
       ProfilePage(

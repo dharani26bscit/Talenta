@@ -157,7 +157,12 @@ void main() {
     await tester.tap(navTab('Explorer'));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Flutter Clean Architecture').last);
+    await tester.tap(
+      find.descendant(
+        of: find.byType(ExplorePage),
+        matching: find.text('Flutter Clean Architecture'),
+      ),
+    );
     await tester.pumpAndSettle();
 
     expect(find.byType(SkillDetailsPage), findsOneWidget);
@@ -184,8 +189,21 @@ void main() {
 
     expect(find.text('Skill Sharing Requested'), findsOneWidget);
     expect(
+      find.text(
+        'Skill sharing request saved for Flutter Clean Architecture with Maya Patel',
+      ),
+      findsOneWidget,
+    );
+    expect(
       dependencies.requestsController.pendingCount,
       initialPending + 1,
+    );
+    expect(
+      dependencies.requestsController.hasPendingRequest(
+        skillName: 'Flutter Clean Architecture',
+        providerName: 'Maya Patel',
+      ),
+      isTrue,
     );
   });
 }

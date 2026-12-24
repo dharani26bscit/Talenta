@@ -25,6 +25,22 @@ class RequestsController extends ChangeNotifier {
   int get pendingCount =>
       _requests.where((item) => item.status == RequestStatus.pending).length;
 
+  /// Returns true when a pending request already exists for this skill and
+  /// provider pair (prevents accidental duplicate local requests).
+  bool hasPendingRequest({
+    required String skillName,
+    required String providerName,
+  }) {
+    final skillKey = skillName.trim().toLowerCase();
+    final providerKey = providerName.trim().toLowerCase();
+    return _requests.any(
+      (item) =>
+          item.status == RequestStatus.pending &&
+          item.skillName.trim().toLowerCase() == skillKey &&
+          item.providerName.trim().toLowerCase() == providerKey,
+    );
+  }
+
   List<CommunityRequest> get filteredRequests {
     return switch (_filter) {
       RequestFilter.all => _requests,
@@ -76,7 +92,16 @@ class RequestsController extends ChangeNotifier {
     required String message,
     required String senderName,
     required String senderRole,
+    String? providerName,
   }) async {
+    final resolvedProvider = (providerName ?? senderName).trim();
+    if (hasPendingRequest(
+      skillName: skillName,
+      providerName: resolvedProvider,
+    )) {
+      return;
+    }
+
     final parts = senderName.trim().split(RegExp(r'\s+'));
     final initials = parts.isEmpty
         ? '?'
@@ -87,8 +112,10 @@ class RequestsController extends ChangeNotifier {
     final request = CommunityRequest(
       id: 'req_${DateTime.now().microsecondsSinceEpoch}',
       senderName: senderName.trim(),
-      senderRole: '$senderRole · $skillName',
+      senderRole: senderRole.trim(),
       senderInitials: initials,
+      skillName: skillName.trim(),
+      providerName: resolvedProvider,
       type: type,
       message: message.trim(),
       timeAgo: 'Just now',

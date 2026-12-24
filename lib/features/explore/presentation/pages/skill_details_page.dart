@@ -4,6 +4,7 @@ import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../core/widgets/app_avatar.dart';
 import '../../../../core/widgets/category_style.dart';
+import '../../../requests/presentation/controllers/requests_controller.dart';
 import '../../domain/entities/talent_item.dart';
 import '../controllers/explore_controller.dart';
 
@@ -14,19 +15,23 @@ class SkillDetailsPage extends StatefulWidget {
     super.key,
     required this.item,
     required this.exploreController,
+    this.requestsController,
     this.onRequestSkill,
+    this.onViewRequests,
   });
 
   final TalentItem item;
   final ExploreController exploreController;
+  final RequestsController? requestsController;
   final ValueChanged<TalentItem>? onRequestSkill;
+  final VoidCallback? onViewRequests;
 
   @override
   State<SkillDetailsPage> createState() => _SkillDetailsPageState();
 }
 
 class _SkillDetailsPageState extends State<SkillDetailsPage> {
-  bool _requestSent = false;
+  bool _localRequestSent = false;
 
   @override
   Widget build(BuildContext context) {
@@ -34,14 +39,27 @@ class _SkillDetailsPageState extends State<SkillDetailsPage> {
     final colorScheme = theme.colorScheme;
     final style = CategoryStyle.resolve(widget.item.category);
     final brightness = theme.brightness;
+    final listenable = widget.requestsController != null
+        ? Listenable.merge([
+            widget.exploreController,
+            widget.requestsController!,
+          ])
+        : widget.exploreController;
 
     return ListenableBuilder(
-      listenable: widget.exploreController,
+      listenable: listenable,
       builder: (context, _) {
-        // Read the latest bookmark state so toggling stays in sync everywhere.
+        // Read the latest bookmark and request state so UI stays synced.
         final currentItem =
             widget.exploreController.findByTitle(widget.item.title) ??
             widget.item;
+        final isAlreadyRequested =
+            _localRequestSent ||
+            (widget.requestsController?.hasPendingRequest(
+                  skillName: currentItem.title,
+                  providerName: currentItem.author,
+                ) ??
+                false);
 
         return Scaffold(
           appBar: AppBar(
@@ -339,11 +357,11 @@ class _SkillDetailsPageState extends State<SkillDetailsPage> {
               child: SizedBox(
                 height: 52,
                 child: FilledButton.icon(
-                  onPressed: _requestSent
+                  onPressed: isAlreadyRequested
                       ? null
                       : () => _handleRequest(context, currentItem),
                   style: FilledButton.styleFrom(
-                    backgroundColor: _requestSent
+                    backgroundColor: isAlreadyRequested
                         ? AppColors.success
                         : AppColors.primaryBlue,
                     foregroundColor: Colors.white,
@@ -353,13 +371,13 @@ class _SkillDetailsPageState extends State<SkillDetailsPage> {
                     disabledForegroundColor: AppColors.success,
                   ),
                   icon: Icon(
-                    _requestSent
+                    isAlreadyRequested
                         ? Icons.check_circle_rounded
                         : Icons.handshake_outlined,
                     size: 20,
                   ),
                   label: Text(
-                    _requestSent
+                    isAlreadyRequested
                         ? 'Skill Sharing Requested'
                         : 'Request Skill Sharing',
                   ),
@@ -374,13 +392,26 @@ class _SkillDetailsPageState extends State<SkillDetailsPage> {
 
   void _handleRequest(BuildContext context, TalentItem item) {
     widget.onRequestSkill?.call(item);
-    setState(() => _requestSent = true);
+    setState(() => _localRequestSent = true);
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
         SnackBar(
-          content: Text('Skill sharing request sent for ${item.title}'),
+          backgroundColor: const Color(0xFF0F766E),
+          content: Text(
+            'Skill sharing request saved for ${item.title} with ${item.author}',
+          ),
           behavior: SnackBarBehavior.floating,
+          action: widget.onViewRequests != null
+              ? SnackBarAction(
+                  label: 'View',
+                  textColor: Colors.white,
+                  onPressed: () {
+                    Navigator.of(context).popUntil((route) => route.isFirst);
+                    widget.onViewRequests!();
+                  },
+                )
+              : null,
         ),
       );
   }

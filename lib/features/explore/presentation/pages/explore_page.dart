@@ -4,6 +4,7 @@ import '../../../../app/theme/app_spacing.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../../../../core/state/view_state.dart';
 import '../../../../core/widgets/empty_state_view.dart';
+import '../../../requests/presentation/controllers/requests_controller.dart';
 import '../../domain/entities/talent_item.dart';
 import '../controllers/explore_controller.dart';
 import '../widgets/category_filter_bar.dart';
@@ -17,11 +18,15 @@ class ExplorePage extends StatefulWidget {
   const ExplorePage({
     super.key,
     required this.controller,
+    this.requestsController,
     this.onRequestSkill,
+    this.onViewRequests,
   });
 
   final ExploreController controller;
+  final RequestsController? requestsController;
   final ValueChanged<TalentItem>? onRequestSkill;
+  final VoidCallback? onViewRequests;
 
   @override
   State<ExplorePage> createState() => _ExplorePageState();
@@ -234,7 +239,9 @@ class _ExplorePageState extends State<ExplorePage> {
         builder: (_) => SkillDetailsPage(
           item: item,
           exploreController: widget.controller,
+          requestsController: widget.requestsController,
           onRequestSkill: widget.onRequestSkill,
+          onViewRequests: widget.onViewRequests,
         ),
       ),
     );

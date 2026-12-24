@@ -107,9 +107,15 @@ void main() {
           .status,
       RequestStatus.accepted,
     );
+    final savedRequest = second.filteredRequests.firstWhere(
+      (r) => r.message == 'Let us pair on an offline-first demo.',
+    );
+    expect(savedRequest.skillName, 'Flutter Clean Architecture');
+    expect(savedRequest.providerName, 'Alex Morgan');
     expect(
-      second.filteredRequests.any(
-        (r) => r.message == 'Let us pair on an offline-first demo.',
+      second.hasPendingRequest(
+        skillName: 'Flutter Clean Architecture',
+        providerName: 'Alex Morgan',
       ),
       isTrue,
     );

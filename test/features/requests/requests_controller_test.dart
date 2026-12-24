@@ -50,4 +50,32 @@ void main() {
       isTrue,
     );
   });
+
+  test('saves skill and provider and avoids duplicate pending requests', () async {
+    await controller.load();
+    final initialCount = controller.filteredRequests.length;
+
+    await controller.createRequest(
+      skillName: 'Bridal Floral Mehendi',
+      providerName: 'Ananya Verma',
+      type: RequestType.mentorship,
+      message: 'Would love to learn mandala symmetry.',
+      senderName: 'Ananya Verma',
+      senderRole: 'Bridal Mehendi Artist',
+    );
+    expect(controller.filteredRequests.length, initialCount + 1);
+    expect(controller.filteredRequests.first.skillName, 'Bridal Floral Mehendi');
+    expect(controller.filteredRequests.first.providerName, 'Ananya Verma');
+
+    // Repeating the same pending request does not add a duplicate.
+    await controller.createRequest(
+      skillName: 'Bridal Floral Mehendi',
+      providerName: 'Ananya Verma',
+      type: RequestType.mentorship,
+      message: 'Duplicate attempt.',
+      senderName: 'Ananya Verma',
+      senderRole: 'Bridal Mehendi Artist',
+    );
+    expect(controller.filteredRequests.length, initialCount + 1);
+  });
 }
