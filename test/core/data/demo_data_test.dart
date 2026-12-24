@@ -18,12 +18,40 @@ void main() {
     );
   });
 
+  test('includes all 7 required categories with skills and circles', () {
+    const requiredCategories = {
+      'Coding',
+      'Design',
+      'Cooking',
+      'Photography',
+      'Mehendi',
+      'Communication',
+      'Music',
+    };
+    final actualNames = DemoData.categories.map((c) => c.name).toSet();
+    expect(actualNames, requiredCategories);
+
+    final exploreItems = DemoData.buildExploreItems();
+    for (final category in DemoData.categories) {
+      expect(
+        DemoData.skillsForCategory(category.id),
+        isNotEmpty,
+        reason: '${category.name} should have at least one skill',
+      );
+      expect(
+        exploreItems.any((item) => item.category == category.name),
+        isTrue,
+        reason: '${category.name} should have at least one Explorer circle',
+      );
+    }
+  });
+
   test('every skill links to a valid skill category', () {
     final categoryIds = DemoData.categories.map((c) => c.id).toSet();
     for (final skill in DemoData.skills) {
       expect(categoryIds.contains(skill.categoryId), isTrue);
     }
-    expect(DemoData.skillsForCategory('cat_eng'), isNotEmpty);
+    expect(DemoData.skillsForCategory('cat_coding'), isNotEmpty);
   });
 
   test('feature projections use the exact same users and categories', () {

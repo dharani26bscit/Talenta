@@ -5,7 +5,7 @@ import '../../../../core/state/view_state.dart';
 import '../../domain/entities/highlight_item.dart';
 import '../../domain/repositories/home_repository.dart';
 
-/// Manages state, inline search, and interactions for the Home screen.
+/// Manages state, category selection, inline search, and likes on Home.
 class HomeController extends ChangeNotifier {
   HomeController(this._repository);
 
@@ -22,6 +22,7 @@ class HomeController extends ChangeNotifier {
     savedItems: 0,
     weeklyPosts: 0,
   );
+  String? _selectedCategoryId;
   String _searchQuery = '';
   String? _errorMessage;
 
@@ -32,8 +33,15 @@ class HomeController extends ChangeNotifier {
   List<FeaturedSkill> get featuredSkills => _featuredSkills;
   List<RecommendedPerson> get recommendedPeople => _recommendedPeople;
   HomeOverview get overview => _overview;
+  String? get selectedCategoryId => _selectedCategoryId;
   String get searchQuery => _searchQuery;
   String? get errorMessage => _errorMessage;
+
+  SkillCategory? get selectedCategory {
+    final id = _selectedCategoryId;
+    if (id == null) return null;
+    return _categories.where((c) => c.id == id).firstOrNull;
+  }
 
   List<SkillCategory> get filteredCategories {
     final query = _searchQuery.trim().toLowerCase();
@@ -49,27 +57,45 @@ class HomeController extends ChangeNotifier {
 
   List<FeaturedSkill> get filteredFeaturedSkills {
     final query = _searchQuery.trim().toLowerCase();
-    if (query.isEmpty) return _featuredSkills;
+    final activeCat = selectedCategory?.name.toLowerCase();
+
     return _featuredSkills
-        .where(
-          (item) =>
-              item.skill.name.toLowerCase().contains(query) ||
-              item.categoryName.toLowerCase().contains(query),
-        )
+        .where((item) {
+          if (activeCat != null &&
+              item.categoryName.toLowerCase() != activeCat) {
+            return false;
+          }
+          if (query.isEmpty) return true;
+          return item.skill.name.toLowerCase().contains(query) ||
+              item.categoryName.toLowerCase().contains(query);
+        })
         .toList(growable: false);
   }
 
   List<RecommendedPerson> get filteredRecommendedPeople {
     final query = _searchQuery.trim().toLowerCase();
-    if (query.isEmpty) return _recommendedPeople;
+    final activeCat = selectedCategory?.name.toLowerCase();
+
     return _recommendedPeople
-        .where(
-          (person) =>
-              person.name.toLowerCase().contains(query) ||
+        .where((person) {
+          if (activeCat != null &&
+              !person.skills.any((s) => s.toLowerCase() == activeCat)) {
+            return false;
+          }
+          if (query.isEmpty) return true;
+          return person.name.toLowerCase().contains(query) ||
               person.role.toLowerCase().contains(query) ||
               person.company.toLowerCase().contains(query) ||
-              person.skills.any((s) => s.toLowerCase().contains(query)),
-        )
+              person.skills.any((s) => s.toLowerCase().contains(query));
+        })
+        .toList(growable: false);
+  }
+
+  List<HighlightItem> get filteredHighlights {
+    final activeCat = selectedCategory?.name.toLowerCase();
+    if (activeCat == null) return _highlights;
+    return _highlights
+        .where((item) => item.tag.toLowerCase() == activeCat)
         .toList(growable: false);
   }
 
@@ -98,6 +124,14 @@ class HomeController extends ChangeNotifier {
       _errorMessage = error.toString();
       _status = ViewStatus.error;
     }
+    notifyListeners();
+  }
+
+  /// Selects a category by [categoryId], or clears selection if tapped again.
+  void selectCategory(String? categoryId) {
+    final nextId = _selectedCategoryId == categoryId ? null : categoryId;
+    if (_selectedCategoryId == nextId) return;
+    _selectedCategoryId = nextId;
     notifyListeners();
   }
 

@@ -31,7 +31,6 @@ class LocalHomeDataSource {
 
   Future<List<FeaturedSkill>> fetchFeaturedSkills() async {
     return DemoData.skills
-        .take(6)
         .map(
           (skill) => FeaturedSkill(
             skill: skill,

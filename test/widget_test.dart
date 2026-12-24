@@ -39,11 +39,29 @@ void main() {
     );
     expect(find.text('Skill Categories'), findsOneWidget);
 
-    // Scroll Home to confirm Featured Skills and Recommended People render.
+    // Select a category on Home and confirm live filtering + Clear action.
     final homeScrollable = find.descendant(
       of: find.byType(HomePage),
       matching: find.byType(Scrollable),
     ).first;
+    await tester.tap(find.text('Design').first);
+    await tester.pumpAndSettle();
+    expect(find.text('Clear'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Design Skills'),
+      200,
+      scrollable: homeScrollable,
+    );
+    expect(find.text('Design Skills'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Clear'),
+      -200,
+      scrollable: homeScrollable,
+    );
+    await tester.tap(find.text('Clear'));
+    await tester.pumpAndSettle();
+
+    // Scroll Home to confirm Featured Skills and Recommended People render.
     await tester.scrollUntilVisible(
       find.text('Featured Skills'),
       250,

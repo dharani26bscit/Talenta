@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../core/widgets/app_avatar.dart';
+import '../../../../core/widgets/category_style.dart';
 import '../../domain/entities/talent_item.dart';
 
 /// Rounded community topic card with author avatar, member count, and bookmark.
@@ -19,6 +20,7 @@ class TalentItemCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+    final style = CategoryStyle.resolve(item.category);
 
     return Card(
       child: Padding(
@@ -34,15 +36,22 @@ class TalentItemCard extends StatelessWidget {
                     vertical: AppSpacing.xs,
                   ),
                   decoration: BoxDecoration(
-                    color: colorScheme.primaryContainer,
+                    color: style.backgroundFor(theme.brightness),
                     borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
                   ),
-                  child: Text(
-                    item.category,
-                    style: theme.textTheme.labelSmall?.copyWith(
-                      color: colorScheme.onPrimaryContainer,
-                      fontWeight: FontWeight.w700,
-                    ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(style.icon, size: 13, color: style.accent),
+                      const SizedBox(width: 5),
+                      Text(
+                        item.category,
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          color: style.accent,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
                 const Spacer(),

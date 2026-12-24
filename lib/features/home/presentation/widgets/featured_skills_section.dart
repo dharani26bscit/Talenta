@@ -1,10 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
+import '../../../../core/widgets/category_style.dart';
 import '../../domain/entities/highlight_item.dart';
 
-/// Horizontal carousel of featured community skills with blue-purple accents.
+/// Horizontal carousel of featured community skills styled by category.
 class FeaturedSkillsSection extends StatelessWidget {
   const FeaturedSkillsSection({
     super.key,
@@ -19,9 +19,10 @@ class FeaturedSkillsSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+    final brightness = theme.brightness;
 
     return SizedBox(
-      height: 158,
+      height: 162,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         itemCount: skills.length,
@@ -29,6 +30,7 @@ class FeaturedSkillsSection extends StatelessWidget {
         itemBuilder: (context, index) {
           final item = skills[index];
           final skill = item.skill;
+          final style = CategoryStyle.resolve(item.categoryName);
 
           return SizedBox(
             width: 252,
@@ -43,16 +45,7 @@ class FeaturedSkillsSection extends StatelessWidget {
                     Container(
                       height: 5,
                       width: double.infinity,
-                      decoration: BoxDecoration(
-                        gradient: index.isEven
-                            ? AppColors.brandGradient
-                            : const LinearGradient(
-                                colors: [
-                                  AppColors.secondaryPurple,
-                                  AppColors.primaryBlue,
-                                ],
-                              ),
-                      ),
+                      color: style.accent,
                     ),
                     Expanded(
                       child: Padding(
@@ -70,21 +63,33 @@ class FeaturedSkillsSection extends StatelessWidget {
                                       vertical: AppSpacing.xs,
                                     ),
                                     decoration: BoxDecoration(
-                                      color: colorScheme.secondaryContainer,
+                                      color: style.backgroundFor(brightness),
                                       borderRadius: BorderRadius.circular(
                                         AppSpacing.radiusPill,
                                       ),
                                     ),
-                                    child: Text(
-                                      item.categoryName,
-                                      style: theme.textTheme.labelSmall
-                                          ?.copyWith(
-                                            color: colorScheme
-                                                .onSecondaryContainer,
-                                            fontWeight: FontWeight.w700,
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Icon(
+                                          style.icon,
+                                          size: 13,
+                                          color: style.accent,
+                                        ),
+                                        const SizedBox(width: 4),
+                                        Flexible(
+                                          child: Text(
+                                            item.categoryName,
+                                            style: theme.textTheme.labelSmall
+                                                ?.copyWith(
+                                                  color: style.accent,
+                                                  fontWeight: FontWeight.w700,
+                                                ),
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
                                           ),
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
+                                        ),
+                                      ],
                                     ),
                                   ),
                                 ),
@@ -116,7 +121,7 @@ class FeaturedSkillsSection extends StatelessWidget {
                                 Icon(
                                   Icons.people_outline_rounded,
                                   size: 15,
-                                  color: colorScheme.primary,
+                                  color: style.accent,
                                 ),
                                 const SizedBox(width: 5),
                                 Text(
@@ -130,7 +135,7 @@ class FeaturedSkillsSection extends StatelessWidget {
                                 Icon(
                                   Icons.arrow_forward_rounded,
                                   size: 16,
-                                  color: colorScheme.secondary,
+                                  color: style.accent,
                                 ),
                               ],
                             ),

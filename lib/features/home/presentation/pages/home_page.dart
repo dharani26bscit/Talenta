@@ -140,7 +140,10 @@ class _HomePageState extends State<HomePage> {
           final categories = controller.filteredCategories;
           final featuredSkills = controller.filteredFeaturedSkills;
           final recommendedPeople = controller.filteredRecommendedPeople;
+          final discussions = controller.filteredHighlights;
+          final selectedCategory = controller.selectedCategory;
           final isSearching = controller.searchQuery.trim().isNotEmpty;
+          final isFiltered = isSearching || selectedCategory != null;
           final noSearchMatches =
               isSearching &&
               categories.isEmpty &&
@@ -182,40 +185,67 @@ class _HomePageState extends State<HomePage> {
                   const SizedBox(height: AppSpacing.lg),
                   SectionHeader(
                     title: 'Skill Categories',
-                    actionLabel: widget.onNavigateToExplore != null
-                        ? AppStrings.homeSeeAll
-                        : null,
-                    onAction: widget.onNavigateToExplore,
+                    actionLabel: selectedCategory != null
+                        ? 'Clear'
+                        : (widget.onNavigateToExplore != null
+                              ? AppStrings.homeSeeAll
+                              : null),
+                    onAction: selectedCategory != null
+                        ? () => controller.selectCategory(null)
+                        : widget.onNavigateToExplore,
                   ),
                   const SizedBox(height: AppSpacing.sm),
                   SkillCategoriesSection(
                     categories: categories,
+                    selectedCategoryId: controller.selectedCategoryId,
                     onCategoryTap: (category) {
-                      widget.onCategorySelected?.call(category);
+                      controller.selectCategory(category.id);
                     },
                   ),
                 ],
                 if (featuredSkills.isNotEmpty) ...[
                   const SizedBox(height: AppSpacing.lg),
                   SectionHeader(
-                    title: 'Featured Skills',
+                    title: selectedCategory != null
+                        ? '${selectedCategory.name} Skills'
+                        : 'Featured Skills',
                     actionLabel: widget.onNavigateToExplore != null
-                        ? AppStrings.homeSeeAll
+                        ? (selectedCategory != null
+                              ? 'View in Explorer'
+                              : AppStrings.homeSeeAll)
                         : null,
-                    onAction: widget.onNavigateToExplore,
+                    onAction: () {
+                      if (selectedCategory != null &&
+                          widget.onCategorySelected != null) {
+                        widget.onCategorySelected!(selectedCategory);
+                      } else {
+                        widget.onNavigateToExplore?.call();
+                      }
+                    },
                   ),
                   const SizedBox(height: AppSpacing.sm),
                   FeaturedSkillsSection(
                     skills: featuredSkills,
-                    onSkillTap: (_) => widget.onNavigateToExplore?.call(),
+                    onSkillTap: (skill) {
+                      if (selectedCategory != null &&
+                          widget.onCategorySelected != null) {
+                        widget.onCategorySelected!(selectedCategory);
+                      } else {
+                        widget.onNavigateToExplore?.call();
+                      }
+                    },
                   ),
                 ],
                 if (recommendedPeople.isNotEmpty) ...[
                   const SizedBox(height: AppSpacing.lg),
-                  const SectionHeader(title: 'Recommended People'),
+                  SectionHeader(
+                    title: selectedCategory != null
+                        ? '${selectedCategory.name} Mentors'
+                        : 'Recommended People',
+                  ),
                   const SizedBox(height: AppSpacing.sm),
                   for (final person in recommendedPeople.take(
-                    isSearching ? recommendedPeople.length : 3,
+                    isFiltered ? recommendedPeople.length : 3,
                   )) ...[
                     RecommendedPersonCard(
                       person: person,
@@ -225,54 +255,60 @@ class _HomePageState extends State<HomePage> {
                   ],
                 ],
                 if (!isSearching) ...[
-                  const SizedBox(height: AppSpacing.md),
-                  const SectionHeader(title: AppStrings.homeOverviewTitle),
-                  const SizedBox(height: AppSpacing.sm),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: StatTile(
-                          label: 'Members',
-                          value: _formatCount(
-                            controller.overview.activeMembers,
+                  if (selectedCategory == null) ...[
+                    const SizedBox(height: AppSpacing.md),
+                    const SectionHeader(title: AppStrings.homeOverviewTitle),
+                    const SizedBox(height: AppSpacing.sm),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: StatTile(
+                            label: 'Members',
+                            value: _formatCount(
+                              controller.overview.activeMembers,
+                            ),
+                            icon: Icons.groups_2_outlined,
                           ),
-                          icon: Icons.groups_2_outlined,
                         ),
-                      ),
-                      const SizedBox(width: AppSpacing.sm),
-                      Expanded(
-                        child: StatTile(
-                          label: 'Saved',
-                          value: '${widget.savedCount}',
-                          icon: Icons.bookmark_outline_rounded,
-                          usePurpleAccent: true,
+                        const SizedBox(width: AppSpacing.sm),
+                        Expanded(
+                          child: StatTile(
+                            label: 'Saved',
+                            value: '${widget.savedCount}',
+                            icon: Icons.bookmark_outline_rounded,
+                            usePurpleAccent: true,
+                          ),
                         ),
-                      ),
-                      const SizedBox(width: AppSpacing.sm),
-                      Expanded(
-                        child: StatTile(
-                          label: 'Posts',
-                          value: '${controller.overview.weeklyPosts}',
-                          icon: Icons.forum_outlined,
+                        const SizedBox(width: AppSpacing.sm),
+                        Expanded(
+                          child: StatTile(
+                            label: 'Posts',
+                            value: '${controller.overview.weeklyPosts}',
+                            icon: Icons.forum_outlined,
+                          ),
                         ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: AppSpacing.lg),
-                  SectionHeader(
-                    title: AppStrings.homeHighlightsTitle,
-                    actionLabel: widget.onNavigateToExplore != null
-                        ? AppStrings.homeSeeAll
-                        : null,
-                    onAction: widget.onNavigateToExplore,
-                  ),
-                  const SizedBox(height: AppSpacing.sm),
-                  for (final item in controller.highlights) ...[
-                    HighlightCard(
-                      item: item,
-                      onToggleLike: () => controller.toggleLike(item.id),
+                      ],
                     ),
-                    const SizedBox(height: AppSpacing.sm + 4),
+                  ],
+                  if (discussions.isNotEmpty) ...[
+                    const SizedBox(height: AppSpacing.lg),
+                    SectionHeader(
+                      title: selectedCategory != null
+                          ? '${selectedCategory.name} Discussions'
+                          : AppStrings.homeHighlightsTitle,
+                      actionLabel: widget.onNavigateToExplore != null
+                          ? AppStrings.homeSeeAll
+                          : null,
+                      onAction: widget.onNavigateToExplore,
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                    for (final item in discussions) ...[
+                      HighlightCard(
+                        item: item,
+                        onToggleLike: () => controller.toggleLike(item.id),
+                      ),
+                      const SizedBox(height: AppSpacing.sm + 4),
+                    ],
                   ],
                 ],
               ],

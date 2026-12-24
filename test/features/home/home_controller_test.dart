@@ -41,6 +41,30 @@ void main() {
     expect(controller.filteredRecommendedPeople, isEmpty);
   });
 
+  test('selects category to filter skills, people, and discussions', () async {
+    await controller.load();
+
+    controller.selectCategory('cat_mehendi');
+    expect(controller.selectedCategory?.name, 'Mehendi');
+    expect(
+      controller.filteredFeaturedSkills.every((s) => s.categoryName == 'Mehendi'),
+      isTrue,
+    );
+    expect(controller.filteredRecommendedPeople, isNotEmpty);
+    expect(
+      controller.filteredHighlights.every((h) => h.tag == 'Mehendi'),
+      isTrue,
+    );
+
+    // Selecting the same category toggles it off back to all.
+    controller.selectCategory('cat_mehendi');
+    expect(controller.selectedCategoryId, isNull);
+    expect(
+      controller.filteredFeaturedSkills.length,
+      controller.featuredSkills.length,
+    );
+  });
+
   test('toggles like state and updates like count', () async {
     await controller.load();
     final target = controller.highlights.firstWhere((h) => !h.isLiked);
