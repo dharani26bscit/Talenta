@@ -213,32 +213,36 @@ class RequestCard extends StatelessWidget {
       ),
       RequestStatus.accepted => Row(
         children: [
-          Icon(
-            Icons.event_available_outlined,
-            size: 16,
-            color: colorScheme.primary,
-          ),
-          const SizedBox(width: 6),
           Expanded(
-            child: Text(
-              'Ready to schedule session',
-              style: theme.textTheme.bodySmall,
+            child: OutlinedButton(
+              onPressed: onReject,
+              style: OutlinedButton.styleFrom(
+                foregroundColor: AppColors.error,
+                side: BorderSide(color: AppColors.error.withValues(alpha: 0.4)),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
+                ),
+                padding: const EdgeInsets.symmetric(
+                  vertical: AppSpacing.sm + 2,
+                ),
+              ),
+              child: const Text('Reject'),
             ),
           ),
-          FilledButton.tonalIcon(
-            onPressed: onComplete,
-            style: FilledButton.styleFrom(
-              foregroundColor: AppColors.success,
-              backgroundColor: AppColors.success.withValues(alpha: 0.14),
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.md - 2,
-                vertical: AppSpacing.sm,
+          const SizedBox(width: AppSpacing.sm + 2),
+          Expanded(
+            child: FilledButton.icon(
+              onPressed: onComplete,
+              style: FilledButton.styleFrom(
+                backgroundColor: AppColors.success,
+                foregroundColor: Colors.white,
+                padding: const EdgeInsets.symmetric(
+                  vertical: AppSpacing.sm + 2,
+                ),
               ),
-              minimumSize: Size.zero,
-              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              icon: const Icon(Icons.task_alt_rounded, size: 17),
+              label: const Text('Complete'),
             ),
-            icon: const Icon(Icons.task_alt_rounded, size: 17),
-            label: const Text('Mark Completed'),
           ),
         ],
       ),

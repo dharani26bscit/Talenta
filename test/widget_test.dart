@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:talenta/app/app.dart';
 import 'package:talenta/app/app_dependencies.dart';
 import 'package:talenta/core/storage/in_memory_local_storage.dart';
+import 'package:talenta/core/storage/local_storage_service.dart';
 import 'package:talenta/features/explore/presentation/pages/explore_page.dart';
 import 'package:talenta/features/explore/presentation/pages/skill_details_page.dart';
 import 'package:talenta/features/home/presentation/pages/home_page.dart';
@@ -208,6 +209,58 @@ void main() {
         providerName: 'Maya Patel',
       ),
       isTrue,
+    );
+  });
+
+  testWidgets('accept, reject, and complete update UI and storage immediately', (
+    WidgetTester tester,
+  ) async {
+    final storage = InMemoryLocalStorage();
+    final dependencies = AppDependencies.create(storage: storage);
+    addTearDown(dependencies.dispose);
+
+    await tester.pumpWidget(TalentaApp(dependencies: dependencies));
+    await tester.pumpAndSettle();
+
+    await tester.tap(navTab('Requests'));
+    await tester.pumpAndSettle();
+
+    // Accept the first pending request (r1: Elena Brooks).
+    await tester.tap(find.text('Accept').first);
+    await tester.pump();
+    expect(find.text('2 pending requests waiting for your reply'), findsOneWidget);
+    expect(find.text('Accepted (2)'), findsOneWidget);
+
+    var saved = await storage.read(StorageKeys.skillRequests) as List<Object?>;
+    expect(
+      saved.cast<Map<Object?, Object?>>().firstWhere((r) => r['id'] == 'r1')['status'],
+      'accepted',
+    );
+
+    // Complete that accepted request.
+    await tester.tap(find.text('Complete').first);
+    await tester.pump();
+    expect(find.text('Accepted (1)'), findsOneWidget);
+    expect(find.text('Completed (2)'), findsOneWidget);
+
+    saved = await storage.read(StorageKeys.skillRequests) as List<Object?>;
+    expect(
+      saved.cast<Map<Object?, Object?>>().firstWhere((r) => r['id'] == 'r1')['status'],
+      'completed',
+    );
+
+    // Reject the next pending request (r2: Marcus Vance).
+    await tester.ensureVisible(find.text('Reject').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Reject').first);
+    await tester.pump();
+    expect(find.text('1 pending request waiting for your reply'), findsOneWidget);
+    expect(find.text('Rejected (2)'), findsOneWidget);
+
+    saved = await storage.read(StorageKeys.skillRequests) as List<Object?>;
+    expect(
+      saved.cast<Map<Object?, Object?>>().firstWhere((r) => r['id'] == 'r2')['status'],
+      'rejected',
     );
   });
 }

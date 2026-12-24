@@ -165,10 +165,21 @@ class RequestsController extends ChangeNotifier {
     final index = _requests.indexWhere((item) => item.id == requestId);
     if (index == -1 || _requests[index].status == newStatus) return;
 
-    await _repository.updateStatus(requestId, newStatus);
+    final previous = _requests;
     final updated = List<CommunityRequest>.of(_requests);
     updated[index] = updated[index].copyWith(status: newStatus);
+
+    // Update UI immediately, then persist to local storage.
     _requests = updated;
     notifyListeners();
+
+    try {
+      await _repository.updateStatus(requestId, newStatus);
+    } catch (_) {
+      // Roll back only if local persistence fails.
+      _requests = previous;
+      notifyListeners();
+      rethrow;
+    }
   }
 }
