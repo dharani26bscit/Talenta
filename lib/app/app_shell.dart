@@ -13,6 +13,7 @@ import '../features/profile/presentation/pages/profile_page.dart';
 import '../features/requests/domain/entities/community_request.dart';
 import '../features/requests/presentation/pages/requests_page.dart';
 import 'app_dependencies.dart';
+import 'app_route.dart';
 
 /// Root navigation shell hosting Home, Explorer, Requests, and Profile tabs.
 ///
@@ -51,8 +52,9 @@ class _AppShellState extends State<AppShell> {
 
     void openFavorites() {
       Navigator.of(context).push(
-        MaterialPageRoute<void>(
-          builder: (_) => FavoritesPage(
+        buildAppRoute<void>(
+          context,
+          FavoritesPage(
             exploreController: deps.exploreController,
             requestsController: deps.requestsController,
             messagesController: deps.messagesController,
@@ -66,8 +68,9 @@ class _AppShellState extends State<AppShell> {
 
     void openMessages() {
       Navigator.of(context).push(
-        MaterialPageRoute<void>(
-          builder: (_) => MessagesPage(
+        buildAppRoute<void>(
+          context,
+          MessagesPage(
             controller: deps.messagesController,
             requestsController: deps.requestsController,
           ),
@@ -77,9 +80,9 @@ class _AppShellState extends State<AppShell> {
 
     void openNotifications() {
       Navigator.of(context).push(
-        MaterialPageRoute<void>(
-          builder: (_) =>
-              NotificationsPage(controller: deps.notificationsController),
+        buildAppRoute<void>(
+          context,
+          NotificationsPage(controller: deps.notificationsController),
         ),
       );
     }
@@ -102,8 +105,9 @@ class _AppShellState extends State<AppShell> {
             onOpenMessages: openMessages,
             onPersonSelected: (person) {
               Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (_) => UserProfilePage(
+                buildAppRoute<void>(
+                  context,
+                  UserProfilePage(
                     user: person,
                     messagesController: deps.messagesController,
                     requestsController: deps.requestsController,
@@ -148,8 +152,9 @@ class _AppShellState extends State<AppShell> {
                 return;
               }
               Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (_) => SkillDetailsPage(
+                buildAppRoute<void>(
+                  context,
+                  SkillDetailsPage(
                     item: match,
                     exploreController: deps.exploreController,
                     requestsController: deps.requestsController,
@@ -217,7 +222,15 @@ class _AppShellState extends State<AppShell> {
         return Scaffold(
           body: PageStorage(
             bucket: _storageBucket,
-            child: _SmoothIndexedStack(index: currentIndex, children: _pages),
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 840),
+                child: _SmoothIndexedStack(
+                  index: currentIndex,
+                  children: _pages,
+                ),
+              ),
+            ),
           ),
           bottomNavigationBar: DecoratedBox(
             decoration: BoxDecoration(

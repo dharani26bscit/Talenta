@@ -1,10 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../app/app_route.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../../../../core/data/demo_data.dart';
 import '../../../../core/state/view_state.dart';
+import '../../../../core/utils/app_feedback.dart';
 import '../../../../core/widgets/empty_state_view.dart';
 import '../../../messages/presentation/controllers/messages_controller.dart';
 import '../../../messages/presentation/pages/user_profile_page.dart';
@@ -140,8 +142,9 @@ class RequestsPage extends StatelessWidget {
                                         .firstOrNull;
                                     if (user == null) return;
                                     Navigator.of(context).push(
-                                      MaterialPageRoute<void>(
-                                        builder: (_) => UserProfilePage(
+                                      buildAppRoute<void>(
+                                        context,
+                                        UserProfilePage(
                                           user: user,
                                           messagesController:
                                               messagesController!,
@@ -229,14 +232,7 @@ class RequestsPage extends StatelessWidget {
     String feedback,
   ) {
     action();
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(feedback),
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
+    AppFeedback.show(context, feedback);
   }
 
   Color _accentForFilter(RequestFilter filter) => switch (filter) {
@@ -259,14 +255,16 @@ class RequestsPage extends StatelessWidget {
       builder: (sheetContext) {
         return StatefulBuilder(
           builder: (sheetContext, setSheetState) {
-            return Padding(
-              padding: EdgeInsets.fromLTRB(
-                AppSpacing.md,
-                AppSpacing.sm,
-                AppSpacing.md,
-                MediaQuery.viewInsetsOf(sheetContext).bottom + AppSpacing.lg,
-              ),
-              child: Column(
+            return SafeArea(
+              top: false,
+              child: SingleChildScrollView(
+                padding: EdgeInsets.fromLTRB(
+                  AppSpacing.md,
+                  AppSpacing.sm,
+                  AppSpacing.md,
+                  MediaQuery.viewInsetsOf(sheetContext).bottom + AppSpacing.lg,
+                ),
+                child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -343,6 +341,7 @@ class RequestsPage extends StatelessWidget {
                     child: const Text('Save request'),
                   ),
                 ],
+              ),
               ),
             );
           },

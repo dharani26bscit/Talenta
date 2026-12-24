@@ -31,7 +31,7 @@ class NotificationTile extends StatelessWidget {
         : AppColors.secondaryPurple;
 
     final cardBg = isUnread
-        ? (isDark ? const Color(0xFF17223B) : const Color(0xFFF3F6FF))
+        ? (isDark ? AppColors.darkUnreadSurface : AppColors.lightUnreadSurface)
         : colorScheme.surface;
     final borderColor = isUnread
         ? typeAccent.withValues(alpha: 0.35)

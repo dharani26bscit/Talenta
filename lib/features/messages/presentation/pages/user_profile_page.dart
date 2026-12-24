@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../app/app_route.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../core/models/demo_user.dart';
@@ -274,8 +275,9 @@ class _UserProfilePageState extends State<UserProfilePage> {
                           skillTopic: primarySkill,
                         );
                     Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) => ChatPage(
+                      buildAppRoute<void>(
+                        context,
+                        ChatPage(
                           conversationId: conv.id,
                           messagesController: widget.messagesController,
                           requestsController: widget.requestsController,

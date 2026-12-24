@@ -61,7 +61,7 @@ class LevelFilterBar extends StatelessWidget {
 
   Color _accentFor(SkillLevelFilter level) => switch (level) {
     SkillLevelFilter.all => AppColors.primaryIndigo,
-    SkillLevelFilter.beginner => const Color(0xFF0D9488),
+    SkillLevelFilter.beginner => AppColors.teal,
     SkillLevelFilter.intermediate => AppColors.primaryBlue,
     SkillLevelFilter.advanced => AppColors.secondaryPurple,
   };

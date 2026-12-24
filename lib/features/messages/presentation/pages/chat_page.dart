@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../app/app_route.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../core/data/demo_data.dart';
@@ -171,6 +172,8 @@ class _ChatPageState extends State<ChatPage> {
                       )
                     : ListView.separated(
                         controller: _scrollController,
+                        keyboardDismissBehavior:
+                            ScrollViewKeyboardDismissBehavior.onDrag,
                         padding: const EdgeInsets.fromLTRB(
                           AppSpacing.md,
                           AppSpacing.sm,
@@ -245,8 +248,9 @@ class _ChatPageState extends State<ChatPage> {
     if (user == null) return;
 
     Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => UserProfilePage(
+      buildAppRoute<void>(
+        context,
+        UserProfilePage(
           user: user,
           messagesController: widget.messagesController,
           requestsController: widget.requestsController,

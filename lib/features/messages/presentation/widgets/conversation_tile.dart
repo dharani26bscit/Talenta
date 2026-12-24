@@ -31,8 +31,8 @@ class ConversationTile extends StatelessWidget {
     return Card(
       color: isUnread
           ? (theme.brightness == Brightness.dark
-                ? const Color(0xFF17223B)
-                : const Color(0xFFF3F6FF))
+                ? AppColors.darkUnreadSurface
+                : AppColors.lightUnreadSurface)
           : colorScheme.surface,
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(

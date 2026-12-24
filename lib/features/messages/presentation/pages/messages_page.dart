@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../app/app_route.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../core/data/demo_data.dart';
 import '../../../../core/state/view_state.dart';
@@ -135,6 +136,8 @@ class _MessagesPageState extends State<MessagesPage> {
                         },
                       )
                     : ListView.separated(
+                        keyboardDismissBehavior:
+                            ScrollViewKeyboardDismissBehavior.onDrag,
                         padding: const EdgeInsets.fromLTRB(
                           AppSpacing.md,
                           AppSpacing.xs,
@@ -162,8 +165,9 @@ class _MessagesPageState extends State<MessagesPage> {
 
   void _openChat(BuildContext context, ChatConversation conv) {
     Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => ChatPage(
+      buildAppRoute<void>(
+        context,
+        ChatPage(
           conversationId: conv.id,
           messagesController: widget.controller,
           requestsController: widget.requestsController,
@@ -178,48 +182,52 @@ class _MessagesPageState extends State<MessagesPage> {
         .toList(growable: false);
 
     Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (routeContext) {
-          return Scaffold(
-            appBar: AppBar(title: const Text('New Message')),
-            body: ListView.separated(
-              padding: const EdgeInsets.all(AppSpacing.md),
-              itemCount: members.length,
-              separatorBuilder: (_, _) =>
-                  const SizedBox(height: AppSpacing.sm),
-              itemBuilder: (context, index) {
-                final user = members[index];
-                return Card(
-                  clipBehavior: Clip.antiAlias,
-                  child: ListTile(
-                    leading: AppAvatar(
-                      initials: user.initials,
-                      radius: 20,
-                      isVerified: user.isVerified,
-                    ),
-                    title: Text(user.name),
-                    subtitle: Text('${user.role} · ${user.skills.first}'),
-                    trailing: const Icon(Icons.chevron_right_rounded),
-                    onTap: () {
-                      final conv = widget.controller.openOrCreateConversation(
-                        user,
-                      );
-                      Navigator.of(routeContext).pushReplacement(
-                        MaterialPageRoute<void>(
-                          builder: (_) => ChatPage(
-                            conversationId: conv.id,
-                            messagesController: widget.controller,
-                            requestsController: widget.requestsController,
+      buildAppRoute<void>(
+        context,
+        Builder(
+          builder: (routeContext) {
+            return Scaffold(
+              appBar: AppBar(title: const Text('New Message')),
+              body: ListView.separated(
+                padding: const EdgeInsets.all(AppSpacing.md),
+                itemCount: members.length,
+                separatorBuilder: (_, _) =>
+                    const SizedBox(height: AppSpacing.sm),
+                itemBuilder: (context, index) {
+                  final user = members[index];
+                  return Card(
+                    clipBehavior: Clip.antiAlias,
+                    child: ListTile(
+                      leading: AppAvatar(
+                        initials: user.initials,
+                        radius: 20,
+                        isVerified: user.isVerified,
+                      ),
+                      title: Text(user.name),
+                      subtitle: Text('${user.role} · ${user.skills.first}'),
+                      trailing: const Icon(Icons.chevron_right_rounded),
+                      onTap: () {
+                        final conv = widget.controller.openOrCreateConversation(
+                          user,
+                        );
+                        Navigator.of(routeContext).pushReplacement(
+                          buildAppRoute<void>(
+                            routeContext,
+                            ChatPage(
+                              conversationId: conv.id,
+                              messagesController: widget.controller,
+                              requestsController: widget.requestsController,
+                            ),
                           ),
-                        ),
-                      );
-                    },
-                  ),
-                );
-              },
-            ),
-          );
-        },
+                        );
+                      },
+                    ),
+                  );
+                },
+              ),
+            );
+          },
+        ),
       ),
     );
   }

@@ -1,13 +1,15 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../app/app_route.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
+import '../../../../core/data/demo_data.dart';
+import '../../../../core/utils/app_feedback.dart';
 import '../../../../core/widgets/app_avatar.dart';
 import '../../../../core/widgets/category_style.dart';
 import '../../../messages/presentation/controllers/messages_controller.dart';
 import '../../../messages/presentation/pages/user_profile_page.dart';
 import '../../../requests/presentation/controllers/requests_controller.dart';
-import '../../../../core/data/demo_data.dart';
 import '../../domain/entities/talent_item.dart';
 import '../controllers/explore_controller.dart';
 
@@ -243,8 +245,9 @@ class _SkillDetailsPageState extends State<SkillDetailsPage> {
                               .firstOrNull;
                           if (provider == null) return;
                           Navigator.of(context).push(
-                            MaterialPageRoute<void>(
-                              builder: (_) => UserProfilePage(
+                            buildAppRoute<void>(
+                              context,
+                              UserProfilePage(
                                 user: provider,
                                 messagesController: widget.messagesController!,
                                 requestsController: widget.requestsController,
@@ -420,27 +423,18 @@ class _SkillDetailsPageState extends State<SkillDetailsPage> {
   void _handleRequest(BuildContext context, TalentItem item) {
     widget.onRequestSkill?.call(item);
     setState(() => _localRequestSent = true);
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          backgroundColor: const Color(0xFF0F766E),
-          content: Text(
-            'Skill sharing request saved for ${item.title} with ${item.author}',
-          ),
-          behavior: SnackBarBehavior.floating,
-          action: widget.onViewRequests != null
-              ? SnackBarAction(
-                  label: 'View',
-                  textColor: Colors.white,
-                  onPressed: () {
-                    Navigator.of(context).popUntil((route) => route.isFirst);
-                    widget.onViewRequests!();
-                  },
-                )
-              : null,
-        ),
-      );
+    AppFeedback.show(
+      context,
+      'Skill sharing request saved for ${item.title} with ${item.author}',
+      isSuccess: true,
+      actionLabel: widget.onViewRequests != null ? 'View' : null,
+      onAction: widget.onViewRequests != null
+          ? () {
+              Navigator.of(context).popUntil((route) => route.isFirst);
+              widget.onViewRequests!();
+            }
+          : null,
+    );
   }
 }
 

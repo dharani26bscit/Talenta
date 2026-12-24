@@ -11,6 +11,8 @@ abstract final class AppColors {
 
   // Semantic accents
   static const Color success = Color(0xFF10B981);
+  static const Color successDark = Color(0xFF0F766E);
+  static const Color teal = Color(0xFF0D9488);
   static const Color warning = Color(0xFFF59E0B);
   static const Color error = Color(0xFFEF4444);
 
@@ -18,6 +20,7 @@ abstract final class AppColors {
   static const Color lightBackground = Color(0xFFFFFFFF);
   static const Color lightSurface = Color(0xFFFFFFFF);
   static const Color lightSurfaceMuted = Color(0xFFF8FAFC);
+  static const Color lightUnreadSurface = Color(0xFFF3F6FF);
   static const Color lightTextPrimary = Color(0xFF0F172A);
   static const Color lightTextSecondary = Color(0xFF475569);
   static const Color lightTextMuted = Color(0xFF64748B);
@@ -28,6 +31,7 @@ abstract final class AppColors {
   static const Color darkBackground = Color(0xFF0B1020);
   static const Color darkSurface = Color(0xFF12182B);
   static const Color darkSurfaceMuted = Color(0xFF182038);
+  static const Color darkUnreadSurface = Color(0xFF17223B);
   static const Color darkTextPrimary = Color(0xFFF8FAFC);
   static const Color darkTextSecondary = Color(0xFFCBD5E1);
   static const Color darkOutline = Color(0xFF24304D);

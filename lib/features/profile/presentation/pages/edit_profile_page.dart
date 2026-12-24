@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../core/data/demo_data.dart';
+import '../../../../core/utils/app_feedback.dart';
 import '../../../../core/widgets/app_avatar.dart';
 import '../../domain/entities/user_profile.dart';
 import '../controllers/profile_controller.dart';
@@ -111,17 +112,12 @@ class _EditProfilePageState extends State<EditProfilePage> {
       skillsLearning: nextLearning,
     );
 
-    final messenger = ScaffoldMessenger.of(context);
     Navigator.of(context).pop();
-    messenger
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        const SnackBar(
-          backgroundColor: Color(0xFF0F766E),
-          content: Text('Profile updated and saved locally'),
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
+    AppFeedback.show(
+      context,
+      'Profile updated and saved locally',
+      isSuccess: true,
+    );
   }
 
   @override
@@ -135,6 +131,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
       body: Form(
         key: _formKey,
         child: ListView(
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
           padding: const EdgeInsets.fromLTRB(
             AppSpacing.md,
             AppSpacing.sm,

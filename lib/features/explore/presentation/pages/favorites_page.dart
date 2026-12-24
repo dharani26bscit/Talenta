@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../app/app_route.dart';
 import '../../../../app/theme/app_spacing.dart';
+import '../../../../core/utils/app_feedback.dart';
 import '../../../../core/widgets/empty_state_view.dart';
 import '../../../messages/presentation/controllers/messages_controller.dart';
 import '../../../requests/presentation/controllers/requests_controller.dart';
@@ -70,8 +72,9 @@ class FavoritesPage extends StatelessWidget {
                 onToggleBookmark: () =>
                     exploreController.toggleBookmark(item.id),
                 onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (_) => SkillDetailsPage(
+                  buildAppRoute<void>(
+                    context,
+                    SkillDetailsPage(
                       item: item,
                       exploreController: exploreController,
                       requestsController: requestsController,
@@ -84,17 +87,11 @@ class FavoritesPage extends StatelessWidget {
                 onRequest: onRequestSkill != null
                     ? () {
                         onRequestSkill!(item);
-                        ScaffoldMessenger.of(context)
-                          ..hideCurrentSnackBar()
-                          ..showSnackBar(
-                            SnackBar(
-                              backgroundColor: const Color(0xFF0F766E),
-                              content: Text(
-                                'Skill sharing request saved for ${item.title} with ${item.author}',
-                              ),
-                              behavior: SnackBarBehavior.floating,
-                            ),
-                          );
+                        AppFeedback.show(
+                          context,
+                          'Skill sharing request saved for ${item.title} with ${item.author}',
+                          isSuccess: true,
+                        );
                       }
                     : null,
               );

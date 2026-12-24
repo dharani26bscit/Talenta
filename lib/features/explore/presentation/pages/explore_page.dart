@@ -1,8 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../app/app_route.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../../../../core/state/view_state.dart';
+import '../../../../core/utils/app_feedback.dart';
 import '../../../../core/widgets/empty_state_view.dart';
 import '../../../messages/presentation/controllers/messages_controller.dart';
 import '../../../requests/presentation/controllers/requests_controller.dart';
@@ -211,6 +213,8 @@ class _ExplorePageState extends State<ExplorePage> {
                       )
                     : ListView.separated(
                         key: const PageStorageKey('explorer_list_scroll'),
+                        keyboardDismissBehavior:
+                            ScrollViewKeyboardDismissBehavior.onDrag,
                         padding: const EdgeInsets.fromLTRB(
                           AppSpacing.md,
                           AppSpacing.xs,
@@ -241,20 +245,18 @@ class _ExplorePageState extends State<ExplorePage> {
 
   void _handleRequest(BuildContext context, TalentItem item) {
     widget.onRequestSkill?.call(item);
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text('Skill request saved for ${item.title}'),
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
+    AppFeedback.show(
+      context,
+      'Skill request saved for ${item.title}',
+      isSuccess: true,
+    );
   }
 
   void _openSkillDetails(BuildContext context, TalentItem item) {
     Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => SkillDetailsPage(
+      buildAppRoute<void>(
+        context,
+        SkillDetailsPage(
           item: item,
           exploreController: widget.controller,
           requestsController: widget.requestsController,
@@ -268,8 +270,9 @@ class _ExplorePageState extends State<ExplorePage> {
 
   void _openFavorites(BuildContext context) {
     Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => FavoritesPage(
+      buildAppRoute<void>(
+        context,
+        FavoritesPage(
           exploreController: widget.controller,
           requestsController: widget.requestsController,
           messagesController: widget.messagesController,

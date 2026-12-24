@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../app/app_route.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../core/constants/app_strings.dart';
@@ -240,6 +241,7 @@ class ProfilePage extends StatelessWidget {
       context: context,
       builder: (dialogContext) {
         return AlertDialog(
+          scrollable: true,
           title: const Text('Log out of demo mode?'),
           content: const Text(
             'Your saved skills, requests, notifications, and profile edits stay safely stored on this device.',
@@ -269,9 +271,9 @@ class ProfilePage extends StatelessWidget {
 
   void _showEditProfileSheet(BuildContext context, UserProfile profile) {
     Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) =>
-            EditProfilePage(profile: profile, controller: controller),
+      buildAppRoute<void>(
+        context,
+        EditProfilePage(profile: profile, controller: controller),
       ),
     );
   }

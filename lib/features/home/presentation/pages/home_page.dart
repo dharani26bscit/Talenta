@@ -5,6 +5,7 @@ import '../../../../app/theme/app_spacing.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../../../../core/models/skill_category.dart';
 import '../../../../core/state/view_state.dart';
+import '../../../../core/utils/app_feedback.dart';
 import '../../../../core/widgets/empty_state_view.dart';
 import '../../../../core/widgets/section_header.dart';
 import '../../../../core/widgets/stat_tile.dart';
@@ -196,6 +197,7 @@ class _HomePageState extends State<HomePage> {
             onRefresh: controller.load,
             child: ListView(
               key: const PageStorageKey('home_feed_scroll'),
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
               padding: const EdgeInsets.fromLTRB(
                 AppSpacing.md,
                 AppSpacing.sm,
@@ -376,14 +378,11 @@ class _HomePageState extends State<HomePage> {
 
   void _handleConnect(BuildContext context, RecommendedPerson person) {
     widget.onConnectPerson?.call(person);
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text('Connection request saved for ${person.name}'),
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
+    AppFeedback.show(
+      context,
+      'Connection request saved for ${person.name}',
+      isSuccess: true,
+    );
   }
 
   String _formatCount(int count) {
