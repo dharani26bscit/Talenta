@@ -1,0 +1,55 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:talenta/core/state/view_state.dart';
+import 'package:talenta/features/explore/data/datasources/local_explore_data_source.dart';
+import 'package:talenta/features/explore/data/repositories/explore_repository_impl.dart';
+import 'package:talenta/features/explore/presentation/controllers/explore_controller.dart';
+
+void main() {
+  late ExploreController controller;
+
+  setUp(() {
+    controller = ExploreController(
+      ExploreRepositoryImpl(LocalExploreDataSource()),
+    );
+  });
+
+  tearDown(() => controller.dispose());
+
+  test('loads items and computes categories and bookmarked count', () async {
+    await controller.load();
+
+    expect(controller.status, ViewStatus.loaded);
+    expect(controller.filteredItems, isNotEmpty);
+    expect(controller.categories.first, 'All');
+    expect(controller.bookmarkedCount, 2);
+  });
+
+  test('filters items by category and search query', () async {
+    await controller.load();
+
+    controller.selectCategory('Design');
+    expect(
+      controller.filteredItems.every((item) => item.category == 'Design'),
+      isTrue,
+    );
+
+    controller.updateSearchQuery('color');
+    expect(controller.filteredItems.length, 1);
+    expect(controller.filteredItems.first.title, contains('Color'));
+
+    controller.updateSearchQuery('nonexistent-xyz');
+    expect(controller.filteredItems, isEmpty);
+  });
+
+  test('toggles bookmark status and updates count', () async {
+    await controller.load();
+    final initialCount = controller.bookmarkedCount;
+    final target = controller.filteredItems.firstWhere((i) => !i.isBookmarked);
+
+    controller.toggleBookmark(target.id);
+    expect(controller.bookmarkedCount, initialCount + 1);
+
+    controller.toggleBookmark(target.id);
+    expect(controller.bookmarkedCount, initialCount);
+  });
+}

@@ -1,0 +1,16 @@
+import '../../domain/entities/highlight_item.dart';
+import '../../domain/repositories/home_repository.dart';
+import '../datasources/local_home_data_source.dart';
+
+/// Default [HomeRepository] backed by [LocalHomeDataSource].
+class HomeRepositoryImpl implements HomeRepository {
+  const HomeRepositoryImpl(this._dataSource);
+
+  final LocalHomeDataSource _dataSource;
+
+  @override
+  Future<List<HighlightItem>> getHighlights() => _dataSource.fetchHighlights();
+
+  @override
+  Future<HomeOverview> getOverview() => _dataSource.fetchOverview();
+}
