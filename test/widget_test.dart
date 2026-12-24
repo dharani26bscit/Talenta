@@ -3,29 +3,49 @@ import 'package:material_ui/material_ui.dart';
 import 'package:talenta/app/app.dart';
 
 void main() {
-  testWidgets('navigates between Feed, Explore, and Profile tabs', (
+  Finder navTab(String label) =>
+      find.descendant(of: find.byType(NavigationBar), matching: find.text(label));
+
+  testWidgets('navigates smoothly across all 4 tabs and preserves page state', (
     WidgetTester tester,
   ) async {
     await tester.pumpWidget(const TalentaApp());
     await tester.pumpAndSettle();
 
-    // Feed tab is shown initially.
+    // All 4 navigation destinations exist.
+    expect(navTab('Home'), findsOneWidget);
+    expect(navTab('Explorer'), findsOneWidget);
+    expect(navTab('Requests'), findsOneWidget);
+    expect(navTab('Profile'), findsOneWidget);
+
+    // Home tab is shown initially.
     expect(find.text('Welcome back, Alex'), findsOneWidget);
     expect(find.text('Community Pulse'), findsOneWidget);
 
-    // Switch to Explore tab and verify search and community circles.
-    await tester.tap(find.text('Explore').last);
+    // Go to Explorer and enter a search query.
+    await tester.tap(navTab('Explorer'));
     await tester.pumpAndSettle();
-    expect(find.byType(TextField), findsOneWidget);
-    expect(find.text('Flutter Architecture Circle'), findsOneWidget);
-
-    // Filter search down to empty state.
-    await tester.enterText(find.byType(TextField), 'no-match-query');
+    await tester.enterText(find.byType(TextField), 'Material');
     await tester.pump();
-    expect(find.text('No matching discussions'), findsOneWidget);
+    expect(find.text('Material 3 Design Systems'), findsOneWidget);
 
-    // Switch to Profile tab and toggle theme mode.
-    await tester.tap(find.text('Profile').last);
+    // Go to Requests, accept a pending request, verify badge decrements.
+    await tester.tap(navTab('Requests'));
+    await tester.pumpAndSettle();
+    expect(find.text('3 pending requests waiting for your reply'), findsOneWidget);
+
+    await tester.tap(find.text('Accept').first);
+    await tester.pumpAndSettle();
+    expect(find.text('2 pending requests waiting for your reply'), findsOneWidget);
+
+    // Return to Explorer — search query MUST still be preserved without reset.
+    await tester.tap(navTab('Explorer'));
+    await tester.pumpAndSettle();
+    final searchField = tester.widget<TextField>(find.byType(TextField));
+    expect(searchField.controller?.text, 'Material');
+
+    // Switch to Profile and toggle Dark theme mode.
+    await tester.tap(navTab('Profile'));
     await tester.pumpAndSettle();
     expect(find.text('Alex Morgan'), findsOneWidget);
 

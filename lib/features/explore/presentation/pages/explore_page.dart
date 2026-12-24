@@ -107,6 +107,7 @@ class _ExplorePageState extends State<ExplorePage> {
                         subtitle: AppStrings.exploreEmptySubtitle,
                       )
                     : ListView.separated(
+                        key: const PageStorageKey('explorer_list_scroll'),
                         padding: const EdgeInsets.fromLTRB(
                           AppSpacing.md,
                           AppSpacing.xs,

@@ -46,6 +46,7 @@ class ProfilePage extends StatelessWidget {
           }
 
           return ListView(
+            key: const PageStorageKey('profile_scroll'),
             padding: const EdgeInsets.fromLTRB(
               AppSpacing.md,
               AppSpacing.sm,

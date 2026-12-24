@@ -4,9 +4,14 @@ import '../core/constants/app_strings.dart';
 import '../features/explore/presentation/pages/explore_page.dart';
 import '../features/home/presentation/pages/home_page.dart';
 import '../features/profile/presentation/pages/profile_page.dart';
+import '../features/requests/presentation/pages/requests_page.dart';
 import 'app_dependencies.dart';
 
-/// Root navigation shell hosting Home, Explore, and Profile tabs.
+/// Root navigation shell hosting Home, Explorer, Requests, and Profile tabs.
+///
+/// All pages stay mounted in a [_SmoothIndexedStack] so scroll positions,
+/// search queries, filters, and controller states are never reset when
+/// switching tabs.
 class AppShell extends StatefulWidget {
   const AppShell({super.key, required this.dependencies});
 
@@ -18,6 +23,33 @@ class AppShell extends StatefulWidget {
 
 class _AppShellState extends State<AppShell> {
   final ValueNotifier<int> _selectedIndex = ValueNotifier<int>(0);
+  final PageStorageBucket _storageBucket = PageStorageBucket();
+  late final List<Widget> _pages;
+
+  @override
+  void initState() {
+    super.initState();
+    final deps = widget.dependencies;
+    // Build the tab subtree list once so widgets are preserved across switches.
+    _pages = [
+      ListenableBuilder(
+        listenable: deps.exploreController,
+        builder: (context, _) {
+          return HomePage(
+            controller: deps.homeController,
+            savedCount: deps.exploreController.bookmarkedCount,
+            onNavigateToExplore: () => _selectTab(1),
+          );
+        },
+      ),
+      ExplorePage(controller: deps.exploreController),
+      RequestsPage(controller: deps.requestsController),
+      ProfilePage(
+        controller: deps.profileController,
+        themeController: deps.themeController,
+      ),
+    ];
+  }
 
   @override
   void dispose() {
@@ -26,6 +58,7 @@ class _AppShellState extends State<AppShell> {
   }
 
   void _selectTab(int index) {
+    if (_selectedIndex.value == index) return;
     _selectedIndex.value = index;
   }
 
@@ -37,25 +70,9 @@ class _AppShellState extends State<AppShell> {
       valueListenable: _selectedIndex,
       builder: (context, currentIndex, _) {
         return Scaffold(
-          body: IndexedStack(
-            index: currentIndex,
-            children: [
-              ListenableBuilder(
-                listenable: deps.exploreController,
-                builder: (context, _) {
-                  return HomePage(
-                    controller: deps.homeController,
-                    savedCount: deps.exploreController.bookmarkedCount,
-                    onNavigateToExplore: () => _selectTab(1),
-                  );
-                },
-              ),
-              ExplorePage(controller: deps.exploreController),
-              ProfilePage(
-                controller: deps.profileController,
-                themeController: deps.themeController,
-              ),
-            ],
+          body: PageStorage(
+            bucket: _storageBucket,
+            child: _SmoothIndexedStack(index: currentIndex, children: _pages),
           ),
           bottomNavigationBar: DecoratedBox(
             decoration: BoxDecoration(
@@ -63,30 +80,120 @@ class _AppShellState extends State<AppShell> {
                 top: BorderSide(color: Theme.of(context).dividerColor),
               ),
             ),
-            child: NavigationBar(
-              selectedIndex: currentIndex,
-              onDestinationSelected: _selectTab,
-              destinations: const [
-                NavigationDestination(
-                  icon: Icon(Icons.home_outlined),
-                  selectedIcon: Icon(Icons.home_rounded),
-                  label: AppStrings.navHome,
-                ),
-                NavigationDestination(
-                  icon: Icon(Icons.explore_outlined),
-                  selectedIcon: Icon(Icons.explore_rounded),
-                  label: AppStrings.navExplore,
-                ),
-                NavigationDestination(
-                  icon: Icon(Icons.person_outline_rounded),
-                  selectedIcon: Icon(Icons.person_rounded),
-                  label: AppStrings.navProfile,
-                ),
-              ],
+            child: ListenableBuilder(
+              listenable: deps.requestsController,
+              builder: (context, _) {
+                final pendingCount = deps.requestsController.pendingCount;
+
+                return NavigationBar(
+                  selectedIndex: currentIndex,
+                  onDestinationSelected: _selectTab,
+                  animationDuration: const Duration(milliseconds: 220),
+                  destinations: [
+                    const NavigationDestination(
+                      icon: Icon(Icons.home_outlined),
+                      selectedIcon: Icon(Icons.home_rounded),
+                      label: AppStrings.navHome,
+                    ),
+                    const NavigationDestination(
+                      icon: Icon(Icons.explore_outlined),
+                      selectedIcon: Icon(Icons.explore_rounded),
+                      label: AppStrings.navExplore,
+                    ),
+                    NavigationDestination(
+                      icon: _RequestsBadgeIcon(
+                        count: pendingCount,
+                        icon: Icons.inbox_outlined,
+                      ),
+                      selectedIcon: _RequestsBadgeIcon(
+                        count: pendingCount,
+                        icon: Icons.inbox_rounded,
+                      ),
+                      label: AppStrings.navRequests,
+                    ),
+                    const NavigationDestination(
+                      icon: Icon(Icons.person_outline_rounded),
+                      selectedIcon: Icon(Icons.person_rounded),
+                      label: AppStrings.navProfile,
+                    ),
+                  ],
+                );
+              },
             ),
           ),
         );
       },
     );
+  }
+}
+
+/// Keeps all tab children alive while smoothly fading between the active tab
+/// and pausing hit-testing, semantics, and tickers on hidden tabs.
+class _SmoothIndexedStack extends StatelessWidget {
+  const _SmoothIndexedStack({required this.index, required this.children});
+
+  final int index;
+  final List<Widget> children;
+
+  static const Duration _duration = Duration(milliseconds: 180);
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        for (var i = 0; i < children.length; i++)
+          _TabLayer(
+            isActive: i == index,
+            duration: _duration,
+            child: children[i],
+          ),
+      ],
+    );
+  }
+}
+
+class _TabLayer extends StatelessWidget {
+  const _TabLayer({
+    required this.isActive,
+    required this.duration,
+    required this.child,
+  });
+
+  final bool isActive;
+  final Duration duration;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return IgnorePointer(
+      ignoring: !isActive,
+      child: ExcludeSemantics(
+        excluding: !isActive,
+        child: TickerMode(
+          enabled: isActive,
+          child: AnimatedOpacity(
+            opacity: isActive ? 1 : 0,
+            duration: duration,
+            curve: Curves.easeOutCubic,
+            child: child,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _RequestsBadgeIcon extends StatelessWidget {
+  const _RequestsBadgeIcon({required this.count, required this.icon});
+
+  final int count;
+  final IconData icon;
+
+  @override
+  Widget build(BuildContext context) {
+    if (count <= 0) return Icon(icon);
+
+    return Badge(label: Text('$count'), child: Icon(icon));
   }
 }

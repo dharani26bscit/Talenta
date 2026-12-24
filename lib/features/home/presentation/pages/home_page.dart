@@ -80,6 +80,7 @@ class HomePage extends StatelessWidget {
           return RefreshIndicator(
             onRefresh: controller.load,
             child: ListView(
+              key: const PageStorageKey('home_feed_scroll'),
               padding: const EdgeInsets.fromLTRB(
                 AppSpacing.md,
                 AppSpacing.sm,

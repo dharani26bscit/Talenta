@@ -4,8 +4,9 @@ abstract final class AppStrings {
   static const String appTagline = 'Professional Community';
 
   // Navigation
-  static const String navHome = 'Feed';
-  static const String navExplore = 'Explore';
+  static const String navHome = 'Home';
+  static const String navExplore = 'Explorer';
+  static const String navRequests = 'Requests';
   static const String navProfile = 'Profile';
 
   // Home
@@ -15,10 +16,10 @@ abstract final class AppStrings {
   static const String homeHighlightsTitle = 'Trending Discussions';
   static const String homeOverviewTitle = 'Community Pulse';
   static const String homeSeeAll = 'See all';
-  static const String homeJoinAction = 'Explore topics';
+  static const String homeJoinAction = 'Open Explorer';
 
-  // Explore
-  static const String exploreTitle = 'Discover';
+  // Explorer
+  static const String exploreTitle = 'Explorer';
   static const String exploreSubtitle =
       'Find circles, mentors, and curated playbooks';
   static const String exploreSearchHint = 'Search people, topics, or posts...';
@@ -26,6 +27,12 @@ abstract final class AppStrings {
   static const String exploreEmptyTitle = 'No matching discussions';
   static const String exploreEmptySubtitle =
       'Try another keyword or switch to a different community topic.';
+
+  // Requests
+  static const String requestsTitle = 'Requests';
+  static const String requestsEmptyTitle = 'You are all caught up';
+  static const String requestsEmptySubtitle =
+      'No community requests match the selected filter right now.';
 
   // Profile
   static const String profileTitle = 'Profile';

@@ -10,7 +10,7 @@ lib/
 ├── app/
 │   ├── app.dart                 # Root MaterialApp and ThemeMode binding
 │   ├── app_dependencies.dart    # Composition root (DI container)
-│   ├── app_shell.dart           # Bottom NavigationBar (Home, Explore, Profile)
+│   ├── app_shell.dart           # Smooth 4-tab NavigationBar (Home, Explorer, Requests, Profile)
 │   └── theme/                   # Material 3 colors, spacing tokens, ThemeData
 ├── core/
 │   ├── constants/               # Centralized strings
@@ -21,6 +21,7 @@ lib/
 └── features/
     ├── home/                    # domain / data / presentation
     ├── explore/                 # domain / data / presentation
+    ├── requests/                # domain / data / presentation
     └── profile/                 # domain / data / presentation
 ```
 
