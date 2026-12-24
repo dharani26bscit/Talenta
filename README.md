@@ -14,7 +14,9 @@ lib/
 │   └── theme/                   # Material 3 colors, spacing tokens, ThemeData
 ├── core/
 │   ├── constants/               # Centralized strings
+│   ├── data/                    # Shared local DemoData (no Firebase)
 │   ├── errors/                  # AppException base class
+│   ├── models/                  # Shared DemoUser, SkillCategory, SkillItem models
 │   ├── state/                   # Shared ViewStatus enum
 │   ├── theme/                   # ThemeController (ChangeNotifier)
 │   └── widgets/                 # Reusable UI components

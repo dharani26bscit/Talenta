@@ -1,19 +1,26 @@
+import '../../../../core/data/demo_data.dart';
 import '../../domain/entities/user_profile.dart';
 
-/// Offline-first in-memory profile data source.
+/// Offline-first in-memory profile data source backed by [DemoData.currentUser].
 class LocalProfileDataSource {
-  UserProfile _profile = const UserProfile(
-    name: 'Alex Morgan',
-    role: 'Senior Mobile Engineer',
-    email: 'alex.morgan@talenta.app',
-    bio:
-        'Building clean Flutter apps, sharing architecture notes, and mentoring emerging mobile developers.',
-    appVersion: '1.0.0',
-    postsCount: 24,
-    followersCount: 648,
-    followingCount: 112,
-    skills: ['Flutter', 'Design Systems', 'Clean Architecture', 'Mentorship'],
-  );
+  UserProfile _profile = _fromDemoUser();
+
+  static UserProfile _fromDemoUser() {
+    final user = DemoData.currentUser;
+    return UserProfile(
+      name: user.name,
+      role: user.role,
+      email: user.email,
+      bio: user.bio,
+      appVersion: DemoData.appVersion,
+      postsCount: user.postsCount,
+      followersCount: user.followersCount,
+      followingCount: user.followingCount,
+      skills: user.skills,
+      isVerified: user.isVerified,
+      notificationsEnabled: user.notificationsEnabled,
+    );
+  }
 
   Future<UserProfile> fetchProfile() async => _profile;
 
