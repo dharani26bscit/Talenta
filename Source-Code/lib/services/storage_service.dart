@@ -91,6 +91,42 @@ class StorageService {
     }
   }
 
+  Future<({String bio, List<String> offered, List<String> learning})> loadProfileDetails() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      return (
+        bio: prefs.getString(AppConstants.storageProfileBioKey) ?? AppConstants.defaultBio,
+        offered: prefs.getStringList(AppConstants.storageSkillsOfferedKey) ??
+            List<String>.from(AppConstants.defaultSkillsOffered),
+        learning: prefs.getStringList(AppConstants.storageSkillsLearningKey) ??
+            List<String>.from(AppConstants.defaultSkillsLearning),
+      );
+    } catch (_) {
+      return (
+        bio: AppConstants.defaultBio,
+        offered: List<String>.from(AppConstants.defaultSkillsOffered),
+        learning: List<String>.from(AppConstants.defaultSkillsLearning),
+      );
+    }
+  }
+
+  Future<void> saveProfileDetails({
+    required String name,
+    required String bio,
+    required List<String> offered,
+    required List<String> learning,
+  }) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(AppConstants.storageAuthNameKey, name);
+      await prefs.setString(AppConstants.storageProfileBioKey, bio);
+      await prefs.setStringList(AppConstants.storageSkillsOfferedKey, offered);
+      await prefs.setStringList(AppConstants.storageSkillsLearningKey, learning);
+    } catch (_) {
+      // Ignore storage write failures in constrained test environments.
+    }
+  }
+
   /// Realistic initial community skill-sharing data.
   static List<SkillRequest> seedRequests() {
     final now = DateTime.now();

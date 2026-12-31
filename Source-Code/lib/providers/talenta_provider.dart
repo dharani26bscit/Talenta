@@ -27,6 +27,9 @@ class TalentaProvider extends ChangeNotifier {
   bool _isLoaded = false;
   String? _currentUserEmail;
   String? _currentUserName;
+  String _currentUserBio = AppConstants.defaultBio;
+  List<String> _skillsOffered = List<String>.from(AppConstants.defaultSkillsOffered);
+  List<String> _skillsLearning = List<String>.from(AppConstants.defaultSkillsLearning);
 
   String _searchQuery = '';
   RequestDirection _directionFilter = RequestDirection.all;
@@ -40,6 +43,9 @@ class TalentaProvider extends ChangeNotifier {
   bool get isAuthenticated => _currentUserEmail != null && _currentUserEmail!.isNotEmpty;
   String get currentUserEmail => _currentUserEmail ?? '';
   String get currentUserName => _currentUserName ?? AppConstants.defaultMemberName;
+  String get currentUserBio => _currentUserBio;
+  List<String> get skillsOffered => List.unmodifiable(_skillsOffered);
+  List<String> get skillsLearning => List.unmodifiable(_skillsLearning);
   String get searchQuery => _searchQuery;
   RequestDirection get directionFilter => _directionFilter;
   RequestStatus? get statusFilter => _statusFilter;
@@ -101,8 +107,33 @@ class TalentaProvider extends ChangeNotifier {
     final session = await _storage.loadAuthSession();
     _currentUserEmail = session.email;
     _currentUserName = session.name;
+    final profile = await _storage.loadProfileDetails();
+    _currentUserBio = profile.bio;
+    _skillsOffered = profile.offered;
+    _skillsLearning = profile.learning;
     _isLoaded = true;
     notifyListeners();
+  }
+
+  Future<void> updateProfile({
+    required String name,
+    required String bio,
+    required List<String> offered,
+    required List<String> learning,
+  }) async {
+    final cleanName = name.trim().isEmpty ? currentUserName : name.trim();
+    final cleanBio = bio.trim().isEmpty ? AppConstants.defaultBio : bio.trim();
+    _currentUserName = cleanName;
+    _currentUserBio = cleanBio;
+    _skillsOffered = offered.where((s) => s.trim().isNotEmpty).map((s) => s.trim()).toList();
+    _skillsLearning = learning.where((s) => s.trim().isNotEmpty).map((s) => s.trim()).toList();
+    notifyListeners();
+    await _storage.saveProfileDetails(
+      name: cleanName,
+      bio: cleanBio,
+      offered: _skillsOffered,
+      learning: _skillsLearning,
+    );
   }
 
   /// Authenticates a user with demo credentials or any valid email/password.

@@ -8,11 +8,18 @@ abstract final class AppConstants {
   static const String demoEmail = 'demo@talenta.app';
   static const String demoPassword = 'talenta123';
   static const String demoName = 'Aarav Mehta';
+  static const String defaultBio =
+      'Community builder & peer mentor sharing mobile development, design, and startup skills.';
+  static const List<String> defaultSkillsOffered = ['Flutter', 'Dart', 'Pitch Review'];
+  static const List<String> defaultSkillsLearning = ['Spanish', 'Digital Illustration', 'Mobility'];
 
   static const String storageRequestsKey = 'talenta_skill_requests_v1';
   static const String storageThemeModeKey = 'talenta_theme_mode_v1';
   static const String storageAuthEmailKey = 'talenta_auth_email_v1';
   static const String storageAuthNameKey = 'talenta_auth_name_v1';
+  static const String storageProfileBioKey = 'talenta_profile_bio_v1';
+  static const String storageSkillsOfferedKey = 'talenta_skills_offered_v1';
+  static const String storageSkillsLearningKey = 'talenta_skills_learning_v1';
 }
 
 /// Visual metadata for skill categories.
