@@ -1,12 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../core/constants.dart';
+import '../models/skill_request.dart';
 import '../providers/talenta_provider.dart';
 import '../routes/app_routes.dart';
 import '../widgets/request_card.dart';
 
-/// Home overview showing community skill-sharing metrics and priority requests.
-class HomeScreen extends StatelessWidget {
+/// Home screen featuring welcome text, search bar, skill categories, and featured skill.
+class HomeScreen extends StatefulWidget {
   const HomeScreen({
     super.key,
     required this.provider,
@@ -19,18 +19,52 @@ class HomeScreen extends StatelessWidget {
   final VoidCallback onOpenUpdates;
 
   @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  final _searchController = TextEditingController();
+  String _query = '';
+  SkillCategory? _selectedCategory;
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
 
     return ListenableBuilder(
-      listenable: provider,
+      listenable: widget.provider,
       builder: (context, _) {
-        final priority = provider.priorityRequests;
+        final all = widget.provider.allRequests;
+        final featured = all.firstWhere(
+          (r) => r.status != RequestStatus.completed,
+          orElse: () => all.first,
+        );
+
+        final matching = all.where((req) {
+          if (_selectedCategory != null && req.category != _selectedCategory) {
+            return false;
+          }
+          final q = _query.trim().toLowerCase();
+          if (q.isNotEmpty) {
+            final haystack = '${req.title} ${req.description} ${req.category.label} ${req.requesterName}'
+                .toLowerCase();
+            if (!haystack.contains(q)) return false;
+          }
+          return true;
+        }).toList();
+
         return SafeArea(
           child: ListView(
             padding: const EdgeInsets.fromLTRB(20, 18, 20, 24),
             children: [
+              // Welcome header
               Row(
                 children: [
                   Container(
@@ -48,29 +82,102 @@ class HomeScreen extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          AppConstants.appName,
-                          style: textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w800),
-                        ),
-                        Text(
-                          'Hi, ${provider.currentUserName}',
-                          style: textTheme.bodySmall?.copyWith(
-                            color: colors.onSurfaceVariant,
-                            fontWeight: FontWeight.w600,
-                          ),
+                          'Welcome back, ${widget.provider.currentUserName}',
+                          style: textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
+                        ),
+                        Text(
+                          'SKILL SHARING ORGANIZED',
+                          style: textTheme.labelSmall?.copyWith(
+                            color: colors.primary,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: 0.6,
+                          ),
                         ),
                       ],
                     ),
                   ),
                   FilledButton.tonalIcon(
-                    onPressed: () => AppRoutes.openNewRequestSheet(context, provider),
+                    onPressed: () => AppRoutes.openNewRequestSheet(context, widget.provider),
                     icon: const Icon(Icons.add_rounded, size: 18),
                     label: const Text('Post'),
                   ),
                 ],
               ),
+              const SizedBox(height: 16),
+
+              // Search bar
+              TextField(
+                key: const ValueKey('home_search_field'),
+                controller: _searchController,
+                onChanged: (value) => setState(() => _query = value),
+                decoration: InputDecoration(
+                  hintText: 'Search skills, mentors, or requests...',
+                  prefixIcon: const Icon(Icons.search_rounded),
+                  suffixIcon: _query.isNotEmpty
+                      ? IconButton(
+                          onPressed: () {
+                            _searchController.clear();
+                            setState(() => _query = '');
+                          },
+                          icon: const Icon(Icons.close_rounded),
+                        )
+                      : null,
+                  isDense: true,
+                ),
+              ),
+              const SizedBox(height: 18),
+
+              // Skill Categories
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    'Skill Categories',
+                    style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+                  ),
+                  TextButton(
+                    onPressed: widget.onOpenUpdates,
+                    child: const Text('Explore all'),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  children: [
+                    ChoiceChip(
+                      label: const Text('All'),
+                      selected: _selectedCategory == null,
+                      onSelected: (_) => setState(() => _selectedCategory = null),
+                    ),
+                    const SizedBox(width: 8),
+                    ...SkillCategory.values.map(
+                      (category) => Padding(
+                        padding: const EdgeInsets.only(right: 8),
+                        child: ChoiceChip(
+                          avatar: Icon(category.icon, size: 16),
+                          label: Text(category.label),
+                          selected: _selectedCategory == category,
+                          onSelected: (_) => setState(
+                            () => _selectedCategory = _selectedCategory == category ? null : category,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
               const SizedBox(height: 20),
+
+              // Featured Skill spotlight card
+              Text(
+                'Featured Skill',
+                style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+              ),
+              const SizedBox(height: 10),
               Container(
                 padding: const EdgeInsets.all(22),
                 decoration: BoxDecoration(
@@ -91,59 +198,80 @@ class HomeScreen extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.18),
-                        borderRadius: BorderRadius.circular(999),
-                      ),
-                      child: const Text(
-                        'SKILL SHARING ORGANIZED',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontWeight: FontWeight.w700,
-                          fontSize: 11,
-                          letterSpacing: 0.5,
+                    Row(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: 0.18),
+                            borderRadius: BorderRadius.circular(999),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(featured.category.icon, size: 14, color: Colors.white),
+                              const SizedBox(width: 6),
+                              Text(
+                                '${featured.category.label} • ${featured.kind.label}',
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 11.5,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
-                      ),
+                        const Spacer(),
+                        Text(
+                          featured.urgency.label,
+                          style: TextStyle(
+                            color: Colors.white.withValues(alpha: 0.9),
+                            fontWeight: FontWeight.w700,
+                            fontSize: 12,
+                          ),
+                        ),
+                      ],
                     ),
                     const SizedBox(height: 12),
-                    const Text(
-                      'Track requests & updates in one place',
-                      style: TextStyle(
+                    Text(
+                      featured.title,
+                      style: const TextStyle(
                         color: Colors.white,
-                        fontSize: 22,
+                        fontSize: 20,
                         fontWeight: FontWeight.w800,
-                        height: 1.2,
+                        height: 1.25,
                       ),
                     ),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: 6),
                     Text(
-                      '${provider.urgentOpenCount} urgent open • ${provider.unreadUpdateCount} recent updates',
-                      style: TextStyle(color: Colors.white.withValues(alpha: 0.85), fontSize: 13),
+                      featured.description,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(color: Colors.white.withValues(alpha: 0.88), fontSize: 13),
                     ),
-                    const SizedBox(height: 18),
+                    const SizedBox(height: 14),
                     Wrap(
                       spacing: 10,
                       runSpacing: 8,
                       children: [
                         FilledButton.icon(
-                          onPressed: onBrowseRequests,
+                          onPressed: () => AppRoutes.openRequestDetail(context, widget.provider, featured),
                           style: FilledButton.styleFrom(
                             backgroundColor: Colors.white,
                             foregroundColor: colors.primary,
                           ),
-                          icon: const Icon(Icons.view_list_rounded, size: 18),
-                          label: const Text('Browse requests'),
+                          icon: const Icon(Icons.bolt_rounded, size: 18),
+                          label: const Text('View & Respond'),
                         ),
                         OutlinedButton.icon(
-                          onPressed: onOpenUpdates,
+                          onPressed: widget.onBrowseRequests,
                           style: OutlinedButton.styleFrom(
                             foregroundColor: Colors.white,
                             side: BorderSide(color: Colors.white.withValues(alpha: 0.55)),
                           ),
-                          icon: const Icon(Icons.explore_outlined, size: 18),
-                          label: const Text('Explore skills'),
+                          icon: const Icon(Icons.view_list_rounded, size: 18),
+                          label: const Text('All Requests'),
                         ),
                       ],
                     ),
@@ -151,12 +279,14 @@ class HomeScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 18),
+
+              // Summary stats
               Row(
                 children: [
                   Expanded(
                     child: _StatCard(
                       label: 'Open',
-                      count: provider.openCount,
+                      count: widget.provider.openCount,
                       icon: Icons.radio_button_checked,
                       color: colors.primary,
                     ),
@@ -165,7 +295,7 @@ class HomeScreen extends StatelessWidget {
                   Expanded(
                     child: _StatCard(
                       label: 'In Progress',
-                      count: provider.inProgressCount,
+                      count: widget.provider.inProgressCount,
                       icon: Icons.timelapse,
                       color: colors.tertiary,
                     ),
@@ -174,7 +304,7 @@ class HomeScreen extends StatelessWidget {
                   Expanded(
                     child: _StatCard(
                       label: 'Completed',
-                      count: provider.completedCount,
+                      count: widget.provider.completedCount,
                       icon: Icons.check_circle_outline,
                       color: colors.secondary,
                     ),
@@ -182,37 +312,41 @@ class HomeScreen extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 22),
+
+              // Filtered / recent requests
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    'Needs Attention',
+                    _selectedCategory != null || _query.isNotEmpty
+                        ? 'Matching Skills (${matching.length})'
+                        : 'Recent Activity',
                     style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
                   ),
                   TextButton(
-                    onPressed: onBrowseRequests,
+                    onPressed: widget.onBrowseRequests,
                     child: const Text('See all'),
                   ),
                 ],
               ),
               const SizedBox(height: 8),
-              if (priority.isEmpty)
+              if (matching.isEmpty)
                 Card(
                   child: Padding(
                     padding: const EdgeInsets.all(20),
                     child: Text(
-                      'All skill-sharing requests are completed! Post a new one anytime.',
+                      'No matching skills found. Try clearing your search or category.',
                       style: textTheme.bodyMedium?.copyWith(color: colors.onSurfaceVariant),
                     ),
                   ),
                 )
               else
-                ...priority.map(
-                  (req) => RequestCard(
-                    request: req,
-                    onTap: () => AppRoutes.openRequestDetail(context, provider, req),
-                  ),
-                ),
+                ...matching.take(4).map(
+                      (req) => RequestCard(
+                        request: req,
+                        onTap: () => AppRoutes.openRequestDetail(context, widget.provider, req),
+                      ),
+                    ),
             ],
           ),
         );
