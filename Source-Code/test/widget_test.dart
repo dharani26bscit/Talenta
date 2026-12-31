@@ -121,6 +121,19 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('explore_skills_list')), findsOneWidget);
 
+    // Verify search works by skill name, category, and mentor name on Explore
+    await tester.enterText(find.byKey(const ValueKey('explore_search_field')), 'Mobility');
+    await tester.pumpAndSettle();
+    expect(find.text('Morning mobility & bodyweight strength session'), findsOneWidget);
+
+    await tester.enterText(find.byKey(const ValueKey('explore_search_field')), 'Business');
+    await tester.pumpAndSettle();
+    expect(find.text('Startup pitch deck & financial model feedback'), findsOneWidget);
+
+    await tester.enterText(find.byKey(const ValueKey('explore_search_field')), 'Ananya Rao');
+    await tester.pumpAndSettle();
+    expect(find.text('Acoustic guitar fingerpicking basics'), findsOneWidget);
+
     await tester.tap(find.text('Profile'));
     await tester.pumpAndSettle();
     expect(find.text('Sign Out'), findsOneWidget);
