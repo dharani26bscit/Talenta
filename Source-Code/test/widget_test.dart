@@ -38,6 +38,13 @@ void main() {
     expect(find.text('Fitness'), findsOneWidget);
     expect(find.text('Business'), findsOneWidget);
     expect(find.text('Featured Skill'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.textContaining('Mentor:'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.textContaining('Mentor:'), findsWidgets);
+    expect(find.text('4.9'), findsWidgets);
     expect(find.text('Home'), findsOneWidget);
     expect(find.text('Explore'), findsOneWidget);
     expect(find.text('Create'), findsOneWidget);

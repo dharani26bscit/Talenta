@@ -4,7 +4,8 @@ import '../models/skill_request.dart';
 import '../utils/date_formatter.dart';
 import 'status_badge.dart';
 
-/// Premium Material 3 card displaying a community skill-sharing request or offer.
+/// Premium Material 3 skill card displaying image placeholder, skill name,
+/// mentor name, category, and rating.
 class RequestCard extends StatelessWidget {
   const RequestCard({
     super.key,
@@ -21,111 +22,157 @@ class RequestCard extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
 
     return Card(
-      margin: const EdgeInsets.only(bottom: 12),
+      margin: const EdgeInsets.only(bottom: 14),
+      clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(24),
-        child: Padding(
-          padding: const EdgeInsets.all(18),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Image placeholder banner with category badge & rating pill
+            Container(
+              height: 112,
+              width: double.infinity,
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    colors.primary.withValues(alpha: 0.88),
+                    colors.secondary.withValues(alpha: 0.88),
+                    colors.tertiary.withValues(alpha: 0.90),
+                  ],
+                ),
+              ),
+              child: Stack(
                 children: [
-                  Container(
-                    width: 40,
-                    height: 40,
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        colors: [
-                          colors.primary.withValues(alpha: 0.16),
-                          colors.tertiary.withValues(alpha: 0.16),
-                        ],
-                      ),
-                      borderRadius: BorderRadius.circular(14),
+                  Center(
+                    child: Icon(
+                      request.category.icon,
+                      size: 44,
+                      color: Colors.white.withValues(alpha: 0.30),
                     ),
-                    child: Icon(request.category.icon, size: 20, color: colors.primary),
                   ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          request.category.label,
-                          style: textTheme.labelMedium?.copyWith(
-                            color: colors.primary,
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.20),
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(request.category.icon, size: 14, color: Colors.white),
+                            const SizedBox(width: 5),
+                            Text(
+                              request.category.label,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 12,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+                        decoration: BoxDecoration(
+                          color: Colors.black.withValues(alpha: 0.28),
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(Icons.star_rounded, size: 15, color: Color(0xFFFBBF24)),
+                            const SizedBox(width: 4),
+                            Text(
+                              request.rating.toStringAsFixed(1),
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 12,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      KindBadge(kind: request.kind),
+                      const SizedBox(width: 6),
+                      UrgencyBadge(urgency: request.urgency),
+                      const Spacer(),
+                      StatusBadge(status: request.status),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  // Skill name
+                  Text(
+                    request.title,
+                    style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+                  ),
+                  const SizedBox(height: 6),
+                  // Mentor name
+                  Row(
+                    children: [
+                      Icon(Icons.person_outline_rounded, size: 16, color: colors.primary),
+                      const SizedBox(width: 5),
+                      Expanded(
+                        child: Text(
+                          'Mentor: ${request.mentorName}',
+                          style: textTheme.bodySmall?.copyWith(
+                            color: colors.onSurfaceVariant,
                             fontWeight: FontWeight.w700,
                           ),
-                        ),
-                        Text(
-                          request.requesterName,
-                          style: textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
-                      ],
-                    ),
-                  ),
-                  UrgencyBadge(urgency: request.urgency),
-                  if (request.urgency != RequestUrgency.normal) const SizedBox(width: 6),
-                  StatusBadge(status: request.status),
-                ],
-              ),
-              const SizedBox(height: 14),
-              Row(
-                children: [
-                  KindBadge(kind: request.kind),
-                  if (request.helperName != null) ...[
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        'Helper: ${request.helperName}',
-                        style: textTheme.labelSmall?.copyWith(
-                          color: colors.onSurfaceVariant,
-                          fontWeight: FontWeight.w600,
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
                       ),
-                    ),
-                  ],
-                ],
-              ),
-              const SizedBox(height: 10),
-              Text(
-                request.title,
-                style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                request.description,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: textTheme.bodyMedium?.copyWith(color: colors.onSurfaceVariant),
-              ),
-              const SizedBox(height: 14),
-              Divider(height: 1, color: colors.outlineVariant.withValues(alpha: 0.45)),
-              const SizedBox(height: 12),
-              Wrap(
-                spacing: 14,
-                runSpacing: 6,
-                children: [
-                  _MetaChip(icon: Icons.schedule_rounded, label: request.preferredSchedule),
-                  _MetaChip(icon: Icons.place_outlined, label: request.locationOrMode),
-                  _MetaChip(
-                    icon: Icons.forum_outlined,
-                    label: '${request.updates.length} ${request.updates.length == 1 ? 'update' : 'updates'}',
+                    ],
                   ),
-                  _MetaChip(
-                    icon: Icons.access_time_rounded,
-                    label: DateFormatter.relative(request.updatedAt),
+                  const SizedBox(height: 8),
+                  Text(
+                    request.description,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: textTheme.bodyMedium?.copyWith(color: colors.onSurfaceVariant),
+                  ),
+                  const SizedBox(height: 12),
+                  Divider(height: 1, color: colors.outlineVariant.withValues(alpha: 0.45)),
+                  const SizedBox(height: 10),
+                  Wrap(
+                    spacing: 14,
+                    runSpacing: 6,
+                    children: [
+                      _MetaChip(icon: Icons.schedule_rounded, label: request.preferredSchedule),
+                      _MetaChip(icon: Icons.place_outlined, label: request.locationOrMode),
+                      _MetaChip(
+                        icon: Icons.access_time_rounded,
+                        label: DateFormatter.relative(request.updatedAt),
+                      ),
+                    ],
                   ),
                 ],
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
