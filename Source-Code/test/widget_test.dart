@@ -202,6 +202,19 @@ void main() {
 
     await tester.tap(find.text('Profile'));
     await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('profile_photo_placeholder')), findsOneWidget);
+    expect(find.text('Skills Offered'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Skills Learning'),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
+    expect(find.text('Skills Learning'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Sign Out'),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
     expect(find.text('Sign Out'), findsOneWidget);
 
     // Navigate to Create tab and offer a skill with Title, Category, and Description

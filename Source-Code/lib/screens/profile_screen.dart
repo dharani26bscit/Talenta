@@ -2,11 +2,84 @@ import 'package:material_ui/material_ui.dart';
 
 import '../providers/talenta_provider.dart';
 
-/// User profile, appearance settings, and session controls.
+/// User profile page displaying profile photo placeholder, name, bio,
+/// skills offered, skills learning, activity stats, and app preferences.
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key, required this.provider});
 
   final TalentaProvider provider;
+
+  Future<void> _openEditProfile(BuildContext context) async {
+    final nameCtrl = TextEditingController(text: provider.currentUserName);
+    final bioCtrl = TextEditingController(text: provider.currentUserBio);
+    final offeredCtrl = TextEditingController(text: provider.skillsOffered.join(', '));
+    final learningCtrl = TextEditingController(text: provider.skillsLearning.join(', '));
+
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      showDragHandle: true,
+      builder: (context) {
+        final bottomInset = MediaQuery.of(context).viewInsets.bottom;
+        return Padding(
+          padding: EdgeInsets.fromLTRB(20, 4, 20, bottomInset + 24),
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  'Edit Profile',
+                  style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
+                ),
+                const SizedBox(height: 14),
+                TextField(
+                  controller: nameCtrl,
+                  decoration: const InputDecoration(labelText: 'Name'),
+                ),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: bioCtrl,
+                  maxLines: 3,
+                  decoration: const InputDecoration(labelText: 'Bio'),
+                ),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: offeredCtrl,
+                  decoration: const InputDecoration(
+                    labelText: 'Skills Offered (comma-separated)',
+                  ),
+                ),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: learningCtrl,
+                  decoration: const InputDecoration(
+                    labelText: 'Skills Learning (comma-separated)',
+                  ),
+                ),
+                const SizedBox(height: 18),
+                FilledButton(
+                  onPressed: () async {
+                    await provider.updateProfile(
+                      name: nameCtrl.text,
+                      bio: bioCtrl.text,
+                      offered: offeredCtrl.text.split(','),
+                      learning: learningCtrl.text.split(','),
+                    );
+                    if (context.mounted) {
+                      Navigator.of(context).pop();
+                    }
+                  },
+                  child: const Text('Save Profile'),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -24,62 +97,90 @@ class ProfileScreen extends StatelessWidget {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(20, 18, 20, 24),
             children: [
-              Text(
-                'Profile',
-                style: textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w800),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    'Profile',
+                    style: textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w800),
+                  ),
+                  FilledButton.tonalIcon(
+                    key: const ValueKey('edit_profile_button'),
+                    onPressed: () => _openEditProfile(context),
+                    icon: const Icon(Icons.edit_outlined, size: 18),
+                    label: const Text('Edit'),
+                  ),
+                ],
               ),
-              const SizedBox(height: 4),
-              Text(
-                'Your account, skill-sharing activity, and app preferences.',
-                style: textTheme.bodyMedium?.copyWith(color: colors.onSurfaceVariant),
-              ),
-              const SizedBox(height: 18),
+              const SizedBox(height: 16),
+
+              // Profile Photo Placeholder + Name + Bio card
               Card(
                 child: Padding(
                   padding: const EdgeInsets.all(20),
                   child: Column(
                     children: [
-                      Row(
+                      Stack(
+                        alignment: Alignment.bottomRight,
                         children: [
                           Container(
-                            width: 56,
-                            height: 56,
+                            key: const ValueKey('profile_photo_placeholder'),
+                            width: 88,
+                            height: 88,
                             decoration: BoxDecoration(
-                              gradient: LinearGradient(colors: [colors.primary, colors.tertiary]),
-                              borderRadius: BorderRadius.circular(18),
+                              gradient: LinearGradient(
+                                begin: Alignment.topLeft,
+                                end: Alignment.bottomRight,
+                                colors: [colors.primary, colors.secondary, colors.tertiary],
+                              ),
+                              shape: BoxShape.circle,
+                              boxShadow: [
+                                BoxShadow(
+                                  color: colors.primary.withValues(alpha: 0.25),
+                                  blurRadius: 16,
+                                  offset: const Offset(0, 6),
+                                ),
+                              ],
                             ),
                             alignment: Alignment.center,
                             child: Text(
                               initial,
                               style: const TextStyle(
                                 color: Colors.white,
-                                fontSize: 22,
+                                fontSize: 34,
                                 fontWeight: FontWeight.w800,
                               ),
                             ),
                           ),
-                          const SizedBox(width: 14),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  provider.currentUserName,
-                                  style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
-                                ),
-                                const SizedBox(height: 2),
-                                Text(
-                                  provider.currentUserEmail.isNotEmpty
-                                      ? provider.currentUserEmail
-                                      : 'Demo Session',
-                                  style: textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ],
+                          Container(
+                            padding: const EdgeInsets.all(6),
+                            decoration: BoxDecoration(
+                              color: colors.surface,
+                              shape: BoxShape.circle,
+                              border: Border.all(color: colors.outlineVariant),
                             ),
+                            child: Icon(Icons.camera_alt_outlined, size: 16, color: colors.primary),
                           ),
                         ],
+                      ),
+                      const SizedBox(height: 14),
+                      Text(
+                        provider.currentUserName,
+                        style: textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
+                        textAlign: TextAlign.center,
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        provider.currentUserEmail.isNotEmpty
+                            ? provider.currentUserEmail
+                            : 'Demo Session',
+                        style: textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
+                      ),
+                      const SizedBox(height: 12),
+                      Text(
+                        provider.currentUserBio,
+                        style: textTheme.bodyMedium?.copyWith(color: colors.onSurfaceVariant),
+                        textAlign: TextAlign.center,
                       ),
                       const SizedBox(height: 16),
                       Row(
@@ -100,6 +201,92 @@ class ProfileScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 12),
+
+              // Skills Offered card
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(18),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Icon(Icons.volunteer_activism_outlined, size: 18, color: colors.primary),
+                          const SizedBox(width: 8),
+                          Text(
+                            'Skills Offered',
+                            style: textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 10),
+                      if (provider.skillsOffered.isEmpty)
+                        Text(
+                          'No offered skills added yet.',
+                          style: textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
+                        )
+                      else
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
+                          children: provider.skillsOffered
+                              .map(
+                                (skill) => Chip(
+                                  label: Text(skill),
+                                  backgroundColor: colors.primaryContainer.withValues(alpha: 0.55),
+                                ),
+                              )
+                              .toList(),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 12),
+
+              // Skills Learning card
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(18),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Icon(Icons.school_outlined, size: 18, color: colors.tertiary),
+                          const SizedBox(width: 8),
+                          Text(
+                            'Skills Learning',
+                            style: textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 10),
+                      if (provider.skillsLearning.isEmpty)
+                        Text(
+                          'No learning goals added yet.',
+                          style: textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
+                        )
+                      else
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
+                          children: provider.skillsLearning
+                              .map(
+                                (skill) => Chip(
+                                  label: Text(skill),
+                                  backgroundColor: colors.tertiaryContainer.withValues(alpha: 0.55),
+                                ),
+                              )
+                              .toList(),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 12),
+
+              // Appearance card
               Card(
                 child: Padding(
                   padding: const EdgeInsets.all(18),
