@@ -162,7 +162,9 @@ class StorageService {
       final prefs = await SharedPreferences.getInstance();
       final list = prefs.getStringList(AppConstants.storageFavoriteIdsKey);
       if (list == null) {
-        return {'req-1', 'req-4'};
+        const defaults = {'req-1', 'req-4'};
+        await saveFavoriteIds(defaults);
+        return Set<String>.from(defaults);
       }
       return list.toSet();
     } catch (_) {

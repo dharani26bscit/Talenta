@@ -352,4 +352,50 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Completed Exchange'), findsWidgets);
   });
+
+  test('Profiles, favorites, skill offers, and requests persist locally across restarts', () async {
+    final firstRun = TalentaProvider();
+    await firstRun.initialize();
+    await firstRun.loginDemo(email: 'meera@talenta.app', name: 'Meera');
+    await firstRun.updateProfile(
+      name: 'Meera K.',
+      bio: 'Persisted bio across restart',
+      offered: ['Public Speaking', 'UI Design'],
+      learning: ['Flutter'],
+    );
+    await firstRun.toggleFavorite('req-2');
+    await firstRun.addRequest(
+      title: 'Persisted Skill Offer',
+      description: 'Teaching clean architecture patterns.',
+      category: SkillCategory.technology,
+      kind: RequestKind.offering,
+      urgency: RequestUrgency.normal,
+      requesterName: 'Meera K.',
+      locationOrMode: 'Online',
+      preferredSchedule: 'Sat 10 AM',
+    );
+    await firstRun.addRequest(
+      title: 'Persisted Skill Request',
+      description: 'Want to learn acoustic rhythm.',
+      category: SkillCategory.music,
+      kind: RequestKind.seeking,
+      urgency: RequestUrgency.soon,
+      requesterName: 'Meera K.',
+      locationOrMode: 'Music Room',
+      preferredSchedule: 'Sun 4 PM',
+    );
+
+    // Simulate app restart with a fresh TalentaProvider instance
+    final restarted = TalentaProvider();
+    await restarted.initialize();
+
+    expect(restarted.isAuthenticated, isTrue);
+    expect(restarted.currentUserName, 'Meera K.');
+    expect(restarted.currentUserBio, 'Persisted bio across restart');
+    expect(restarted.skillsOffered, ['Public Speaking', 'UI Design']);
+    expect(restarted.skillsLearning, ['Flutter']);
+    expect(restarted.isFavorite('req-2'), isTrue);
+    expect(restarted.allRequests.any((r) => r.title == 'Persisted Skill Offer'), isTrue);
+    expect(restarted.allRequests.any((r) => r.title == 'Persisted Skill Request'), isTrue);
+  });
 }
