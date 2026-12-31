@@ -1,8 +1,8 @@
-# <TALENTA>
+# TALENTA
 
 > **Chest No:** `254`  
-> **Platform:** Android (Flutter)  
-> **Latest Release:** `v1.0.0` — `apk/TALENTA.apk`  
+> **Platform:** Android & Web (Flutter)  
+> **Latest Release:** `v1.0.0` — `apk/talenta.apk`  
 > **Status:** `Completed`
 
 ---
@@ -25,9 +25,9 @@ community members can post and discover skill sharing opportunities,connect with
 |---|---|
 | **Framework & Language** | Flutter, Dart |
 | **UI & Design** | Material 3 (`ThemeData`, light/dark themes, responsive layout) |
-| **State Management** | `<e.g., Provider / Riverpod / ChangeNotifier>` |
-| **Local Storage / DB** | `<e.g., SQLite (sqflite) / SharedPreferences / Hive>` |
-| **Media & Device APIs** | `<e.g., image_picker, path_provider, notifications, location>` |
+| **State Management** | `ChangeNotifier` (`TalentaProvider`) |
+| **Local Storage / DB** | `SharedPreferences` (offline-first local persistence) |
+| **Media & Device APIs** | Material 3 Icons, responsive layouts |
 | **Testing & Quality** | `flutter_test`, `flutter analyze` |
 | **Version Control** | Git, GitHub (`commit-progression-changelog-builder` workflow) |
 
@@ -35,12 +35,12 @@ community members can post and discover skill sharing opportunities,connect with
 
 ## Key Features
 
-- **<Feature 1 Name>:** `<1–2 line explanation of what it does and why it matters.>`
-- **<Feature 2 Name>:** `<1–2 line explanation.>`
-- **<Feature 3 Name>:** `<1–2 line explanation.>`
-- **<Feature 4 Name>:** `<1–2 line explanation.>`
-- **<Feature 5 Name>:** `<1–2 line explanation.>`
-- **<Feature 6 Name>:** `<1–2 line explanation.>`
+- **Modern Auth & Theme:** Blue-purple Material 3 Login & Sign Up screen with password visibility toggle and one-tap demo authentication.
+- **Home Dashboard & Discovery:** Personalized welcome header, live search across skill names/categories/mentors, 2×2 Dashboard metrics, and Featured Skill spotlight.
+- **Explore Grid & List:** Browse all available skills in a responsive Grid or List view with category filters and sorting (**Newest**, **Highest Rated**, **Name A–Z**, **Urgency**).
+- **Offer & Request Forms:** Dedicated forms to offer your own skills or request a skill to learn, plus a **Request to Learn** form with preferred learning method.
+- **Sent & Received Tracking:** Filter requests by **Sent** or **Received** and manage **Pending**, **Accepted**, **Rejected**, and **Completed** statuses.
+- **Chat, Favorites & Notifications:** Local demo learner-mentor chat, favorite skill saving, Notifications feed, and editable user Profile.
 
 ---
 
@@ -73,7 +73,7 @@ To set a custom Android app icon:
 
 - **Version:** `v1.0.0`
 - **Build Command:** `flutter build apk --release`
-- **APK File:** [`apk/`](apk/) → `apk/<AppName>.apk`
+- **APK File:** [`apk/`](apk/) → `apk/talenta.apk`
 - **Changelog Entry:** See the top section of [CHANGELOG.md](CHANGELOG.md) for the latest release notes and commit progression.
 
 ---
@@ -120,7 +120,7 @@ flutter run
 cd Source-Code
 flutter build apk --release
 ```
-Copy the generated APK from `Source-Code/build/app/outputs/flutter-apk/app-release.apk` into `apk/<AppName>.apk`.
+Copy the generated APK from `Source-Code/build/app/outputs/flutter-apk/app-release.apk` into `apk/talenta.apk`.
 
 ---
 
@@ -128,17 +128,16 @@ Copy the generated APK from `Source-Code/build/app/outputs/flutter-apk/app-relea
 
 | Check | Command | Result |
 |---|---|---|
-| Static Analysis | `flutter analyze` | `<PASS / Notes>` |
-| Unit & Widget Tests | `flutter test` | `<PASS / X tests passed>` |
-| Release Build | `flutter build apk --release` | `<PASS / File size>` |
-| Device / Emulator Test | `flutter run` | `<Device model & notes>` |
+| Static Analysis | `flutter analyze` | `PASS (0 issues)` |
+| Unit & Widget Tests | `flutter test` | `PASS (4/4 tests passed)` |
+| Release Build | `flutter build apk --release` | `PASS (48.8 MB -> apk/talenta.apk)` |
 
 ---
 
 ## Limitations & Future Scope
 
-- **Current Limitations:** `<e.g., Local demo data only; no live cloud backend or push notifications yet.>`
-- **Future Enhancements:** `<e.g., Cloud sync, authentication, real-time notifications, analytics.>`
+- **Current Limitations:** Uses local demo data and `SharedPreferences` persistence; no live cloud backend or push notifications yet.
+- **Future Enhancements:** Cloud sync, real-time messaging backend, push notifications, and user-uploaded profile photos.
 
 ---
 
