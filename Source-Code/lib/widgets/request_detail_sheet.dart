@@ -105,19 +105,33 @@ class _RequestDetailSheetState extends State<RequestDetailSheet> {
                   ),
                 ),
                 const SizedBox(height: 12),
-                if (request.status == RequestStatus.open)
-                  SizedBox(
-                    width: double.infinity,
-                    child: FilledButton.icon(
-                      onPressed: () => widget.provider.claimRequest(
-                        request.id,
-                        helperName: widget.provider.currentUserName,
+                if (request.status == RequestStatus.pending)
+                  Row(
+                    children: [
+                      Expanded(
+                        child: FilledButton.icon(
+                          onPressed: () => widget.provider.claimRequest(
+                            request.id,
+                            helperName: widget.provider.currentUserName,
+                          ),
+                          icon: const Icon(Icons.thumb_up_alt_outlined),
+                          label: const Text('Accept'),
+                        ),
                       ),
-                      icon: const Icon(Icons.volunteer_activism_outlined),
-                      label: const Text('Accept & Coordinate'),
-                    ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: OutlinedButton.icon(
+                          onPressed: () => widget.provider.rejectRequest(
+                            request.id,
+                            authorName: widget.provider.currentUserName,
+                          ),
+                          icon: const Icon(Icons.cancel_outlined),
+                          label: const Text('Reject'),
+                        ),
+                      ),
+                    ],
                   )
-                else if (request.status == RequestStatus.inProgress)
+                else if (request.status == RequestStatus.accepted)
                   SizedBox(
                     width: double.infinity,
                     child: FilledButton.tonalIcon(

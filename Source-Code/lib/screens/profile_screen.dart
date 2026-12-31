@@ -85,13 +85,13 @@ class ProfileScreen extends StatelessWidget {
                       Row(
                         children: [
                           Expanded(
-                            child: _MiniStat(label: 'Open', value: '${provider.openCount}'),
+                            child: _MiniStat(label: 'Pending', value: '${provider.openCount}'),
                           ),
                           Expanded(
-                            child: _MiniStat(label: 'Active', value: '${provider.inProgressCount}'),
+                            child: _MiniStat(label: 'Accepted', value: '${provider.inProgressCount}'),
                           ),
                           Expanded(
-                            child: _MiniStat(label: 'Done', value: '${provider.completedCount}'),
+                            child: _MiniStat(label: 'Completed', value: '${provider.completedCount}'),
                           ),
                         ],
                       ),

@@ -98,19 +98,38 @@ void main() {
 
     expect(provider.allRequests.length, initialCount + 1);
     final created = provider.allRequests.first;
-    expect(created.status, RequestStatus.open);
+    expect(created.status, RequestStatus.pending);
 
     await provider.claimRequest(created.id, helperName: 'Neha');
     await tester.pumpAndSettle();
 
     final claimed = provider.allRequests.firstWhere((r) => r.id == created.id);
-    expect(claimed.status, RequestStatus.inProgress);
+    expect(claimed.status, RequestStatus.accepted);
     expect(claimed.helperName, 'Neha');
     expect(claimed.updates.length, 2);
 
     await tester.tap(find.text('Request'));
     await tester.pumpAndSettle();
     expect(find.text('Docker container debugging'), findsOneWidget);
+
+    // Verify Sent / Received and Pending / Accepted / Rejected / Completed filters
+    expect(find.text('Sent'), findsOneWidget);
+    expect(find.text('Received'), findsOneWidget);
+    expect(find.text('Pending'), findsWidgets);
+    expect(find.text('Accepted'), findsWidgets);
+    expect(find.text('Rejected'), findsWidgets);
+    expect(find.text('Completed'), findsWidgets);
+
+    await tester.tap(find.text('Sent'));
+    await tester.pumpAndSettle();
+    expect(find.text('Flutter state management & debugging walkthrough'), findsOneWidget);
+
+    await tester.tap(find.text('Received'));
+    await tester.pumpAndSettle();
+    expect(find.text('Docker container debugging'), findsOneWidget);
+
+    await tester.tap(find.text('All').first);
+    await tester.pumpAndSettle();
 
     await tester.tap(find.text('Explore'));
     await tester.pumpAndSettle();

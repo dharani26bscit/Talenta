@@ -34,6 +34,7 @@ class _RequestsScreenState extends State<RequestsScreen> {
       builder: (context, _) {
         final items = widget.provider.filteredRequests;
         final hasActiveFilter = widget.provider.searchQuery.isNotEmpty ||
+            widget.provider.directionFilter != RequestDirection.all ||
             widget.provider.statusFilter != null ||
             widget.provider.categoryFilter != null;
 
@@ -86,6 +87,16 @@ class _RequestsScreenState extends State<RequestsScreen> {
                         : null,
                     isDense: true,
                   ),
+                ),
+                const SizedBox(height: 12),
+                SegmentedButton<RequestDirection>(
+                  key: const ValueKey('requests_direction_toggle'),
+                  segments: RequestDirection.values
+                      .map((d) => ButtonSegment(value: d, label: Text(d.label)))
+                      .toList(),
+                  selected: {widget.provider.directionFilter},
+                  onSelectionChanged: (values) =>
+                      widget.provider.setDirectionFilter(values.first),
                 ),
                 const SizedBox(height: 12),
                 SingleChildScrollView(

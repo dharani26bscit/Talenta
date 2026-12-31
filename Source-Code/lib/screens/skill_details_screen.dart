@@ -328,19 +328,33 @@ class _SkillDetailsScreenState extends State<SkillDetailsScreen> {
                         ),
                       ),
                       const SizedBox(height: 8),
-                      if (request.status == RequestStatus.open)
-                        SizedBox(
-                          width: double.infinity,
-                          child: OutlinedButton.icon(
-                            onPressed: () => widget.provider.claimRequest(
-                              request.id,
-                              helperName: widget.provider.currentUserName,
+                      if (request.status == RequestStatus.pending) ...[
+                        Row(
+                          children: [
+                            Expanded(
+                              child: OutlinedButton.icon(
+                                onPressed: () => widget.provider.claimRequest(
+                                  request.id,
+                                  helperName: widget.provider.currentUserName,
+                                ),
+                                icon: const Icon(Icons.thumb_up_alt_outlined, size: 18),
+                                label: const Text('Accept'),
+                              ),
                             ),
-                            icon: const Icon(Icons.volunteer_activism_outlined),
-                            label: const Text('Accept & Coordinate'),
-                          ),
-                        )
-                      else if (request.status == RequestStatus.inProgress)
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: OutlinedButton.icon(
+                                onPressed: () => widget.provider.rejectRequest(
+                                  request.id,
+                                  authorName: widget.provider.currentUserName,
+                                ),
+                                icon: const Icon(Icons.cancel_outlined, size: 18),
+                                label: const Text('Reject'),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ] else if (request.status == RequestStatus.accepted)
                         SizedBox(
                           width: double.infinity,
                           child: OutlinedButton.icon(

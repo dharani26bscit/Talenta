@@ -279,18 +279,18 @@ class _HomeScreenState extends State<HomeScreen> {
                 children: [
                   Expanded(
                     child: _StatCard(
-                      label: 'Open',
+                      label: 'Pending',
                       count: widget.provider.openCount,
-                      icon: Icons.radio_button_checked,
+                      icon: Icons.hourglass_top_rounded,
                       color: colors.primary,
                     ),
                   ),
                   const SizedBox(width: 10),
                   Expanded(
                     child: _StatCard(
-                      label: 'In Progress',
+                      label: 'Accepted',
                       count: widget.provider.inProgressCount,
-                      icon: Icons.timelapse,
+                      icon: Icons.thumb_up_alt_outlined,
                       color: colors.tertiary,
                     ),
                   ),
