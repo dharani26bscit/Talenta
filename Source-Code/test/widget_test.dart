@@ -332,5 +332,19 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.textContaining('Saved Skills ('), findsOneWidget);
     expect(find.text('Flutter state management & debugging walkthrough'), findsOneWidget);
+
+    // Pop back to Home and open NotificationsScreen
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('home_notifications_button')));
+    await tester.pumpAndSettle();
+    expect(find.text('Notifications'), findsOneWidget);
+    expect(find.text('Requests'), findsOneWidget);
+    expect(find.text('Acceptances'), findsOneWidget);
+    expect(find.text('Completed'), findsOneWidget);
+
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Completed'));
+    await tester.pumpAndSettle();
+    expect(find.text('Completed Exchange'), findsWidgets);
   });
 }
