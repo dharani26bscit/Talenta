@@ -184,5 +184,31 @@ void main() {
     await tester.tap(find.text('Profile'));
     await tester.pumpAndSettle();
     expect(find.text('Sign Out'), findsOneWidget);
+
+    // Navigate to Create tab and offer a skill with Title, Category, and Description
+    await tester.tap(find.text('Create'));
+    await tester.pumpAndSettle();
+    expect(find.text('Offer a Skill'), findsOneWidget);
+
+    await tester.enterText(
+      find.byKey(const ValueKey('create_title_field')),
+      'Watercolor portrait workshop',
+    );
+    await tester.enterText(
+      find.byKey(const ValueKey('create_description_field')),
+      'Learn color mixing and brushwork in a 45-minute live session.',
+    );
+
+    final publishBtn = find.byKey(const ValueKey('create_publish_button'));
+    await tester.scrollUntilVisible(
+      publishBtn,
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(publishBtn);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Watercolor portrait workshop'), findsOneWidget);
   });
 }
