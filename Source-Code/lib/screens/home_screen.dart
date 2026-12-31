@@ -5,6 +5,7 @@ import '../providers/talenta_provider.dart';
 import '../routes/app_routes.dart';
 import '../widgets/request_card.dart';
 import 'chat_list_screen.dart';
+import 'saved_skills_screen.dart';
 
 /// Home screen featuring welcome text, search bar, skill categories, and featured skill.
 class HomeScreen extends StatefulWidget {
@@ -93,6 +94,17 @@ class _HomeScreenState extends State<HomeScreen> {
                       ],
                     ),
                   ),
+                  IconButton.filledTonal(
+                    key: const ValueKey('home_saved_button'),
+                    onPressed: () => Navigator.of(context).push<void>(
+                      MaterialPageRoute<void>(
+                        builder: (context) => SavedSkillsScreen(provider: widget.provider),
+                      ),
+                    ),
+                    icon: const Icon(Icons.favorite_outline_rounded, size: 20),
+                    tooltip: 'Saved Skills',
+                  ),
+                  const SizedBox(width: 6),
                   IconButton.filledTonal(
                     key: const ValueKey('home_chat_button'),
                     onPressed: () => Navigator.of(context).push<void>(
@@ -350,6 +362,8 @@ class _HomeScreenState extends State<HomeScreen> {
                 ...matching.take(4).map(
                       (req) => RequestCard(
                         request: req,
+                        isFavorite: widget.provider.isFavorite(req.id),
+                        onToggleFavorite: () => widget.provider.toggleFavorite(req.id),
                         onTap: () => AppRoutes.openRequestDetail(context, widget.provider, req),
                       ),
                     ),

@@ -322,5 +322,15 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('chat_send_button')));
     await tester.pumpAndSettle();
     expect(find.text('Looking forward to our 4 PM review!'), findsOneWidget);
+
+    // Pop back to Home and open Saved Skills page
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('home_saved_button')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Saved Skills ('), findsOneWidget);
+    expect(find.text('Flutter state management & debugging walkthrough'), findsOneWidget);
   });
 }

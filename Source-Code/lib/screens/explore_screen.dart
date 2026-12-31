@@ -258,6 +258,8 @@ class _ExploreScreenState extends State<ExploreScreen> {
                         final skill = skills[index];
                         return _SkillGridTile(
                           skill: skill,
+                          isFavorite: widget.provider.isFavorite(skill.id),
+                          onToggleFavorite: () => widget.provider.toggleFavorite(skill.id),
                           onTap: () => AppRoutes.openRequestDetail(context, widget.provider, skill),
                         );
                       },
@@ -271,6 +273,8 @@ class _ExploreScreenState extends State<ExploreScreen> {
                       .map(
                         (req) => RequestCard(
                           request: req,
+                          isFavorite: widget.provider.isFavorite(req.id),
+                          onToggleFavorite: () => widget.provider.toggleFavorite(req.id),
                           onTap: () => AppRoutes.openRequestDetail(context, widget.provider, req),
                         ),
                       )
@@ -285,10 +289,17 @@ class _ExploreScreenState extends State<ExploreScreen> {
 }
 
 class _SkillGridTile extends StatelessWidget {
-  const _SkillGridTile({required this.skill, required this.onTap});
+  const _SkillGridTile({
+    required this.skill,
+    required this.onTap,
+    required this.isFavorite,
+    required this.onToggleFavorite,
+  });
 
   final SkillRequest skill;
   final VoidCallback onTap;
+  final bool isFavorite;
+  final VoidCallback onToggleFavorite;
 
   @override
   Widget build(BuildContext context) {
@@ -404,12 +415,27 @@ class _SkillGridTile extends StatelessWidget {
                       ],
                     ),
                     const SizedBox(height: 4),
-                    Text(
-                      skill.kind.label,
-                      style: textTheme.labelSmall?.copyWith(
-                        color: colors.primary,
-                        fontWeight: FontWeight.w700,
-                      ),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          skill.kind.label,
+                          style: textTheme.labelSmall?.copyWith(
+                            color: colors.primary,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        InkWell(
+                          key: ValueKey('grid_favorite_btn_${skill.id}'),
+                          borderRadius: BorderRadius.circular(999),
+                          onTap: onToggleFavorite,
+                          child: Icon(
+                            isFavorite ? Icons.favorite_rounded : Icons.favorite_border_rounded,
+                            size: 16,
+                            color: isFavorite ? const Color(0xFFF43F5E) : colors.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),

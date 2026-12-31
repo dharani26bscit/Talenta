@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../providers/talenta_provider.dart';
 import '../widgets/edit_profile_sheet.dart';
+import 'saved_skills_screen.dart';
 
 /// User profile page displaying profile photo placeholder, name, bio,
 /// skills offered, skills learning, activity stats, and app preferences.
@@ -254,6 +255,19 @@ class ProfileScreen extends StatelessWidget {
               Card(
                 child: Column(
                   children: [
+                    ListTile(
+                      key: const ValueKey('profile_saved_tile'),
+                      leading: const Icon(Icons.favorite_outline_rounded, color: Color(0xFFF43F5E)),
+                      title: const Text('Saved Skills'),
+                      subtitle: Text('${provider.favoriteRequests.length} favorited skills'),
+                      trailing: const Icon(Icons.chevron_right_rounded),
+                      onTap: () => Navigator.of(context).push<void>(
+                        MaterialPageRoute<void>(
+                          builder: (context) => SavedSkillsScreen(provider: provider),
+                        ),
+                      ),
+                    ),
+                    Divider(height: 1, color: colors.outlineVariant.withValues(alpha: 0.4)),
                     ListTile(
                       leading: Icon(Icons.refresh_rounded, color: colors.primary),
                       title: const Text('Reset Demo Data'),

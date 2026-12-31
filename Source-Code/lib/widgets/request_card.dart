@@ -11,10 +11,14 @@ class RequestCard extends StatelessWidget {
     super.key,
     required this.request,
     required this.onTap,
+    this.isFavorite = false,
+    this.onToggleFavorite,
   });
 
   final SkillRequest request;
   final VoidCallback onTap;
+  final bool isFavorite;
+  final VoidCallback? onToggleFavorite;
 
   @override
   Widget build(BuildContext context) {
@@ -81,27 +85,54 @@ class RequestCard extends StatelessWidget {
                           ],
                         ),
                       ),
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
-                        decoration: BoxDecoration(
-                          color: Colors.black.withValues(alpha: 0.28),
-                          borderRadius: BorderRadius.circular(999),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const Icon(Icons.star_rounded, size: 15, color: Color(0xFFFBBF24)),
-                            const SizedBox(width: 4),
-                            Text(
-                              request.rating.toStringAsFixed(1),
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 12,
-                                fontWeight: FontWeight.w800,
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+                            decoration: BoxDecoration(
+                              color: Colors.black.withValues(alpha: 0.28),
+                              borderRadius: BorderRadius.circular(999),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const Icon(Icons.star_rounded, size: 15, color: Color(0xFFFBBF24)),
+                                const SizedBox(width: 4),
+                                Text(
+                                  request.rating.toStringAsFixed(1),
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          if (onToggleFavorite != null) ...[
+                            const SizedBox(width: 6),
+                            Material(
+                              color: Colors.black.withValues(alpha: 0.28),
+                              shape: const CircleBorder(),
+                              child: InkWell(
+                                key: ValueKey('favorite_btn_${request.id}'),
+                                customBorder: const CircleBorder(),
+                                onTap: onToggleFavorite,
+                                child: Padding(
+                                  padding: const EdgeInsets.all(6),
+                                  child: Icon(
+                                    isFavorite
+                                        ? Icons.favorite_rounded
+                                        : Icons.favorite_border_rounded,
+                                    size: 16,
+                                    color: isFavorite ? const Color(0xFFF43F5E) : Colors.white,
+                                  ),
+                                ),
                               ),
                             ),
                           ],
-                        ),
+                        ],
                       ),
                     ],
                   ),

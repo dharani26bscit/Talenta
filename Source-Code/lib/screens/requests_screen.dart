@@ -181,6 +181,8 @@ class _RequestsScreenState extends State<RequestsScreen> {
                   ...items.map(
                     (req) => RequestCard(
                       request: req,
+                      isFavorite: widget.provider.isFavorite(req.id),
+                      onToggleFavorite: () => widget.provider.toggleFavorite(req.id),
                       onTap: () => AppRoutes.openRequestDetail(context, widget.provider, req),
                     ),
                   ),

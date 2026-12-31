@@ -89,6 +89,21 @@ class _SkillDetailsScreenState extends State<SkillDetailsScreen> {
         return Scaffold(
           appBar: AppBar(
             title: const Text('Skill Details'),
+            actions: [
+              IconButton(
+                key: const ValueKey('details_favorite_button'),
+                onPressed: () => widget.provider.toggleFavorite(request.id),
+                icon: Icon(
+                  widget.provider.isFavorite(request.id)
+                      ? Icons.favorite_rounded
+                      : Icons.favorite_border_rounded,
+                  color: widget.provider.isFavorite(request.id)
+                      ? const Color(0xFFF43F5E)
+                      : null,
+                ),
+                tooltip: 'Toggle Favorite',
+              ),
+            ],
           ),
           body: ListView(
             padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
