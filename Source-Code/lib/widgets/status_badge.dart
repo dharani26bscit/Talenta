@@ -12,8 +12,9 @@ class StatusBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final (Color bg, Color fg, IconData icon) = switch (status) {
-      RequestStatus.open => (colors.primaryContainer, colors.onPrimaryContainer, Icons.radio_button_checked),
-      RequestStatus.inProgress => (colors.tertiaryContainer, colors.onTertiaryContainer, Icons.timelapse),
+      RequestStatus.pending => (colors.primaryContainer, colors.onPrimaryContainer, Icons.hourglass_top_rounded),
+      RequestStatus.accepted => (colors.tertiaryContainer, colors.onTertiaryContainer, Icons.thumb_up_alt_outlined),
+      RequestStatus.rejected => (colors.errorContainer, colors.onErrorContainer, Icons.cancel_outlined),
       RequestStatus.completed => (colors.secondaryContainer, colors.onSecondaryContainer, Icons.check_circle_outline),
     };
 

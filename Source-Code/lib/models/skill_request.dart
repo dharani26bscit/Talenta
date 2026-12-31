@@ -43,8 +43,9 @@ enum RequestKind {
 
 /// Lifecycle status of a skill-sharing request.
 enum RequestStatus {
-  open('Open'),
-  inProgress('In Progress'),
+  pending('Pending'),
+  accepted('Accepted'),
+  rejected('Rejected'),
   completed('Completed');
 
   const RequestStatus(this.label);
@@ -52,9 +53,11 @@ enum RequestStatus {
   final String label;
 
   static RequestStatus fromName(String? value) {
+    if (value == 'open') return RequestStatus.pending;
+    if (value == 'inProgress') return RequestStatus.accepted;
     return RequestStatus.values.firstWhere(
       (s) => s.name == value,
-      orElse: () => RequestStatus.open,
+      orElse: () => RequestStatus.pending,
     );
   }
 }
@@ -185,6 +188,10 @@ class SkillRequest {
   final List<SkillUpdateEntry> updates;
 
   String get mentorName => helperName ?? requesterName;
+
+  /// True if the signed-in user sent/created this request.
+  bool isSentBy(String userName) =>
+      requesterName.trim().toLowerCase() == userName.trim().toLowerCase();
 
   /// Returns true when every search token matches the skill name, category,
   /// mentor name, or supporting details.

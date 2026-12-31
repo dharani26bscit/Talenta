@@ -4,6 +4,17 @@ import '../core/constants.dart';
 import '../models/skill_request.dart';
 import '../services/storage_service.dart';
 
+/// Direction filter for viewing Sent vs Received requests.
+enum RequestDirection {
+  all('All'),
+  sent('Sent'),
+  received('Received');
+
+  const RequestDirection(this.label);
+
+  final String label;
+}
+
 /// Central state container for Talenta skill-sharing requests and updates.
 class TalentaProvider extends ChangeNotifier {
   TalentaProvider({StorageService? storage}) : _storage = storage ?? StorageService();
@@ -18,6 +29,7 @@ class TalentaProvider extends ChangeNotifier {
   String? _currentUserName;
 
   String _searchQuery = '';
+  RequestDirection _directionFilter = RequestDirection.all;
   RequestStatus? _statusFilter;
   SkillCategory? _categoryFilter;
 
@@ -29,14 +41,16 @@ class TalentaProvider extends ChangeNotifier {
   String get currentUserEmail => _currentUserEmail ?? '';
   String get currentUserName => _currentUserName ?? AppConstants.defaultMemberName;
   String get searchQuery => _searchQuery;
+  RequestDirection get directionFilter => _directionFilter;
   RequestStatus? get statusFilter => _statusFilter;
   SkillCategory? get categoryFilter => _categoryFilter;
 
-  int get openCount => _requests.where((r) => r.status == RequestStatus.open).length;
-  int get inProgressCount => _requests.where((r) => r.status == RequestStatus.inProgress).length;
+  int get openCount => _requests.where((r) => r.status == RequestStatus.pending).length;
+  int get inProgressCount => _requests.where((r) => r.status == RequestStatus.accepted).length;
+  int get rejectedCount => _requests.where((r) => r.status == RequestStatus.rejected).length;
   int get completedCount => _requests.where((r) => r.status == RequestStatus.completed).length;
   int get urgentOpenCount => _requests
-      .where((r) => r.status == RequestStatus.open && r.urgency == RequestUrgency.urgent)
+      .where((r) => r.status == RequestStatus.pending && r.urgency == RequestUrgency.urgent)
       .length;
 
   /// All updates flattened newest-first across all skill-sharing threads.
@@ -50,6 +64,12 @@ class TalentaProvider extends ChangeNotifier {
 
   List<SkillRequest> get filteredRequests {
     final filtered = _requests.where((req) {
+      if (_directionFilter == RequestDirection.sent && !req.isSentBy(currentUserName)) {
+        return false;
+      }
+      if (_directionFilter == RequestDirection.received && req.isSentBy(currentUserName)) {
+        return false;
+      }
       if (_statusFilter != null && req.status != _statusFilter) {
         return false;
       }
@@ -64,7 +84,9 @@ class TalentaProvider extends ChangeNotifier {
   }
 
   List<SkillRequest> get priorityRequests {
-    final active = _requests.where((r) => r.status != RequestStatus.completed).toList();
+    final active = _requests
+        .where((r) => r.status == RequestStatus.pending || r.status == RequestStatus.accepted)
+        .toList();
     active.sort((a, b) {
       final urgencyCompare = b.urgency.index.compareTo(a.urgency.index);
       if (urgencyCompare != 0) return urgencyCompare;
@@ -127,6 +149,11 @@ class TalentaProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  void setDirectionFilter(RequestDirection direction) {
+    _directionFilter = direction;
+    notifyListeners();
+  }
+
   void setStatusFilter(RequestStatus? status) {
     _statusFilter = status;
     notifyListeners();
@@ -139,6 +166,7 @@ class TalentaProvider extends ChangeNotifier {
 
   void clearFilters() {
     _searchQuery = '';
+    _directionFilter = RequestDirection.all;
     _statusFilter = null;
     _categoryFilter = null;
     notifyListeners();
@@ -169,7 +197,7 @@ class TalentaProvider extends ChangeNotifier {
       authorName: requesterName.trim().isEmpty ? AppConstants.defaultMemberName : requesterName.trim(),
       message: '${kind.label} posted • $preferredSchedule ($locationOrMode)',
       timestamp: now,
-      statusSnapshot: RequestStatus.open,
+      statusSnapshot: RequestStatus.pending,
     );
 
     final newRequest = SkillRequest(
@@ -178,7 +206,7 @@ class TalentaProvider extends ChangeNotifier {
       description: description.trim(),
       category: category,
       kind: kind,
-      status: RequestStatus.open,
+      status: RequestStatus.pending,
       urgency: urgency,
       requesterName: requesterName.trim().isEmpty ? AppConstants.defaultMemberName : requesterName.trim(),
       locationOrMode: locationOrMode.trim().isEmpty ? 'Online' : locationOrMode.trim(),
@@ -204,10 +232,10 @@ class TalentaProvider extends ChangeNotifier {
         authorName: helperName,
         message: 'Accepted & scheduled — coordinating session details.',
         timestamp: now,
-        statusSnapshot: RequestStatus.inProgress,
+        statusSnapshot: RequestStatus.accepted,
       );
       return req.copyWith(
-        status: RequestStatus.inProgress,
+        status: RequestStatus.accepted,
         helperName: helperName,
         updatedAt: now,
         updates: [update, ...req.updates],
@@ -215,6 +243,21 @@ class TalentaProvider extends ChangeNotifier {
     }).toList();
     notifyListeners();
     await _storage.saveRequests(_requests);
+  }
+
+  Future<void> rejectRequest(
+    String requestId, {
+    String authorName = AppConstants.defaultMemberName,
+    String? reason,
+  }) async {
+    await postUpdate(
+      requestId: requestId,
+      message: (reason != null && reason.trim().isNotEmpty)
+          ? 'Request declined: ${reason.trim()}'
+          : 'Request declined.',
+      authorName: authorName,
+      newStatus: RequestStatus.rejected,
+    );
   }
 
   Future<void> postUpdate({
