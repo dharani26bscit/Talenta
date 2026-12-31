@@ -157,6 +157,28 @@ class StorageService {
     }
   }
 
+  Future<Set<String>> loadFavoriteIds() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final list = prefs.getStringList(AppConstants.storageFavoriteIdsKey);
+      if (list == null) {
+        return {'req-1', 'req-4'};
+      }
+      return list.toSet();
+    } catch (_) {
+      return {'req-1', 'req-4'};
+    }
+  }
+
+  Future<void> saveFavoriteIds(Set<String> ids) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setStringList(AppConstants.storageFavoriteIdsKey, ids.toList());
+    } catch (_) {
+      // Ignore storage write failures in constrained test environments.
+    }
+  }
+
   static List<ChatThread> seedChatThreads() {
     final now = DateTime.now();
     return [

@@ -24,6 +24,7 @@ class TalentaProvider extends ChangeNotifier {
 
   List<SkillRequest> _requests = StorageService.seedRequests();
   List<ChatThread> _chatThreads = StorageService.seedChatThreads();
+  Set<String> _favoriteIds = {'req-1', 'req-4'};
   final List<CommunityMember> _members = StorageService.seedMembers();
   ThemeMode _themeMode = ThemeMode.system;
   bool _isLoaded = false;
@@ -40,6 +41,11 @@ class TalentaProvider extends ChangeNotifier {
 
   List<SkillRequest> get allRequests => List.unmodifiable(_requests);
   List<ChatThread> get chatThreads => List.unmodifiable(_chatThreads);
+  Set<String> get favoriteIds => Set.unmodifiable(_favoriteIds);
+  List<SkillRequest> get favoriteRequests =>
+      _requests.where((r) => _favoriteIds.contains(r.id)).toList();
+
+  bool isFavorite(String requestId) => _favoriteIds.contains(requestId);
   List<CommunityMember> get members => List.unmodifiable(_members);
   ThemeMode get themeMode => _themeMode;
   bool get isLoaded => _isLoaded;
@@ -115,8 +121,19 @@ class TalentaProvider extends ChangeNotifier {
     _skillsOffered = profile.offered;
     _skillsLearning = profile.learning;
     _chatThreads = await _storage.loadChatThreads();
+    _favoriteIds = await _storage.loadFavoriteIds();
     _isLoaded = true;
     notifyListeners();
+  }
+
+  Future<void> toggleFavorite(String requestId) async {
+    final next = Set<String>.from(_favoriteIds);
+    if (!next.add(requestId)) {
+      next.remove(requestId);
+    }
+    _favoriteIds = next;
+    notifyListeners();
+    await _storage.saveFavoriteIds(_favoriteIds);
   }
 
   /// Opens an existing chat thread for a skill request or creates one locally.

@@ -21,6 +21,7 @@ abstract final class AppConstants {
   static const String storageSkillsOfferedKey = 'talenta_skills_offered_v1';
   static const String storageSkillsLearningKey = 'talenta_skills_learning_v1';
   static const String storageChatThreadsKey = 'talenta_chat_threads_v1';
+  static const String storageFavoriteIdsKey = 'talenta_favorite_ids_v1';
 }
 
 /// Visual metadata for skill categories.
