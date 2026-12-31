@@ -3,10 +3,11 @@ import 'package:material_ui/material_ui.dart';
 import 'core/constants.dart';
 import 'providers/talenta_provider.dart';
 import 'screens/auth_screen.dart';
-import 'screens/community_screen.dart';
+import 'screens/create_screen.dart';
+import 'screens/explore_screen.dart';
 import 'screens/home_screen.dart';
+import 'screens/profile_screen.dart';
 import 'screens/requests_screen.dart';
-import 'screens/updates_screen.dart';
 import 'theme/app_theme.dart';
 
 /// Root widget for the Talenta community skill-sharing app.
@@ -43,18 +44,22 @@ class _TalentaAppState extends State<TalentaApp> {
     final destinations = <Widget>[
       HomeScreen(
         provider: _provider,
-        onBrowseRequests: () => setState(() => _selectedIndex = 1),
-        onOpenUpdates: () => setState(() => _selectedIndex = 2),
+        onBrowseRequests: () => setState(() => _selectedIndex = 3),
+        onOpenUpdates: () => setState(() => _selectedIndex = 1),
+      ),
+      ExploreScreen(provider: _provider),
+      CreateScreen(
+        provider: _provider,
+        onCreated: () => setState(() => _selectedIndex = 3),
       ),
       RequestsScreen(provider: _provider),
-      UpdatesScreen(provider: _provider),
-      CommunityScreen(provider: _provider),
+      ProfileScreen(provider: _provider),
     ];
 
     return ListenableBuilder(
       listenable: _provider,
       builder: (context, _) {
-        final unread = _provider.unreadUpdateCount;
+        final openCount = _provider.openCount;
         return MaterialApp(
           title: AppConstants.appName,
           debugShowCheckedModeBanner: false,
@@ -70,31 +75,36 @@ class _TalentaAppState extends State<TalentaApp> {
                     destinations: [
                       const NavigationDestination(
                         icon: Icon(Icons.home_outlined),
-                        selectedIcon: Icon(Icons.home),
+                        selectedIcon: Icon(Icons.home_rounded),
                         label: 'Home',
                       ),
                       const NavigationDestination(
-                        icon: Icon(Icons.handshake_outlined),
-                        selectedIcon: Icon(Icons.handshake),
-                        label: 'Requests',
+                        icon: Icon(Icons.explore_outlined),
+                        selectedIcon: Icon(Icons.explore_rounded),
+                        label: 'Explore',
+                      ),
+                      const NavigationDestination(
+                        icon: Icon(Icons.add_circle_outline_rounded),
+                        selectedIcon: Icon(Icons.add_circle_rounded),
+                        label: 'Create',
                       ),
                       NavigationDestination(
                         icon: Badge(
-                          isLabelVisible: unread > 0,
-                          label: Text('$unread'),
-                          child: const Icon(Icons.notifications_outlined),
+                          isLabelVisible: openCount > 0,
+                          label: Text('$openCount'),
+                          child: const Icon(Icons.handshake_outlined),
                         ),
                         selectedIcon: Badge(
-                          isLabelVisible: unread > 0,
-                          label: Text('$unread'),
-                          child: const Icon(Icons.notifications),
+                          isLabelVisible: openCount > 0,
+                          label: Text('$openCount'),
+                          child: const Icon(Icons.handshake_rounded),
                         ),
-                        label: 'Updates',
+                        label: 'Request',
                       ),
                       const NavigationDestination(
-                        icon: Icon(Icons.groups_outlined),
-                        selectedIcon: Icon(Icons.groups),
-                        label: 'Community',
+                        icon: Icon(Icons.person_outline_rounded),
+                        selectedIcon: Icon(Icons.person_rounded),
+                        label: 'Profile',
                       ),
                     ],
                   ),

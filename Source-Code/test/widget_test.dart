@@ -11,7 +11,7 @@ void main() {
     SharedPreferences.setMockInitialValues({});
   });
 
-  testWidgets('Auth screen supports password visibility, demo login, and navigates to Home', (tester) async {
+  testWidgets('Auth screen supports password visibility, demo login, and 5-tab navigation', (tester) async {
     await tester.pumpWidget(const TalentaApp());
     await tester.pumpAndSettle();
 
@@ -19,12 +19,10 @@ void main() {
     expect(find.byKey(const ValueKey('auth_email_field')), findsOneWidget);
     expect(find.byKey(const ValueKey('auth_password_field')), findsOneWidget);
 
-    // Toggle show/hide password
     await tester.tap(find.byKey(const ValueKey('toggle_password_visibility')));
     await tester.pump();
     expect(find.byIcon(Icons.visibility_off_outlined), findsOneWidget);
 
-    // Tap Use Demo Account to authenticate and navigate to HomeScreen
     final demoBtn = find.byKey(const ValueKey('demo_login_button'));
     await tester.ensureVisible(demoBtn);
     await tester.tap(demoBtn);
@@ -32,9 +30,10 @@ void main() {
 
     expect(find.text('Talenta'), findsOneWidget);
     expect(find.text('Home'), findsOneWidget);
-    expect(find.text('Requests'), findsOneWidget);
-    expect(find.text('Updates'), findsOneWidget);
-    expect(find.text('Community'), findsOneWidget);
+    expect(find.text('Explore'), findsOneWidget);
+    expect(find.text('Create'), findsOneWidget);
+    expect(find.text('Request'), findsOneWidget);
+    expect(find.text('Profile'), findsOneWidget);
   });
 
   testWidgets('Sign Up mode validates and navigates to HomeScreen', (tester) async {
@@ -59,7 +58,7 @@ void main() {
     expect(find.text('SKILL SHARING ORGANIZED'), findsOneWidget);
   });
 
-  testWidgets('Adding and claiming a skill request updates state and feed', (tester) async {
+  testWidgets('Adding and claiming a skill request updates state and Request tab', (tester) async {
     final provider = TalentaProvider();
     await provider.initialize();
     await provider.loginDemo(email: 'demo@talenta.app');
@@ -92,8 +91,16 @@ void main() {
     expect(claimed.helperName, 'Neha');
     expect(claimed.updates.length, 2);
 
-    await tester.tap(find.text('Requests'));
+    await tester.tap(find.text('Request'));
     await tester.pumpAndSettle();
     expect(find.text('Docker container debugging'), findsOneWidget);
+
+    await tester.tap(find.text('Explore'));
+    await tester.pumpAndSettle();
+    expect(find.text('Explore Skills'), findsOneWidget);
+
+    await tester.tap(find.text('Profile'));
+    await tester.pumpAndSettle();
+    expect(find.text('Sign Out'), findsOneWidget);
   });
 }
