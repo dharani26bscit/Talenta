@@ -5,7 +5,7 @@ import '../providers/talenta_provider.dart';
 import '../routes/app_routes.dart';
 import '../widgets/request_card.dart';
 
-/// Explore screen for discovering community skills, categories, and mentors.
+/// Explore screen showing all available skills in a clean Grid or List view.
 class ExploreScreen extends StatefulWidget {
   const ExploreScreen({super.key, required this.provider});
 
@@ -16,7 +16,16 @@ class ExploreScreen extends StatefulWidget {
 }
 
 class _ExploreScreenState extends State<ExploreScreen> {
+  final _searchController = TextEditingController();
   SkillCategory? _selectedCategory;
+  String _query = '';
+  bool _isGridView = true;
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -26,9 +35,15 @@ class _ExploreScreenState extends State<ExploreScreen> {
     return ListenableBuilder(
       listenable: widget.provider,
       builder: (context, _) {
-        final offerings = widget.provider.allRequests.where((r) {
+        final skills = widget.provider.allRequests.where((r) {
           if (_selectedCategory != null && r.category != _selectedCategory) {
             return false;
+          }
+          final q = _query.trim().toLowerCase();
+          if (q.isNotEmpty) {
+            final haystack = '${r.title} ${r.description} ${r.category.label} ${r.mentorName}'
+                .toLowerCase();
+            if (!haystack.contains(q)) return false;
           }
           return true;
         }).toList();
@@ -37,131 +52,298 @@ class _ExploreScreenState extends State<ExploreScreen> {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(20, 18, 20, 24),
             children: [
-              Text(
-                'Explore Skills',
-                style: textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w800),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                'Browse skill categories, mentors, and active community posts.',
-                style: textTheme.bodyMedium?.copyWith(color: colors.onSurfaceVariant),
-              ),
-              const SizedBox(height: 16),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
+              Row(
                 children: [
-                  ChoiceChip(
-                    label: const Text('All Skills'),
-                    selected: _selectedCategory == null,
-                    onSelected: (_) => setState(() => _selectedCategory = null),
-                  ),
-                  ...SkillCategory.values.map(
-                    (category) => ChoiceChip(
-                      avatar: Icon(category.icon, size: 16),
-                      label: Text(category.label),
-                      selected: _selectedCategory == category,
-                      onSelected: (_) => setState(
-                        () => _selectedCategory = _selectedCategory == category ? null : category,
-                      ),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Explore Skills',
+                          style: textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w800),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          '${skills.length} available skills across the community',
+                          style: textTheme.bodyMedium?.copyWith(color: colors.onSurfaceVariant),
+                        ),
+                      ],
                     ),
+                  ),
+                  SegmentedButton<bool>(
+                    key: const ValueKey('explore_view_toggle'),
+                    showSelectedIcon: false,
+                    segments: const [
+                      ButtonSegment(
+                        value: true,
+                        icon: Icon(Icons.grid_view_rounded, size: 18),
+                        tooltip: 'Grid view',
+                      ),
+                      ButtonSegment(
+                        value: false,
+                        icon: Icon(Icons.view_list_rounded, size: 18),
+                        tooltip: 'List view',
+                      ),
+                    ],
+                    selected: {_isGridView},
+                    onSelectionChanged: (values) => setState(() => _isGridView = values.first),
                   ),
                 ],
               ),
-              const SizedBox(height: 20),
-              Text(
-                'Featured Mentors (${widget.provider.members.length})',
-                style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+              const SizedBox(height: 14),
+              TextField(
+                key: const ValueKey('explore_search_field'),
+                controller: _searchController,
+                onChanged: (value) => setState(() => _query = value),
+                decoration: InputDecoration(
+                  hintText: 'Filter available skills or mentors...',
+                  prefixIcon: const Icon(Icons.search_rounded),
+                  suffixIcon: _query.isNotEmpty
+                      ? IconButton(
+                          onPressed: () {
+                            _searchController.clear();
+                            setState(() => _query = '');
+                          },
+                          icon: const Icon(Icons.close_rounded),
+                        )
+                      : null,
+                  isDense: true,
+                ),
               ),
-              const SizedBox(height: 10),
-              SizedBox(
-                height: 152,
-                child: ListView.separated(
-                  scrollDirection: Axis.horizontal,
-                  itemCount: widget.provider.members.length,
-                  separatorBuilder: (context, index) => const SizedBox(width: 12),
-                  itemBuilder: (context, index) {
-                    final member = widget.provider.members[index];
-                    return SizedBox(
-                      width: 225,
-                      child: Card(
-                        child: Padding(
-                          padding: const EdgeInsets.all(14),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Row(
-                                children: [
-                                  CircleAvatar(
-                                    radius: 16,
-                                    backgroundColor: colors.primaryContainer,
-                                    child: Text(
-                                      member.name.substring(0, 1),
-                                      style: TextStyle(
-                                        color: colors.onPrimaryContainer,
-                                        fontWeight: FontWeight.w800,
-                                      ),
-                                    ),
-                                  ),
-                                  const SizedBox(width: 8),
-                                  Expanded(
-                                    child: Text(
-                                      member.name,
-                                      style: textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              const SizedBox(height: 6),
-                              Text(
-                                member.role,
-                                style: textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                              const Spacer(),
-                              Text(
-                                member.skills.join(' • '),
-                                style: textTheme.labelSmall?.copyWith(
-                                  color: colors.primary,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                              const SizedBox(height: 4),
-                              Text(
-                                '${member.sessionsCompleted} sessions • ~${member.avgResponseMinutes}m reply',
-                                style: textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ],
+              const SizedBox(height: 12),
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  children: [
+                    ChoiceChip(
+                      label: const Text('All Skills'),
+                      selected: _selectedCategory == null,
+                      onSelected: (_) => setState(() => _selectedCategory = null),
+                    ),
+                    const SizedBox(width: 8),
+                    ...SkillCategory.values.map(
+                      (category) => Padding(
+                        padding: const EdgeInsets.only(right: 8),
+                        child: ChoiceChip(
+                          avatar: Icon(category.icon, size: 16),
+                          label: Text(category.label),
+                          selected: _selectedCategory == category,
+                          onSelected: (_) => setState(
+                            () => _selectedCategory = _selectedCategory == category ? null : category,
                           ),
                         ),
                       ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 18),
+              if (skills.isEmpty)
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(24),
+                    child: Column(
+                      children: [
+                        Icon(Icons.search_off_rounded, size: 40, color: colors.onSurfaceVariant),
+                        const SizedBox(height: 8),
+                        Text(
+                          'No matching skills found',
+                          style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+                        ),
+                        const SizedBox(height: 6),
+                        OutlinedButton(
+                          onPressed: () {
+                            _searchController.clear();
+                            setState(() {
+                              _query = '';
+                              _selectedCategory = null;
+                            });
+                          },
+                          child: const Text('Clear filters'),
+                        ),
+                      ],
+                    ),
+                  ),
+                )
+              else if (_isGridView)
+                LayoutBuilder(
+                  builder: (context, constraints) {
+                    final crossAxisCount = constraints.maxWidth >= 720 ? 3 : 2;
+                    return GridView.builder(
+                      key: const ValueKey('explore_skills_grid'),
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
+                      itemCount: skills.length,
+                      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                        crossAxisCount: crossAxisCount,
+                        crossAxisSpacing: 12,
+                        mainAxisSpacing: 12,
+                        mainAxisExtent: 224,
+                      ),
+                      itemBuilder: (context, index) {
+                        final skill = skills[index];
+                        return _SkillGridTile(
+                          skill: skill,
+                          onTap: () => AppRoutes.openRequestDetail(context, widget.provider, skill),
+                        );
+                      },
                     );
                   },
+                )
+              else
+                Column(
+                  key: const ValueKey('explore_skills_list'),
+                  children: skills
+                      .map(
+                        (req) => RequestCard(
+                          request: req,
+                          onTap: () => AppRoutes.openRequestDetail(context, widget.provider, req),
+                        ),
+                      )
+                      .toList(),
                 ),
-              ),
-              const SizedBox(height: 20),
-              Text(
-                'Community Posts (${offerings.length})',
-                style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
-              ),
-              const SizedBox(height: 10),
-              ...offerings.map(
-                (req) => RequestCard(
-                  request: req,
-                  onTap: () => AppRoutes.openRequestDetail(context, widget.provider, req),
-                ),
-              ),
             ],
           ),
         );
       },
+    );
+  }
+}
+
+class _SkillGridTile extends StatelessWidget {
+  const _SkillGridTile({required this.skill, required this.onTap});
+
+  final SkillRequest skill;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(24),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              height: 82,
+              width: double.infinity,
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [colors.primary, colors.secondary, colors.tertiary],
+                ),
+              ),
+              child: Stack(
+                children: [
+                  Center(
+                    child: Icon(
+                      skill.category.icon,
+                      size: 34,
+                      color: Colors.white.withValues(alpha: 0.30),
+                    ),
+                  ),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Flexible(
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: 0.22),
+                            borderRadius: BorderRadius.circular(999),
+                          ),
+                          child: Text(
+                            skill.category.label,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 10.5,
+                              fontWeight: FontWeight.w700,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 4),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+                        decoration: BoxDecoration(
+                          color: Colors.black.withValues(alpha: 0.28),
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(Icons.star_rounded, size: 12, color: Color(0xFFFBBF24)),
+                            const SizedBox(width: 2),
+                            Text(
+                              skill.rating.toStringAsFixed(1),
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 10.5,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      skill.title,
+                      style: textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    const Spacer(),
+                    Row(
+                      children: [
+                        Icon(Icons.person_outline_rounded, size: 14, color: colors.primary),
+                        const SizedBox(width: 4),
+                        Expanded(
+                          child: Text(
+                            skill.mentorName,
+                            style: textTheme.bodySmall?.copyWith(
+                              color: colors.onSurfaceVariant,
+                              fontWeight: FontWeight.w600,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      skill.kind.label,
+                      style: textTheme.labelSmall?.copyWith(
+                        color: colors.primary,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
