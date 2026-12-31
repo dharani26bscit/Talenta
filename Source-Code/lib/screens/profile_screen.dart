@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../providers/talenta_provider.dart';
+import '../widgets/edit_profile_sheet.dart';
 
 /// User profile page displaying profile photo placeholder, name, bio,
 /// skills offered, skills learning, activity stats, and app preferences.
@@ -9,75 +10,13 @@ class ProfileScreen extends StatelessWidget {
 
   final TalentaProvider provider;
 
-  Future<void> _openEditProfile(BuildContext context) async {
-    final nameCtrl = TextEditingController(text: provider.currentUserName);
-    final bioCtrl = TextEditingController(text: provider.currentUserBio);
-    final offeredCtrl = TextEditingController(text: provider.skillsOffered.join(', '));
-    final learningCtrl = TextEditingController(text: provider.skillsLearning.join(', '));
-
-    await showModalBottomSheet<void>(
+  Future<void> _openEditProfile(BuildContext context) {
+    return showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
       showDragHandle: true,
-      builder: (context) {
-        final bottomInset = MediaQuery.of(context).viewInsets.bottom;
-        return Padding(
-          padding: EdgeInsets.fromLTRB(20, 4, 20, bottomInset + 24),
-          child: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(
-                  'Edit Profile',
-                  style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
-                ),
-                const SizedBox(height: 14),
-                TextField(
-                  controller: nameCtrl,
-                  decoration: const InputDecoration(labelText: 'Name'),
-                ),
-                const SizedBox(height: 12),
-                TextField(
-                  controller: bioCtrl,
-                  maxLines: 3,
-                  decoration: const InputDecoration(labelText: 'Bio'),
-                ),
-                const SizedBox(height: 12),
-                TextField(
-                  controller: offeredCtrl,
-                  decoration: const InputDecoration(
-                    labelText: 'Skills Offered (comma-separated)',
-                  ),
-                ),
-                const SizedBox(height: 12),
-                TextField(
-                  controller: learningCtrl,
-                  decoration: const InputDecoration(
-                    labelText: 'Skills Learning (comma-separated)',
-                  ),
-                ),
-                const SizedBox(height: 18),
-                FilledButton(
-                  onPressed: () async {
-                    await provider.updateProfile(
-                      name: nameCtrl.text,
-                      bio: bioCtrl.text,
-                      offered: offeredCtrl.text.split(','),
-                      learning: learningCtrl.text.split(','),
-                    );
-                    if (context.mounted) {
-                      Navigator.of(context).pop();
-                    }
-                  },
-                  child: const Text('Save Profile'),
-                ),
-              ],
-            ),
-          ),
-        );
-      },
+      builder: (context) => EditProfileSheet(provider: provider),
     );
   }
 
