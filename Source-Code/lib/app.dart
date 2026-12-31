@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'core/constants.dart';
 import 'providers/talenta_provider.dart';
+import 'screens/auth_screen.dart';
 import 'screens/community_screen.dart';
 import 'screens/home_screen.dart';
 import 'screens/requests_screen.dart';
@@ -60,43 +61,45 @@ class _TalentaAppState extends State<TalentaApp> {
           theme: AppTheme.light,
           darkTheme: AppTheme.dark,
           themeMode: _provider.themeMode,
-          home: Scaffold(
-            body: IndexedStack(index: _selectedIndex, children: destinations),
-            bottomNavigationBar: NavigationBar(
-              selectedIndex: _selectedIndex,
-              onDestinationSelected: (index) => setState(() => _selectedIndex = index),
-              destinations: [
-                const NavigationDestination(
-                  icon: Icon(Icons.home_outlined),
-                  selectedIcon: Icon(Icons.home),
-                  label: 'Home',
-                ),
-                const NavigationDestination(
-                  icon: Icon(Icons.handshake_outlined),
-                  selectedIcon: Icon(Icons.handshake),
-                  label: 'Requests',
-                ),
-                NavigationDestination(
-                  icon: Badge(
-                    isLabelVisible: unread > 0,
-                    label: Text('$unread'),
-                    child: const Icon(Icons.notifications_outlined),
+          home: _provider.isAuthenticated
+              ? Scaffold(
+                  body: IndexedStack(index: _selectedIndex, children: destinations),
+                  bottomNavigationBar: NavigationBar(
+                    selectedIndex: _selectedIndex,
+                    onDestinationSelected: (index) => setState(() => _selectedIndex = index),
+                    destinations: [
+                      const NavigationDestination(
+                        icon: Icon(Icons.home_outlined),
+                        selectedIcon: Icon(Icons.home),
+                        label: 'Home',
+                      ),
+                      const NavigationDestination(
+                        icon: Icon(Icons.handshake_outlined),
+                        selectedIcon: Icon(Icons.handshake),
+                        label: 'Requests',
+                      ),
+                      NavigationDestination(
+                        icon: Badge(
+                          isLabelVisible: unread > 0,
+                          label: Text('$unread'),
+                          child: const Icon(Icons.notifications_outlined),
+                        ),
+                        selectedIcon: Badge(
+                          isLabelVisible: unread > 0,
+                          label: Text('$unread'),
+                          child: const Icon(Icons.notifications),
+                        ),
+                        label: 'Updates',
+                      ),
+                      const NavigationDestination(
+                        icon: Icon(Icons.groups_outlined),
+                        selectedIcon: Icon(Icons.groups),
+                        label: 'Community',
+                      ),
+                    ],
                   ),
-                  selectedIcon: Badge(
-                    isLabelVisible: unread > 0,
-                    label: Text('$unread'),
-                    child: const Icon(Icons.notifications),
-                  ),
-                  label: 'Updates',
-                ),
-                const NavigationDestination(
-                  icon: Icon(Icons.groups_outlined),
-                  selectedIcon: Icon(Icons.groups),
-                  label: 'Community',
-                ),
-              ],
-            ),
-          ),
+                )
+              : AuthScreen(provider: _provider),
         );
       },
     );

@@ -31,6 +31,29 @@ class CommunityScreen extends StatelessWidget {
               ),
               const SizedBox(height: 18),
               Card(
+                child: ListTile(
+                  leading: CircleAvatar(
+                    backgroundColor: colors.primaryContainer,
+                    child: Icon(Icons.person_outline, color: colors.onPrimaryContainer),
+                  ),
+                  title: Text(
+                    provider.currentUserName,
+                    style: textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+                  ),
+                  subtitle: Text(
+                    provider.currentUserEmail.isNotEmpty
+                        ? provider.currentUserEmail
+                        : 'Demo Session',
+                  ),
+                  trailing: TextButton.icon(
+                    onPressed: provider.logout,
+                    icon: const Icon(Icons.logout),
+                    label: const Text('Sign Out'),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 12),
+              Card(
                 child: Padding(
                   padding: const EdgeInsets.all(16),
                   child: Column(
