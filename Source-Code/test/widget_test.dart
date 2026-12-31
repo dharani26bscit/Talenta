@@ -31,6 +31,12 @@ void main() {
     expect(find.textContaining('Welcome back,'), findsOneWidget);
     expect(find.byKey(const ValueKey('home_search_field')), findsOneWidget);
     expect(find.text('Skill Categories'), findsOneWidget);
+    expect(find.text('Technology'), findsWidgets);
+    expect(find.text('Art'), findsOneWidget);
+    expect(find.text('Music'), findsOneWidget);
+    expect(find.text('Languages'), findsOneWidget);
+    expect(find.text('Fitness'), findsOneWidget);
+    expect(find.text('Business'), findsOneWidget);
     expect(find.text('Featured Skill'), findsOneWidget);
     expect(find.text('Home'), findsOneWidget);
     expect(find.text('Explore'), findsOneWidget);
@@ -74,7 +80,7 @@ void main() {
     await provider.addRequest(
       title: 'Docker container debugging',
       description: 'Need help fixing multi-stage build caching.',
-      category: SkillCategory.tech,
+      category: SkillCategory.technology,
       kind: RequestKind.seeking,
       urgency: RequestUrgency.urgent,
       requesterName: 'Samir',
