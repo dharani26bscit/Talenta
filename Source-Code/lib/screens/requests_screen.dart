@@ -38,14 +38,9 @@ class _RequestsScreenState extends State<RequestsScreen> {
             widget.provider.categoryFilter != null;
 
         return Scaffold(
-          floatingActionButton: FloatingActionButton.extended(
-            onPressed: () => AppRoutes.openNewRequestSheet(context, widget.provider),
-            icon: const Icon(Icons.add_rounded),
-            label: const Text('New Request'),
-          ),
           body: SafeArea(
             child: ListView(
-              padding: const EdgeInsets.fromLTRB(20, 18, 20, 92),
+              padding: const EdgeInsets.fromLTRB(20, 18, 20, 24),
               children: [
                 Row(
                   children: [
@@ -59,26 +54,17 @@ class _RequestsScreenState extends State<RequestsScreen> {
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            'Claim open requests or post structured updates.',
+                            '${items.length} requests • Claim or post updates.',
                             style: textTheme.bodyMedium?.copyWith(color: colors.onSurfaceVariant),
                           ),
                         ],
                       ),
                     ),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                      decoration: BoxDecoration(
-                        color: colors.primaryContainer,
-                        borderRadius: BorderRadius.circular(999),
-                      ),
-                      child: Text(
-                        '${items.length}',
-                        style: TextStyle(
-                          color: colors.onPrimaryContainer,
-                          fontWeight: FontWeight.w800,
-                          fontSize: 13,
-                        ),
-                      ),
+                    FilledButton.tonalIcon(
+                      key: const ValueKey('requests_new_button'),
+                      onPressed: () => AppRoutes.openNewRequestSheet(context, widget.provider),
+                      icon: const Icon(Icons.add_rounded, size: 18),
+                      label: const Text('Request Skill'),
                     ),
                   ],
                 ),

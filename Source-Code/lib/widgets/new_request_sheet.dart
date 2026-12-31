@@ -4,7 +4,7 @@ import '../core/constants.dart';
 import '../models/skill_request.dart';
 import '../providers/talenta_provider.dart';
 
-/// Modal form to create a new organized skill-sharing request or offer.
+/// Modal form for users to request a skill they want to learn from others.
 class NewRequestSheet extends StatefulWidget {
   const NewRequestSheet({super.key, required this.provider});
 
@@ -18,13 +18,23 @@ class _NewRequestSheetState extends State<NewRequestSheet> {
   final _formKey = GlobalKey<FormState>();
   final _titleController = TextEditingController();
   final _descriptionController = TextEditingController();
-  final _nameController = TextEditingController(text: AppConstants.defaultMemberName);
+  late final TextEditingController _nameController;
   final _locationController = TextEditingController(text: 'Online / Campus');
   final _scheduleController = TextEditingController(text: 'Flexible this week');
 
   RequestKind _kind = RequestKind.seeking;
   SkillCategory _category = SkillCategory.technology;
   RequestUrgency _urgency = RequestUrgency.normal;
+
+  @override
+  void initState() {
+    super.initState();
+    _nameController = TextEditingController(
+      text: widget.provider.currentUserName.isNotEmpty
+          ? widget.provider.currentUserName
+          : AppConstants.defaultMemberName,
+    );
+  }
 
   @override
   void dispose() {
@@ -51,7 +61,7 @@ class _NewRequestSheetState extends State<NewRequestSheet> {
     if (mounted) {
       Navigator.of(context).pop();
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Skill request posted to Talenta')),
+        const SnackBar(content: Text('Skill request posted to Talenta!')),
       );
     }
   }
@@ -59,6 +69,9 @@ class _NewRequestSheetState extends State<NewRequestSheet> {
   @override
   Widget build(BuildContext context) {
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
+    final colors = Theme.of(context).colorScheme;
+    final isSeeking = _kind == RequestKind.seeking;
+
     return Padding(
       padding: EdgeInsets.fromLTRB(20, 4, 20, bottomInset + 24),
       child: SingleChildScrollView(
@@ -69,14 +82,16 @@ class _NewRequestSheetState extends State<NewRequestSheet> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'New Skill-Sharing Post',
+                isSeeking ? 'Request a Skill to Learn' : 'Offer a Skill',
                 style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
               ),
               const SizedBox(height: 4),
               Text(
-                'Replace scattered messages with one clear, trackable thread.',
+                isSeeking
+                    ? 'Tell the community what you want to learn so mentors can respond.'
+                    : 'Share a skill you can teach with the community.',
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      color: colors.onSurfaceVariant,
                     ),
               ),
               const SizedBox(height: 16),
@@ -89,31 +104,31 @@ class _NewRequestSheetState extends State<NewRequestSheet> {
               ),
               const SizedBox(height: 14),
               TextFormField(
+                key: const ValueKey('request_skill_title_field'),
                 controller: _titleController,
-                decoration: const InputDecoration(
-                  labelText: 'Skill or Topic Title',
-                  hintText: 'e.g., Python data visualization help',
-                  border: OutlineInputBorder(),
+                decoration: InputDecoration(
+                  labelText: isSeeking ? 'Skill You Want to Learn' : 'Skill Title',
+                  hintText: 'e.g., Python data visualization or Guitar chords',
                 ),
                 validator: (value) {
                   if (value == null || value.trim().length < 4) {
-                    return 'Enter a short title (at least 4 characters)';
+                    return 'Enter a skill name (at least 4 characters)';
                   }
                   return null;
                 },
               ),
               const SizedBox(height: 12),
               TextFormField(
+                key: const ValueKey('request_skill_description_field'),
                 controller: _descriptionController,
                 maxLines: 3,
-                decoration: const InputDecoration(
-                  labelText: 'Details & Goal',
-                  hintText: 'What do you need help with or want to teach?',
-                  border: OutlineInputBorder(),
+                decoration: InputDecoration(
+                  labelText: isSeeking ? 'What You Want to Learn' : 'Details & Goal',
+                  hintText: 'Describe your current level and what you want to achieve...',
                 ),
                 validator: (value) {
                   if (value == null || value.trim().length < 8) {
-                    return 'Add a brief description so members can respond faster';
+                    return 'Add a brief description so mentors can respond faster';
                   }
                   return null;
                 },
@@ -123,11 +138,9 @@ class _NewRequestSheetState extends State<NewRequestSheet> {
                 children: [
                   Expanded(
                     child: DropdownButtonFormField<SkillCategory>(
+                      key: const ValueKey('request_skill_category_dropdown'),
                       initialValue: _category,
-                      decoration: const InputDecoration(
-                        labelText: 'Category',
-                        border: OutlineInputBorder(),
-                      ),
+                      decoration: const InputDecoration(labelText: 'Category'),
                       items: SkillCategory.values
                           .map((c) => DropdownMenuItem(value: c, child: Text(c.label)))
                           .toList(),
@@ -140,10 +153,7 @@ class _NewRequestSheetState extends State<NewRequestSheet> {
                   Expanded(
                     child: DropdownButtonFormField<RequestUrgency>(
                       initialValue: _urgency,
-                      decoration: const InputDecoration(
-                        labelText: 'Priority',
-                        border: OutlineInputBorder(),
-                      ),
+                      decoration: const InputDecoration(labelText: 'Urgency'),
                       items: RequestUrgency.values
                           .map((u) => DropdownMenuItem(value: u, child: Text(u.label)))
                           .toList(),
@@ -160,20 +170,14 @@ class _NewRequestSheetState extends State<NewRequestSheet> {
                   Expanded(
                     child: TextFormField(
                       controller: _scheduleController,
-                      decoration: const InputDecoration(
-                        labelText: 'Preferred Time',
-                        border: OutlineInputBorder(),
-                      ),
+                      decoration: const InputDecoration(labelText: 'Preferred Time'),
                     ),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
                     child: TextFormField(
                       controller: _locationController,
-                      decoration: const InputDecoration(
-                        labelText: 'Mode / Place',
-                        border: OutlineInputBorder(),
-                      ),
+                      decoration: const InputDecoration(labelText: 'Mode / Place'),
                     ),
                   ),
                 ],
@@ -181,18 +185,19 @@ class _NewRequestSheetState extends State<NewRequestSheet> {
               const SizedBox(height: 12),
               TextFormField(
                 controller: _nameController,
-                decoration: const InputDecoration(
-                  labelText: 'Your Name',
-                  border: OutlineInputBorder(),
-                ),
+                decoration: const InputDecoration(labelText: 'Your Name'),
               ),
               const SizedBox(height: 18),
               SizedBox(
                 width: double.infinity,
                 child: FilledButton.icon(
+                  key: const ValueKey('submit_new_request_button'),
                   onPressed: _submit,
+                  style: FilledButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(vertical: 15),
+                  ),
                   icon: const Icon(Icons.send_rounded),
-                  label: const Text('Publish to Community'),
+                  label: Text(isSeeking ? 'Submit Skill Request' : 'Publish Skill Offer'),
                 ),
               ),
             ],
