@@ -150,6 +150,18 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Morning mobility & bodyweight strength session'), findsOneWidget);
 
+    // Tap a skill card to open SkillDetailsScreen
+    await tester.tap(find.text('Morning mobility & bodyweight strength session'));
+    await tester.pumpAndSettle();
+    expect(find.text('Skill Details'), findsOneWidget);
+    expect(find.text('Description'), findsOneWidget);
+    expect(find.text('Mentor Profile'), findsOneWidget);
+    expect(find.text('Learning Options'), findsOneWidget);
+    expect(find.byKey(const ValueKey('book_learning_option_button')), findsOneWidget);
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
     await tester.tap(find.text('Profile'));
     await tester.pumpAndSettle();
     expect(find.text('Sign Out'), findsOneWidget);

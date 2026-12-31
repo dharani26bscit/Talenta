@@ -2,10 +2,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/skill_request.dart';
 import '../providers/talenta_provider.dart';
+import '../screens/skill_details_screen.dart';
 import '../widgets/new_request_sheet.dart';
-import '../widgets/request_detail_sheet.dart';
 
-/// Centralized modal/sheet navigation helpers for Talenta.
+/// Centralized navigation helpers for Talenta.
 abstract final class AppRoutes {
   static Future<void> openNewRequestSheet(
     BuildContext context,
@@ -25,14 +25,12 @@ abstract final class AppRoutes {
     TalentaProvider provider,
     SkillRequest request,
   ) {
-    return showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      showDragHandle: true,
-      builder: (context) => RequestDetailSheet(
-        provider: provider,
-        requestId: request.id,
+    return Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (context) => SkillDetailsScreen(
+          provider: provider,
+          requestId: request.id,
+        ),
       ),
     );
   }
