@@ -37,6 +37,11 @@ void main() {
     expect(find.text('Languages'), findsOneWidget);
     expect(find.text('Fitness'), findsOneWidget);
     expect(find.text('Business'), findsOneWidget);
+    expect(find.text('Dashboard'), findsOneWidget);
+    expect(find.text('Skills Offered'), findsOneWidget);
+    expect(find.text('Skills Learning'), findsOneWidget);
+    expect(find.text('Active Requests'), findsOneWidget);
+    expect(find.text('Completed Exchanges'), findsOneWidget);
     expect(find.text('Featured Skill'), findsOneWidget);
     await tester.scrollUntilVisible(
       find.textContaining('Mentor:'),
