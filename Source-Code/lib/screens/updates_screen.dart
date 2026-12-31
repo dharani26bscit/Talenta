@@ -71,7 +71,7 @@ class UpdatesScreen extends StatelessWidget {
                   return Card(
                     margin: const EdgeInsets.only(bottom: 10),
                     child: InkWell(
-                      borderRadius: BorderRadius.circular(20),
+                      borderRadius: BorderRadius.circular(24),
                       onTap: parentRequest == null
                           ? null
                           : () => AppRoutes.openRequestDetail(context, provider, parentRequest),
