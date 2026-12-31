@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../core/constants.dart';
+import '../models/chat_message.dart';
 import '../models/skill_request.dart';
 import '../services/storage_service.dart';
 
@@ -22,6 +23,7 @@ class TalentaProvider extends ChangeNotifier {
   final StorageService _storage;
 
   List<SkillRequest> _requests = StorageService.seedRequests();
+  List<ChatThread> _chatThreads = StorageService.seedChatThreads();
   final List<CommunityMember> _members = StorageService.seedMembers();
   ThemeMode _themeMode = ThemeMode.system;
   bool _isLoaded = false;
@@ -37,6 +39,7 @@ class TalentaProvider extends ChangeNotifier {
   SkillCategory? _categoryFilter;
 
   List<SkillRequest> get allRequests => List.unmodifiable(_requests);
+  List<ChatThread> get chatThreads => List.unmodifiable(_chatThreads);
   List<CommunityMember> get members => List.unmodifiable(_members);
   ThemeMode get themeMode => _themeMode;
   bool get isLoaded => _isLoaded;
@@ -111,8 +114,65 @@ class TalentaProvider extends ChangeNotifier {
     _currentUserBio = profile.bio;
     _skillsOffered = profile.offered;
     _skillsLearning = profile.learning;
+    _chatThreads = await _storage.loadChatThreads();
     _isLoaded = true;
     notifyListeners();
+  }
+
+  /// Opens an existing chat thread for a skill request or creates one locally.
+  ChatThread openOrCreateThreadForRequest(SkillRequest request) {
+    final existing = _chatThreads
+        .where((t) => t.requestId == request.id)
+        .firstOrNull;
+    if (existing != null) return existing;
+
+    final now = DateTime.now();
+    final newThread = ChatThread(
+      id: 'chat-${request.id}',
+      requestId: request.id,
+      skillTitle: request.title,
+      peerName: request.mentorName,
+      peerRole: '${request.category.label} • ${request.kind.label}',
+      category: request.category,
+      messages: [
+        ChatMessage(
+          id: 'msg-${now.microsecondsSinceEpoch}',
+          senderName: request.mentorName,
+          text: 'Connected on "${request.title}". Say hi to coordinate your session!',
+          timestamp: now,
+          isFromMe: false,
+        ),
+      ],
+    );
+    _chatThreads = [newThread, ..._chatThreads];
+    notifyListeners();
+    _storage.saveChatThreads(_chatThreads);
+    return newThread;
+  }
+
+  /// Sends a local demo chat message in a connected learner/mentor thread.
+  Future<void> sendChatMessage({
+    required String threadId,
+    required String text,
+  }) async {
+    final trimmed = text.trim();
+    if (trimmed.isEmpty) return;
+
+    final now = DateTime.now();
+    final message = ChatMessage(
+      id: 'msg-${now.microsecondsSinceEpoch}',
+      senderName: currentUserName,
+      text: trimmed,
+      timestamp: now,
+      isFromMe: true,
+    );
+
+    _chatThreads = _chatThreads.map((thread) {
+      if (thread.id != threadId) return thread;
+      return thread.copyWith(messages: [...thread.messages, message]);
+    }).toList();
+    notifyListeners();
+    await _storage.saveChatThreads(_chatThreads);
   }
 
   Future<void> updateProfile({

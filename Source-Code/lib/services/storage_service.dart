@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../core/constants.dart';
+import '../models/chat_message.dart';
 import '../models/skill_request.dart';
 
 /// Offline-first local storage for Talenta requests, updates, and theme mode.
@@ -125,6 +126,113 @@ class StorageService {
     } catch (_) {
       // Ignore storage write failures in constrained test environments.
     }
+  }
+
+  Future<List<ChatThread>> loadChatThreads() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final raw = prefs.getString(AppConstants.storageChatThreadsKey);
+      if (raw == null || raw.isEmpty) {
+        final seeded = seedChatThreads();
+        await saveChatThreads(seeded);
+        return seeded;
+      }
+      final decoded = jsonDecode(raw) as List<dynamic>;
+      return decoded
+          .whereType<Map<String, dynamic>>()
+          .map(ChatThread.fromJson)
+          .toList();
+    } catch (_) {
+      return seedChatThreads();
+    }
+  }
+
+  Future<void> saveChatThreads(List<ChatThread> threads) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final encoded = jsonEncode(threads.map((t) => t.toJson()).toList());
+      await prefs.setString(AppConstants.storageChatThreadsKey, encoded);
+    } catch (_) {
+      // Ignore storage write failures in constrained test environments.
+    }
+  }
+
+  static List<ChatThread> seedChatThreads() {
+    final now = DateTime.now();
+    return [
+      ChatThread(
+        id: 'chat-req-6',
+        requestId: 'req-6',
+        skillTitle: 'Startup pitch deck & financial model feedback',
+        peerName: 'Sneha Patel',
+        peerRole: 'Learner • Business',
+        category: SkillCategory.business,
+        messages: [
+          ChatMessage(
+            id: 'msg-1',
+            senderName: 'Sneha Patel',
+            text: 'Hi! Thanks for accepting my pitch deck review request.',
+            timestamp: now.subtract(const Duration(minutes: 42)),
+            isFromMe: false,
+          ),
+          ChatMessage(
+            id: 'msg-2',
+            senderName: 'Aarav Mehta',
+            text: 'Happy to help! I reviewed slides 1–6 and have notes on unit economics.',
+            timestamp: now.subtract(const Duration(minutes: 30)),
+            isFromMe: true,
+          ),
+          ChatMessage(
+            id: 'msg-3',
+            senderName: 'Sneha Patel',
+            text: 'Awesome — does Tomorrow at 4:00 PM in Incubation Hub still work?',
+            timestamp: now.subtract(const Duration(minutes: 12)),
+            isFromMe: false,
+          ),
+        ],
+      ),
+      ChatThread(
+        id: 'chat-req-2',
+        requestId: 'req-2',
+        skillTitle: 'Digital illustration & Figma layout clinic',
+        peerName: 'Diya Nair',
+        peerRole: 'Mentor • Art & Design',
+        category: SkillCategory.art,
+        messages: [
+          ChatMessage(
+            id: 'msg-4',
+            senderName: 'Diya Nair',
+            text: 'Welcome to the clinic! Feel free to drop any Figma links before Thursday.',
+            timestamp: now.subtract(const Duration(hours: 3)),
+            isFromMe: false,
+          ),
+          ChatMessage(
+            id: 'msg-5',
+            senderName: 'Aarav Mehta',
+            text: 'Thanks Diya! I will share our Talenta card components tonight.',
+            timestamp: now.subtract(const Duration(hours: 2, minutes: 20)),
+            isFromMe: true,
+          ),
+        ],
+      ),
+      ChatThread(
+        id: 'chat-req-4',
+        requestId: 'req-4',
+        skillTitle: 'Acoustic guitar fingerpicking basics',
+        peerName: 'Ananya Rao',
+        peerRole: 'Mentor • Music',
+        category: SkillCategory.music,
+        messages: [
+          ChatMessage(
+            id: 'msg-6',
+            senderName: 'Ananya Rao',
+            text: 'Great progress today! Keep practicing the Travis picking pattern at 70 BPM.',
+            timestamp: now.subtract(const Duration(days: 1)),
+            isFromMe: false,
+          ),
+        ],
+      ),
+    ];
   }
 
   /// Realistic initial community skill-sharing data.
