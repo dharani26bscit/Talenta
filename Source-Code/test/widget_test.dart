@@ -204,12 +204,51 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('profile_photo_placeholder')), findsOneWidget);
     expect(find.text('Skills Offered'), findsOneWidget);
+
+    // Edit profile Name, Bio, Skills Offered, and Skills Learning
+    await tester.tap(find.byKey(const ValueKey('edit_profile_button')));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byKey(const ValueKey('edit_profile_name_field')), 'Aarav M.');
+    await tester.enterText(
+      find.byKey(const ValueKey('edit_profile_bio_field')),
+      'Flutter mentor and lifelong learner.',
+    );
+    await tester.enterText(find.byKey(const ValueKey('edit_offered_skill_input')), 'Firebase');
+    await tester.tap(find.byKey(const ValueKey('add_offered_skill_button')));
+    await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('add_learning_skill_button')),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const ValueKey('edit_learning_skill_input')), 'UI Motion');
+    await tester.tap(find.byKey(const ValueKey('add_learning_skill_button')));
+    await tester.pumpAndSettle();
+
+    final saveProfileBtn = find.byKey(const ValueKey('save_profile_button'));
+    await tester.scrollUntilVisible(
+      saveProfileBtn,
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(saveProfileBtn);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Aarav M.'), findsOneWidget);
+    expect(find.text('Flutter mentor and lifelong learner.'), findsOneWidget);
+    expect(find.text('Firebase'), findsOneWidget);
+
     await tester.scrollUntilVisible(
       find.text('Skills Learning'),
       200,
       scrollable: find.byType(Scrollable).last,
     );
     expect(find.text('Skills Learning'), findsOneWidget);
+    expect(find.text('UI Motion'), findsOneWidget);
     await tester.scrollUntilVisible(
       find.text('Sign Out'),
       200,
