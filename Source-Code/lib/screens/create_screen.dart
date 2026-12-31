@@ -3,7 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import '../models/skill_request.dart';
 import '../providers/talenta_provider.dart';
 
-/// Dedicated tab for creating an organized skill-sharing request or offer.
+/// Dedicated tab for users to offer their own skills (or post a skill request)
+/// with Title, Category, and Description.
 class CreateScreen extends StatefulWidget {
   const CreateScreen({
     super.key,
@@ -25,7 +26,7 @@ class _CreateScreenState extends State<CreateScreen> {
   final _locationController = TextEditingController(text: 'Online / Campus');
   final _scheduleController = TextEditingController(text: 'Flexible this week');
 
-  RequestKind _kind = RequestKind.seeking;
+  RequestKind _kind = RequestKind.offering;
   SkillCategory _category = SkillCategory.technology;
   RequestUrgency _urgency = RequestUrgency.normal;
 
@@ -53,8 +54,9 @@ class _CreateScreenState extends State<CreateScreen> {
     _titleController.clear();
     _descriptionController.clear();
     if (mounted) {
+      final verb = _kind == RequestKind.offering ? 'Skill offer' : 'Skill request';
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Published to Talenta requests!')),
+        SnackBar(content: Text('$verb published to Talenta!')),
       );
       widget.onCreated();
     }
@@ -64,18 +66,21 @@ class _CreateScreenState extends State<CreateScreen> {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
+    final isOffering = _kind == RequestKind.offering;
 
     return SafeArea(
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 18, 20, 24),
         children: [
           Text(
-            'Create Post',
+            isOffering ? 'Offer a Skill' : 'Request a Skill',
             style: textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w800),
           ),
           const SizedBox(height: 4),
           Text(
-            'Post a clear skill request or offer so members can respond fast.',
+            isOffering
+                ? 'Share what you know with the community — add a title, category, and description.'
+                : 'Describe the skill you need help with so mentors can respond fast.',
             style: textTheme.bodyMedium?.copyWith(color: colors.onSurfaceVariant),
           ),
           const SizedBox(height: 18),
@@ -88,37 +93,75 @@ class _CreateScreenState extends State<CreateScreen> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     SegmentedButton<RequestKind>(
-                      segments: RequestKind.values
-                          .map((k) => ButtonSegment(value: k, label: Text(k.label)))
-                          .toList(),
+                      segments: const [
+                        ButtonSegment(
+                          value: RequestKind.offering,
+                          icon: Icon(Icons.volunteer_activism_outlined, size: 18),
+                          label: Text('Offer Skill'),
+                        ),
+                        ButtonSegment(
+                          value: RequestKind.seeking,
+                          icon: Icon(Icons.help_outline_rounded, size: 18),
+                          label: Text('Request Skill'),
+                        ),
+                      ],
                       selected: {_kind},
                       onSelectionChanged: (values) => setState(() => _kind = values.first),
                     ),
                     const SizedBox(height: 16),
                     TextFormField(
+                      key: const ValueKey('create_title_field'),
                       controller: _titleController,
-                      decoration: const InputDecoration(
-                        labelText: 'Skill or Topic Title',
-                        hintText: 'e.g., Flutter UI review & animation tips',
+                      decoration: InputDecoration(
+                        labelText: 'Skill Title',
+                        hintText: isOffering
+                            ? 'e.g., Watercolor sketching & shading basics'
+                            : 'e.g., Flutter UI review & animation tips',
                       ),
                       validator: (value) {
                         if (value == null || value.trim().length < 4) {
-                          return 'Enter a short title (at least 4 characters)';
+                          return 'Enter a skill title (at least 4 characters)';
                         }
                         return null;
                       },
                     ),
                     const SizedBox(height: 14),
+                    DropdownButtonFormField<SkillCategory>(
+                      key: const ValueKey('create_category_dropdown'),
+                      initialValue: _category,
+                      decoration: const InputDecoration(labelText: 'Category'),
+                      items: SkillCategory.values
+                          .map(
+                            (c) => DropdownMenuItem(
+                              value: c,
+                              child: Row(
+                                children: [
+                                  Icon(c.icon, size: 18, color: colors.primary),
+                                  const SizedBox(width: 8),
+                                  Text(c.label),
+                                ],
+                              ),
+                            ),
+                          )
+                          .toList(),
+                      onChanged: (value) {
+                        if (value != null) setState(() => _category = value);
+                      },
+                    ),
+                    const SizedBox(height: 14),
                     TextFormField(
+                      key: const ValueKey('create_description_field'),
                       controller: _descriptionController,
                       maxLines: 3,
-                      decoration: const InputDecoration(
-                        labelText: 'Details & Goal',
-                        hintText: 'What do you need help with or want to share?',
+                      decoration: InputDecoration(
+                        labelText: 'Description',
+                        hintText: isOffering
+                            ? 'What will learners gain from your session?'
+                            : 'What do you need help with?',
                       ),
                       validator: (value) {
                         if (value == null || value.trim().length < 8) {
-                          return 'Add a brief description so members can respond faster';
+                          return 'Add a description (at least 8 characters)';
                         }
                         return null;
                       },
@@ -126,19 +169,6 @@ class _CreateScreenState extends State<CreateScreen> {
                     const SizedBox(height: 14),
                     Row(
                       children: [
-                        Expanded(
-                          child: DropdownButtonFormField<SkillCategory>(
-                            initialValue: _category,
-                            decoration: const InputDecoration(labelText: 'Category'),
-                            items: SkillCategory.values
-                                .map((c) => DropdownMenuItem(value: c, child: Text(c.label)))
-                                .toList(),
-                            onChanged: (value) {
-                              if (value != null) setState(() => _category = value);
-                            },
-                          ),
-                        ),
-                        const SizedBox(width: 12),
                         Expanded(
                           child: DropdownButtonFormField<RequestUrgency>(
                             initialValue: _urgency,
@@ -151,34 +181,29 @@ class _CreateScreenState extends State<CreateScreen> {
                             },
                           ),
                         ),
-                      ],
-                    ),
-                    const SizedBox(height: 14),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: TextFormField(
-                            controller: _scheduleController,
-                            decoration: const InputDecoration(labelText: 'Preferred Time'),
-                          ),
-                        ),
                         const SizedBox(width: 12),
                         Expanded(
                           child: TextFormField(
-                            controller: _locationController,
-                            decoration: const InputDecoration(labelText: 'Mode / Place'),
+                            controller: _scheduleController,
+                            decoration: const InputDecoration(labelText: 'Availability'),
                           ),
                         ),
                       ],
                     ),
+                    const SizedBox(height: 14),
+                    TextFormField(
+                      controller: _locationController,
+                      decoration: const InputDecoration(labelText: 'Mode / Place'),
+                    ),
                     const SizedBox(height: 20),
                     FilledButton.icon(
+                      key: const ValueKey('create_publish_button'),
                       onPressed: _submit,
                       style: FilledButton.styleFrom(
                         padding: const EdgeInsets.symmetric(vertical: 15),
                       ),
                       icon: const Icon(Icons.send_rounded),
-                      label: const Text('Publish to Community'),
+                      label: Text(isOffering ? 'Publish Skill Offer' : 'Publish Skill Request'),
                     ),
                   ],
                 ),
