@@ -16,6 +16,10 @@ class CommunityScreen extends StatelessWidget {
     return ListenableBuilder(
       listenable: provider,
       builder: (context, _) {
+        final initial = provider.currentUserName.isNotEmpty
+            ? provider.currentUserName.substring(0, 1).toUpperCase()
+            : 'T';
+
         return SafeArea(
           child: ListView(
             padding: const EdgeInsets.fromLTRB(20, 18, 20, 24),
@@ -31,31 +35,60 @@ class CommunityScreen extends StatelessWidget {
               ),
               const SizedBox(height: 18),
               Card(
-                child: ListTile(
-                  leading: CircleAvatar(
-                    backgroundColor: colors.primaryContainer,
-                    child: Icon(Icons.person_outline, color: colors.onPrimaryContainer),
-                  ),
-                  title: Text(
-                    provider.currentUserName,
-                    style: textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
-                  ),
-                  subtitle: Text(
-                    provider.currentUserEmail.isNotEmpty
-                        ? provider.currentUserEmail
-                        : 'Demo Session',
-                  ),
-                  trailing: TextButton.icon(
-                    onPressed: provider.logout,
-                    icon: const Icon(Icons.logout),
-                    label: const Text('Sign Out'),
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 46,
+                        height: 46,
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(colors: [colors.primary, colors.tertiary]),
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                        alignment: Alignment.center,
+                        child: Text(
+                          initial,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 18,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 14),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              provider.currentUserName,
+                              style: textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+                            ),
+                            Text(
+                              provider.currentUserEmail.isNotEmpty
+                                  ? provider.currentUserEmail
+                                  : 'Demo Session',
+                              style: textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ],
+                        ),
+                      ),
+                      FilledButton.tonalIcon(
+                        onPressed: provider.logout,
+                        icon: const Icon(Icons.logout_rounded, size: 18),
+                        label: const Text('Sign Out'),
+                      ),
+                    ],
                   ),
                 ),
               ),
               const SizedBox(height: 12),
               Card(
                 child: Padding(
-                  padding: const EdgeInsets.all(16),
+                  padding: const EdgeInsets.all(18),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -77,7 +110,7 @@ class CommunityScreen extends StatelessWidget {
                   ),
                 ),
               ),
-              const SizedBox(height: 18),
+              const SizedBox(height: 20),
               Text(
                 'Skill Directory (${provider.members.length})',
                 style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
@@ -85,21 +118,28 @@ class CommunityScreen extends StatelessWidget {
               const SizedBox(height: 10),
               ...provider.members.map(
                 (member) => Card(
-                  margin: const EdgeInsets.only(bottom: 10),
+                  margin: const EdgeInsets.only(bottom: 12),
                   child: Padding(
-                    padding: const EdgeInsets.all(16),
+                    padding: const EdgeInsets.all(18),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Row(
                           children: [
-                            CircleAvatar(
-                              backgroundColor: colors.primaryContainer,
+                            Container(
+                              width: 42,
+                              height: 42,
+                              decoration: BoxDecoration(
+                                color: colors.primaryContainer,
+                                borderRadius: BorderRadius.circular(14),
+                              ),
+                              alignment: Alignment.center,
                               child: Text(
                                 member.name.substring(0, 1),
                                 style: TextStyle(
                                   color: colors.onPrimaryContainer,
                                   fontWeight: FontWeight.w800,
+                                  fontSize: 16,
                                 ),
                               ),
                             ),
@@ -119,16 +159,23 @@ class CommunityScreen extends StatelessWidget {
                                 ],
                               ),
                             ),
-                            Text(
-                              '~${member.avgResponseMinutes}m reply',
-                              style: textTheme.labelSmall?.copyWith(
-                                color: colors.primary,
-                                fontWeight: FontWeight.w700,
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                              decoration: BoxDecoration(
+                                color: colors.primary.withValues(alpha: 0.10),
+                                borderRadius: BorderRadius.circular(999),
+                              ),
+                              child: Text(
+                                '~${member.avgResponseMinutes}m reply',
+                                style: textTheme.labelSmall?.copyWith(
+                                  color: colors.primary,
+                                  fontWeight: FontWeight.w700,
+                                ),
                               ),
                             ),
                           ],
                         ),
-                        const SizedBox(height: 10),
+                        const SizedBox(height: 12),
                         Wrap(
                           spacing: 6,
                           runSpacing: 6,
@@ -141,7 +188,7 @@ class CommunityScreen extends StatelessWidget {
                               )
                               .toList(),
                         ),
-                        const SizedBox(height: 8),
+                        const SizedBox(height: 10),
                         Text(
                           'Availability: ${member.availability} • ${member.sessionsCompleted} sessions',
                           style: textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
@@ -161,7 +208,7 @@ class CommunityScreen extends StatelessWidget {
                     );
                   }
                 },
-                icon: const Icon(Icons.refresh),
+                icon: const Icon(Icons.refresh_rounded),
                 label: const Text('Reset Demo Data'),
               ),
             ],

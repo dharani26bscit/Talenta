@@ -40,39 +40,64 @@ class _RequestsScreenState extends State<RequestsScreen> {
         return Scaffold(
           floatingActionButton: FloatingActionButton.extended(
             onPressed: () => AppRoutes.openNewRequestSheet(context, widget.provider),
-            icon: const Icon(Icons.add),
+            icon: const Icon(Icons.add_rounded),
             label: const Text('New Request'),
           ),
           body: SafeArea(
             child: ListView(
-              padding: const EdgeInsets.fromLTRB(20, 18, 20, 88),
+              padding: const EdgeInsets.fromLTRB(20, 18, 20, 92),
               children: [
-                Text(
-                  'Skill Requests',
-                  style: textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w800),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Skill Requests',
+                            style: textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w800),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            'Claim open requests or post structured updates.',
+                            style: textTheme.bodyMedium?.copyWith(color: colors.onSurfaceVariant),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                      decoration: BoxDecoration(
+                        color: colors.primaryContainer,
+                        borderRadius: BorderRadius.circular(999),
+                      ),
+                      child: Text(
+                        '${items.length}',
+                        style: TextStyle(
+                          color: colors.onPrimaryContainer,
+                          fontWeight: FontWeight.w800,
+                          fontSize: 13,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 4),
-                Text(
-                  'Claim open requests or post structured updates.',
-                  style: textTheme.bodyMedium?.copyWith(color: colors.onSurfaceVariant),
-                ),
-                const SizedBox(height: 14),
+                const SizedBox(height: 16),
                 TextField(
                   controller: _searchController,
                   onChanged: widget.provider.setSearchQuery,
                   decoration: InputDecoration(
                     hintText: 'Search skills, topics, or members...',
-                    prefixIcon: const Icon(Icons.search),
+                    prefixIcon: const Icon(Icons.search_rounded),
                     suffixIcon: widget.provider.searchQuery.isNotEmpty
                         ? IconButton(
                             onPressed: () {
                               _searchController.clear();
                               widget.provider.setSearchQuery('');
                             },
-                            icon: const Icon(Icons.close),
+                            icon: const Icon(Icons.close_rounded),
                           )
                         : null,
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
                     isDense: true,
                   ),
                 ),
@@ -126,10 +151,10 @@ class _RequestsScreenState extends State<RequestsScreen> {
                 if (items.isEmpty)
                   Card(
                     child: Padding(
-                      padding: const EdgeInsets.all(24),
+                      padding: const EdgeInsets.all(28),
                       child: Column(
                         children: [
-                          Icon(Icons.search_off, size: 40, color: colors.onSurfaceVariant),
+                          Icon(Icons.search_off_rounded, size: 42, color: colors.onSurfaceVariant),
                           const SizedBox(height: 10),
                           Text(
                             'No matching skill requests',
@@ -142,7 +167,7 @@ class _RequestsScreenState extends State<RequestsScreen> {
                             textAlign: TextAlign.center,
                           ),
                           if (hasActiveFilter) ...[
-                            const SizedBox(height: 12),
+                            const SizedBox(height: 14),
                             OutlinedButton(
                               onPressed: () {
                                 _searchController.clear();

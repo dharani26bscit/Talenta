@@ -33,6 +33,16 @@ class HomeScreen extends StatelessWidget {
             children: [
               Row(
                 children: [
+                  Container(
+                    width: 44,
+                    height: 44,
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(colors: [colors.primary, colors.tertiary]),
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: const Icon(Icons.auto_awesome, color: Colors.white, size: 22),
+                  ),
+                  const SizedBox(width: 12),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -41,17 +51,21 @@ class HomeScreen extends StatelessWidget {
                           AppConstants.appName,
                           style: textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w800),
                         ),
-                        const SizedBox(height: 2),
                         Text(
-                          AppConstants.appTagline,
-                          style: textTheme.titleSmall?.copyWith(color: colors.onSurfaceVariant),
+                          'Hi, ${provider.currentUserName}',
+                          style: textTheme.bodySmall?.copyWith(
+                            color: colors.onSurfaceVariant,
+                            fontWeight: FontWeight.w600,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                         ),
                       ],
                     ),
                   ),
                   FilledButton.tonalIcon(
                     onPressed: () => AppRoutes.openNewRequestSheet(context, provider),
-                    icon: const Icon(Icons.add),
+                    icon: const Icon(Icons.add_rounded, size: 18),
                     label: const Text('Post'),
                   ),
                 ],
@@ -60,25 +74,53 @@ class HomeScreen extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(22),
                 decoration: BoxDecoration(
-                  gradient: LinearGradient(colors: [colors.primary, colors.tertiary]),
-                  borderRadius: BorderRadius.circular(24),
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [colors.primary, colors.secondary, colors.tertiary],
+                  ),
+                  borderRadius: BorderRadius.circular(28),
+                  boxShadow: [
+                    BoxShadow(
+                      color: colors.primary.withValues(alpha: 0.24),
+                      blurRadius: 20,
+                      offset: const Offset(0, 10),
+                    ),
+                  ],
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
-                      'SKILL SHARING ORGANIZED',
-                      style: TextStyle(color: Colors.white70, fontWeight: FontWeight.w700, fontSize: 12),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.18),
+                        borderRadius: BorderRadius.circular(999),
+                      ),
+                      child: const Text(
+                        'SKILL SHARING ORGANIZED',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w700,
+                          fontSize: 11,
+                          letterSpacing: 0.5,
+                        ),
+                      ),
                     ),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: 12),
                     const Text(
                       'Track requests & updates in one place',
-                      style: TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w800),
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 22,
+                        fontWeight: FontWeight.w800,
+                        height: 1.2,
+                      ),
                     ),
                     const SizedBox(height: 8),
                     Text(
                       '${provider.urgentOpenCount} urgent open • ${provider.unreadUpdateCount} recent updates',
-                      style: const TextStyle(color: Colors.white70, fontSize: 13),
+                      style: TextStyle(color: Colors.white.withValues(alpha: 0.85), fontSize: 13),
                     ),
                     const SizedBox(height: 18),
                     Wrap(
@@ -91,16 +133,16 @@ class HomeScreen extends StatelessWidget {
                             backgroundColor: Colors.white,
                             foregroundColor: colors.primary,
                           ),
-                          icon: const Icon(Icons.view_list_rounded),
+                          icon: const Icon(Icons.view_list_rounded, size: 18),
                           label: const Text('Browse requests'),
                         ),
                         OutlinedButton.icon(
                           onPressed: onOpenUpdates,
                           style: OutlinedButton.styleFrom(
                             foregroundColor: Colors.white,
-                            side: const BorderSide(color: Colors.white54),
+                            side: BorderSide(color: Colors.white.withValues(alpha: 0.55)),
                           ),
-                          icon: const Icon(Icons.notifications_active_outlined),
+                          icon: const Icon(Icons.notifications_active_outlined, size: 18),
                           label: const Text('View updates'),
                         ),
                       ],
@@ -196,12 +238,19 @@ class _StatCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Card(
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(icon, size: 18, color: color),
-            const SizedBox(height: 8),
+            Container(
+              padding: const EdgeInsets.all(7),
+              decoration: BoxDecoration(
+                color: color.withValues(alpha: 0.12),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Icon(icon, size: 17, color: color),
+            ),
+            const SizedBox(height: 10),
             Text(
               '$count',
               style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800),
@@ -210,6 +259,7 @@ class _StatCard extends StatelessWidget {
               label,
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    fontWeight: FontWeight.w600,
                   ),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,

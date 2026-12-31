@@ -47,9 +47,9 @@ class UpdatesScreen extends StatelessWidget {
                     ),
                   ),
                   if (unread > 0)
-                    TextButton.icon(
+                    FilledButton.tonalIcon(
                       onPressed: provider.markAllUpdatesRead,
-                      icon: const Icon(Icons.done_all),
+                      icon: const Icon(Icons.done_all_rounded, size: 18),
                       label: const Text('Mark read'),
                     ),
                 ],
@@ -69,14 +69,14 @@ class UpdatesScreen extends StatelessWidget {
                 ...updates.map((entry) {
                   final parentRequest = provider.allRequests.where((r) => r.id == entry.requestId).firstOrNull;
                   return Card(
-                    margin: const EdgeInsets.only(bottom: 10),
+                    margin: const EdgeInsets.only(bottom: 12),
                     child: InkWell(
                       borderRadius: BorderRadius.circular(24),
                       onTap: parentRequest == null
                           ? null
                           : () => AppRoutes.openRequestDetail(context, provider, parentRequest),
                       child: Padding(
-                        padding: const EdgeInsets.all(16),
+                        padding: const EdgeInsets.all(18),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
@@ -84,11 +84,11 @@ class UpdatesScreen extends StatelessWidget {
                               children: [
                                 if (!entry.isRead)
                                   Container(
-                                    width: 8,
-                                    height: 8,
+                                    width: 9,
+                                    height: 9,
                                     margin: const EdgeInsets.only(right: 8),
                                     decoration: BoxDecoration(
-                                      color: colors.primary,
+                                      gradient: LinearGradient(colors: [colors.primary, colors.tertiary]),
                                       shape: BoxShape.circle,
                                     ),
                                   ),
@@ -109,14 +109,17 @@ class UpdatesScreen extends StatelessWidget {
                             ),
                             const SizedBox(height: 8),
                             Text(entry.message, style: textTheme.bodyMedium),
-                            const SizedBox(height: 10),
+                            const SizedBox(height: 12),
                             Row(
                               children: [
-                                Icon(Icons.person_outline, size: 14, color: colors.onSurfaceVariant),
-                                const SizedBox(width: 4),
+                                Icon(Icons.person_outline, size: 15, color: colors.primary),
+                                const SizedBox(width: 5),
                                 Text(
                                   entry.authorName,
-                                  style: textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
+                                  style: textTheme.bodySmall?.copyWith(
+                                    color: colors.onSurfaceVariant,
+                                    fontWeight: FontWeight.w600,
+                                  ),
                                 ),
                                 const Spacer(),
                                 if (entry.statusSnapshot != null) StatusBadge(status: entry.statusSnapshot!),
