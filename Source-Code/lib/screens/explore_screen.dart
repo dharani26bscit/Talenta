@@ -5,6 +5,18 @@ import '../providers/talenta_provider.dart';
 import '../routes/app_routes.dart';
 import '../widgets/request_card.dart';
 
+/// Sort orders supported on the Explore screen.
+enum ExploreSortOption {
+  newest('Newest'),
+  highestRated('Highest Rated'),
+  nameAZ('Name (A–Z)'),
+  urgentFirst('Urgency');
+
+  const ExploreSortOption(this.label);
+
+  final String label;
+}
+
 /// Explore screen showing all available skills in a clean Grid or List view.
 class ExploreScreen extends StatefulWidget {
   const ExploreScreen({super.key, required this.provider});
@@ -18,6 +30,7 @@ class ExploreScreen extends StatefulWidget {
 class _ExploreScreenState extends State<ExploreScreen> {
   final _searchController = TextEditingController();
   SkillCategory? _selectedCategory;
+  ExploreSortOption _sortOption = ExploreSortOption.newest;
   String _query = '';
   bool _isGridView = true;
 
@@ -41,6 +54,21 @@ class _ExploreScreenState extends State<ExploreScreen> {
           }
           return r.matchesSearch(_query);
         }).toList();
+
+        skills.sort((a, b) {
+          switch (_sortOption) {
+            case ExploreSortOption.newest:
+              return b.updatedAt.compareTo(a.updatedAt);
+            case ExploreSortOption.highestRated:
+              final ratingCmp = b.rating.compareTo(a.rating);
+              return ratingCmp != 0 ? ratingCmp : b.updatedAt.compareTo(a.updatedAt);
+            case ExploreSortOption.nameAZ:
+              return a.title.toLowerCase().compareTo(b.title.toLowerCase());
+            case ExploreSortOption.urgentFirst:
+              final urgencyCmp = b.urgency.index.compareTo(a.urgency.index);
+              return urgencyCmp != 0 ? urgencyCmp : b.updatedAt.compareTo(a.updatedAt);
+          }
+        });
 
         return SafeArea(
           child: ListView(
@@ -105,31 +133,83 @@ class _ExploreScreenState extends State<ExploreScreen> {
                 ),
               ),
               const SizedBox(height: 12),
-              SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: Row(
-                  children: [
-                    ChoiceChip(
-                      label: const Text('All Skills'),
-                      selected: _selectedCategory == null,
-                      onSelected: (_) => setState(() => _selectedCategory = null),
-                    ),
-                    const SizedBox(width: 8),
-                    ...SkillCategory.values.map(
-                      (category) => Padding(
-                        padding: const EdgeInsets.only(right: 8),
-                        child: ChoiceChip(
-                          avatar: Icon(category.icon, size: 16),
-                          label: Text(category.label),
-                          selected: _selectedCategory == category,
-                          onSelected: (_) => setState(
-                            () => _selectedCategory = _selectedCategory == category ? null : category,
+              Row(
+                children: [
+                  Expanded(
+                    child: SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      child: Row(
+                        children: [
+                          ChoiceChip(
+                            label: const Text('All Skills'),
+                            selected: _selectedCategory == null,
+                            onSelected: (_) => setState(() => _selectedCategory = null),
                           ),
-                        ),
+                          const SizedBox(width: 8),
+                          ...SkillCategory.values.map(
+                            (category) => Padding(
+                              padding: const EdgeInsets.only(right: 8),
+                              child: ChoiceChip(
+                                avatar: Icon(category.icon, size: 16),
+                                label: Text(category.label),
+                                selected: _selectedCategory == category,
+                                onSelected: (_) => setState(
+                                  () => _selectedCategory = _selectedCategory == category ? null : category,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                  ],
-                ),
+                  ),
+                  const SizedBox(width: 8),
+                  PopupMenuButton<ExploreSortOption>(
+                    key: const ValueKey('explore_sort_button'),
+                    initialValue: _sortOption,
+                    tooltip: 'Sort skills',
+                    onSelected: (option) => setState(() => _sortOption = option),
+                    itemBuilder: (context) => ExploreSortOption.values
+                        .map(
+                          (option) => PopupMenuItem<ExploreSortOption>(
+                            value: option,
+                            child: Row(
+                              children: [
+                                Icon(
+                                  option == _sortOption ? Icons.check_rounded : Icons.sort_rounded,
+                                  size: 18,
+                                  color: option == _sortOption ? colors.primary : colors.onSurfaceVariant,
+                                ),
+                                const SizedBox(width: 8),
+                                Text(option.label),
+                              ],
+                            ),
+                          ),
+                        )
+                        .toList(),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                      decoration: BoxDecoration(
+                        color: colors.primaryContainer.withValues(alpha: 0.7),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(Icons.sort_rounded, size: 16, color: colors.onPrimaryContainer),
+                          const SizedBox(width: 6),
+                          Text(
+                            _sortOption.label,
+                            style: textTheme.labelMedium?.copyWith(
+                              color: colors.onPrimaryContainer,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
               ),
               const SizedBox(height: 18),
               if (skills.isEmpty)
