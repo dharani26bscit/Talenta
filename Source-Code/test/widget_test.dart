@@ -115,6 +115,11 @@ void main() {
     await tester.tap(find.text('Explore'));
     await tester.pumpAndSettle();
     expect(find.text('Explore Skills'), findsOneWidget);
+    expect(find.byKey(const ValueKey('explore_skills_grid')), findsOneWidget);
+
+    await tester.tap(find.byIcon(Icons.view_list_rounded));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('explore_skills_list')), findsOneWidget);
 
     await tester.tap(find.text('Profile'));
     await tester.pumpAndSettle();
