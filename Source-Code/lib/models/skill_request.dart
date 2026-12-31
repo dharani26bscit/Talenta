@@ -186,6 +186,25 @@ class SkillRequest {
 
   String get mentorName => helperName ?? requesterName;
 
+  /// Returns true when every search token matches the skill name, category,
+  /// mentor name, or supporting details.
+  bool matchesSearch(String query) {
+    final trimmed = query.trim().toLowerCase();
+    if (trimmed.isEmpty) return true;
+    final tokens = trimmed.split(RegExp(r'\s+'));
+    final haystack = [
+      title,
+      category.label,
+      mentorName,
+      requesterName,
+      helperName ?? '',
+      description,
+      locationOrMode,
+      kind.label,
+    ].join(' ').toLowerCase();
+    return tokens.every(haystack.contains);
+  }
+
   SkillRequest copyWith({
     String? id,
     String? title,

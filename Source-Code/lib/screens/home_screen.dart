@@ -51,13 +51,7 @@ class _HomeScreenState extends State<HomeScreen> {
           if (_selectedCategory != null && req.category != _selectedCategory) {
             return false;
           }
-          final q = _query.trim().toLowerCase();
-          if (q.isNotEmpty) {
-            final haystack = '${req.title} ${req.description} ${req.category.label} ${req.requesterName}'
-                .toLowerCase();
-            if (!haystack.contains(q)) return false;
-          }
-          return true;
+          return req.matchesSearch(_query);
         }).toList();
 
         return SafeArea(

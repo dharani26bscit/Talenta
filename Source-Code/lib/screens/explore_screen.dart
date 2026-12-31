@@ -39,13 +39,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
           if (_selectedCategory != null && r.category != _selectedCategory) {
             return false;
           }
-          final q = _query.trim().toLowerCase();
-          if (q.isNotEmpty) {
-            final haystack = '${r.title} ${r.description} ${r.category.label} ${r.mentorName}'
-                .toLowerCase();
-            if (!haystack.contains(q)) return false;
-          }
-          return true;
+          return r.matchesSearch(_query);
         }).toList();
 
         return SafeArea(

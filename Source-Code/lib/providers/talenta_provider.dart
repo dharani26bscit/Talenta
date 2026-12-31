@@ -49,7 +49,6 @@ class TalentaProvider extends ChangeNotifier {
   int get unreadUpdateCount => allUpdates.where((u) => !u.isRead).length;
 
   List<SkillRequest> get filteredRequests {
-    final query = _searchQuery.trim().toLowerCase();
     final filtered = _requests.where((req) {
       if (_statusFilter != null && req.status != _statusFilter) {
         return false;
@@ -57,14 +56,7 @@ class TalentaProvider extends ChangeNotifier {
       if (_categoryFilter != null && req.category != _categoryFilter) {
         return false;
       }
-      if (query.isNotEmpty) {
-        final haystack = '${req.title} ${req.description} ${req.requesterName} ${req.locationOrMode} ${req.category.label}'
-            .toLowerCase();
-        if (!haystack.contains(query)) {
-          return false;
-        }
-      }
-      return true;
+      return req.matchesSearch(_searchQuery);
     }).toList();
 
     filtered.sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
