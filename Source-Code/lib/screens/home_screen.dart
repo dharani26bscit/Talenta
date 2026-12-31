@@ -15,11 +15,13 @@ class HomeScreen extends StatefulWidget {
     required this.provider,
     required this.onBrowseRequests,
     required this.onOpenUpdates,
+    this.onOpenProfile,
   });
 
   final TalentaProvider provider;
   final VoidCallback onBrowseRequests;
   final VoidCallback onOpenUpdates;
+  final VoidCallback? onOpenProfile;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -206,6 +208,65 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
               const SizedBox(height: 20),
 
+              // Dashboard 2x2 summary grid
+              Text(
+                'Dashboard',
+                style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+              ),
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  Expanded(
+                    child: _DashboardTile(
+                      key: const ValueKey('dashboard_skills_offered'),
+                      label: 'Skills Offered',
+                      count: widget.provider.skillsOffered.length,
+                      icon: Icons.volunteer_activism_outlined,
+                      color: colors.primary,
+                      onTap: widget.onOpenProfile ?? widget.onOpenUpdates,
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: _DashboardTile(
+                      key: const ValueKey('dashboard_skills_learning'),
+                      label: 'Skills Learning',
+                      count: widget.provider.skillsLearning.length,
+                      icon: Icons.school_outlined,
+                      color: colors.tertiary,
+                      onTap: widget.onOpenProfile ?? widget.onOpenUpdates,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  Expanded(
+                    child: _DashboardTile(
+                      key: const ValueKey('dashboard_active_requests'),
+                      label: 'Active Requests',
+                      count: widget.provider.openCount + widget.provider.inProgressCount,
+                      icon: Icons.pending_actions_rounded,
+                      color: colors.secondary,
+                      onTap: widget.onBrowseRequests,
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: _DashboardTile(
+                      key: const ValueKey('dashboard_completed_exchanges'),
+                      label: 'Completed Exchanges',
+                      count: widget.provider.completedCount,
+                      icon: Icons.check_circle_outline,
+                      color: const Color(0xFF059669),
+                      onTap: widget.onBrowseRequests,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 20),
+
               // Featured Skill spotlight card
               Text(
                 'Featured Skill',
@@ -387,6 +448,69 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         );
       },
+    );
+  }
+}
+
+class _DashboardTile extends StatelessWidget {
+  const _DashboardTile({
+    super.key,
+    required this.label,
+    required this.count,
+    required this.icon,
+    required this.color,
+    required this.onTap,
+  });
+
+  final String label;
+  final int count;
+  final IconData icon;
+  final Color color;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(24),
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(9),
+                decoration: BoxDecoration(
+                  color: color.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(icon, size: 20, color: color),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      '$count',
+                      style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
+                    ),
+                    Text(
+                      label,
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                            color: Theme.of(context).colorScheme.onSurfaceVariant,
+                            fontWeight: FontWeight.w600,
+                          ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

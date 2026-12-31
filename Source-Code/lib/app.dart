@@ -46,6 +46,7 @@ class _TalentaAppState extends State<TalentaApp> {
         provider: _provider,
         onBrowseRequests: () => setState(() => _selectedIndex = 3),
         onOpenUpdates: () => setState(() => _selectedIndex = 1),
+        onOpenProfile: () => setState(() => _selectedIndex = 4),
       ),
       ExploreScreen(provider: _provider),
       CreateScreen(
