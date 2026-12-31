@@ -157,7 +157,26 @@ void main() {
     expect(find.text('Description'), findsOneWidget);
     expect(find.text('Mentor Profile'), findsOneWidget);
     expect(find.text('Learning Options'), findsOneWidget);
-    expect(find.byKey(const ValueKey('book_learning_option_button')), findsOneWidget);
+    final reqLearnBtn = find.byKey(const ValueKey('book_learning_option_button'));
+    expect(reqLearnBtn, findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      reqLearnBtn,
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(reqLearnBtn);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Preferred Learning Method'), findsOneWidget);
+    await tester.enterText(
+      find.byKey(const ValueKey('request_learn_message_field')),
+      'Would love to join the morning session!',
+    );
+    await tester.tap(find.byKey(const ValueKey('submit_request_learn_button')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Request to Learn (1-on-1 Live): Would love to join'), findsOneWidget);
 
     await tester.pageBack();
     await tester.pumpAndSettle();

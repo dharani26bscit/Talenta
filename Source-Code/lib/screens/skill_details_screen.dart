@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../models/skill_request.dart';
 import '../providers/talenta_provider.dart';
 import '../utils/date_formatter.dart';
+import '../widgets/request_learn_sheet.dart';
 import '../widgets/status_badge.dart';
 
 /// Learning format options a member can choose when requesting or joining a skill.
@@ -54,17 +55,18 @@ class _SkillDetailsScreenState extends State<SkillDetailsScreen> {
     _updateController.clear();
   }
 
-  Future<void> _bookWithLearningOption(SkillRequest request) async {
-    await widget.provider.postUpdate(
-      requestId: request.id,
-      message: 'Requested ${_selectedOption.label} learning session.',
-      authorName: widget.provider.currentUserName,
+  Future<void> _openRequestLearnForm(SkillRequest request) {
+    return showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      showDragHandle: true,
+      builder: (context) => RequestLearnSheet(
+        provider: widget.provider,
+        request: request,
+        initialOption: _selectedOption,
+      ),
     );
-    if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Booked ${_selectedOption.label} option for "${request.title}"')),
-      );
-    }
   }
 
   @override
@@ -320,9 +322,9 @@ class _SkillDetailsScreenState extends State<SkillDetailsScreen> {
                         width: double.infinity,
                         child: FilledButton.icon(
                           key: const ValueKey('book_learning_option_button'),
-                          onPressed: () => _bookWithLearningOption(request),
-                          icon: const Icon(Icons.event_available_rounded),
-                          label: Text('Request ${_selectedOption.label}'),
+                          onPressed: () => _openRequestLearnForm(request),
+                          icon: const Icon(Icons.school_outlined),
+                          label: const Text('Request to Learn'),
                         ),
                       ),
                       const SizedBox(height: 8),
