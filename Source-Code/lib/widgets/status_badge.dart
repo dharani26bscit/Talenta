@@ -18,21 +18,49 @@ class StatusBadge extends StatelessWidget {
     };
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
         color: bg,
         borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: fg.withValues(alpha: 0.14)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 14, color: fg),
+          Icon(icon, size: 13, color: fg),
           const SizedBox(width: 5),
           Text(
             status.label,
-            style: TextStyle(color: fg, fontSize: 12, fontWeight: FontWeight.w700),
+            style: TextStyle(color: fg, fontSize: 11.5, fontWeight: FontWeight.w700),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Compact pill distinguishing Seeking Help vs Offering Skill.
+class KindBadge extends StatelessWidget {
+  const KindBadge({super.key, required this.kind});
+
+  final RequestKind kind;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final isOffering = kind == RequestKind.offering;
+    final bg = isOffering ? colors.tertiary.withValues(alpha: 0.12) : colors.primary.withValues(alpha: 0.10);
+    final fg = isOffering ? colors.tertiary : colors.primary;
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Text(
+        kind.label,
+        style: TextStyle(color: fg, fontSize: 11, fontWeight: FontWeight.w700),
       ),
     );
   }
@@ -60,9 +88,18 @@ class UrgencyBadge extends StatelessWidget {
         color: bg,
         borderRadius: BorderRadius.circular(999),
       ),
-      child: Text(
-        urgency.label,
-        style: TextStyle(color: fg, fontSize: 11, fontWeight: FontWeight.w700),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (isUrgent) ...[
+            Icon(Icons.priority_high_rounded, size: 12, color: fg),
+            const SizedBox(width: 2),
+          ],
+          Text(
+            urgency.label,
+            style: TextStyle(color: fg, fontSize: 11, fontWeight: FontWeight.w700),
+          ),
+        ],
       ),
     );
   }

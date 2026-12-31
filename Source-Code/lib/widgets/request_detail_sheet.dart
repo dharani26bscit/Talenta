@@ -52,16 +52,18 @@ class _RequestDetailSheetState extends State<RequestDetailSheet> {
         return Padding(
           padding: EdgeInsets.fromLTRB(20, 4, 20, bottomInset + 24),
           child: SizedBox(
-            height: MediaQuery.of(context).size.height * 0.78,
+            height: MediaQuery.of(context).size.height * 0.80,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 6,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     StatusBadge(status: request.status),
-                    const SizedBox(width: 8),
+                    KindBadge(kind: request.kind),
                     UrgencyBadge(urgency: request.urgency),
-                    const Spacer(),
                     Text(
                       request.category.label,
                       style: textTheme.labelLarge?.copyWith(color: colors.primary, fontWeight: FontWeight.w700),
@@ -78,25 +80,26 @@ class _RequestDetailSheetState extends State<RequestDetailSheet> {
                   request.description,
                   style: textTheme.bodyMedium?.copyWith(color: colors.onSurfaceVariant),
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: 14),
                 Container(
-                  padding: const EdgeInsets.all(12),
+                  padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
-                    color: colors.surfaceContainerHighest.withValues(alpha: 0.55),
-                    borderRadius: BorderRadius.circular(14),
+                    color: colors.surfaceContainerHighest.withValues(alpha: 0.45),
+                    borderRadius: BorderRadius.circular(18),
+                    border: Border.all(color: colors.outlineVariant.withValues(alpha: 0.4)),
                   ),
                   child: Column(
                     children: [
                       _InfoRow(icon: Icons.person_outline, label: 'Posted by', value: request.requesterName),
-                      const SizedBox(height: 6),
+                      const SizedBox(height: 8),
                       _InfoRow(
                         icon: Icons.handshake_outlined,
                         label: 'Coordinator / Helper',
                         value: request.helperName ?? 'Waiting for a volunteer',
                       ),
-                      const SizedBox(height: 6),
+                      const SizedBox(height: 8),
                       _InfoRow(icon: Icons.schedule, label: 'Schedule', value: request.preferredSchedule),
-                      const SizedBox(height: 6),
+                      const SizedBox(height: 8),
                       _InfoRow(icon: Icons.place_outlined, label: 'Mode / Place', value: request.locationOrMode),
                     ],
                   ),
@@ -106,7 +109,10 @@ class _RequestDetailSheetState extends State<RequestDetailSheet> {
                   SizedBox(
                     width: double.infinity,
                     child: FilledButton.icon(
-                      onPressed: () => widget.provider.claimRequest(request.id),
+                      onPressed: () => widget.provider.claimRequest(
+                        request.id,
+                        helperName: widget.provider.currentUserName,
+                      ),
                       icon: const Icon(Icons.volunteer_activism_outlined),
                       label: const Text('Accept & Coordinate'),
                     ),
@@ -115,12 +121,15 @@ class _RequestDetailSheetState extends State<RequestDetailSheet> {
                   SizedBox(
                     width: double.infinity,
                     child: FilledButton.tonalIcon(
-                      onPressed: () => widget.provider.markCompleted(request.id),
+                      onPressed: () => widget.provider.markCompleted(
+                        request.id,
+                        authorName: widget.provider.currentUserName,
+                      ),
                       icon: const Icon(Icons.check_circle_outline),
                       label: const Text('Mark Session Completed'),
                     ),
                   ),
-                const SizedBox(height: 14),
+                const SizedBox(height: 16),
                 Text(
                   'Updates & Responses (${request.updates.length})',
                   style: textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
@@ -133,16 +142,26 @@ class _RequestDetailSheetState extends State<RequestDetailSheet> {
                     itemBuilder: (context, index) {
                       final entry = request.updates[index];
                       return Container(
-                        padding: const EdgeInsets.all(12),
+                        padding: const EdgeInsets.all(14),
                         decoration: BoxDecoration(
-                          border: Border.all(color: colors.outlineVariant),
-                          borderRadius: BorderRadius.circular(14),
+                          color: colors.surfaceContainerLowest,
+                          border: Border.all(color: colors.outlineVariant.withValues(alpha: 0.6)),
+                          borderRadius: BorderRadius.circular(16),
                         ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Row(
                               children: [
+                                Container(
+                                  width: 8,
+                                  height: 8,
+                                  margin: const EdgeInsets.only(right: 8),
+                                  decoration: BoxDecoration(
+                                    color: colors.primary,
+                                    shape: BoxShape.circle,
+                                  ),
+                                ),
                                 Expanded(
                                   child: Text(
                                     entry.authorName,
@@ -155,7 +174,7 @@ class _RequestDetailSheetState extends State<RequestDetailSheet> {
                                 ),
                               ],
                             ),
-                            const SizedBox(height: 4),
+                            const SizedBox(height: 6),
                             Text(entry.message, style: textTheme.bodyMedium),
                           ],
                         ),
@@ -171,7 +190,6 @@ class _RequestDetailSheetState extends State<RequestDetailSheet> {
                         controller: _updateController,
                         decoration: const InputDecoration(
                           hintText: 'Post a status update or time confirmation...',
-                          border: OutlineInputBorder(),
                           isDense: true,
                         ),
                         onSubmitted: (_) => _sendUpdate(),
@@ -206,7 +224,7 @@ class _InfoRow extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
     return Row(
       children: [
-        Icon(icon, size: 16, color: colors.onSurfaceVariant),
+        Icon(icon, size: 16, color: colors.primary),
         const SizedBox(width: 8),
         Text(
           '$label: ',
@@ -218,7 +236,7 @@ class _InfoRow extends StatelessWidget {
         Expanded(
           child: Text(
             value,
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w600),
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w700),
             overflow: TextOverflow.ellipsis,
           ),
         ),
