@@ -42,6 +42,12 @@ class SavedSkillsScreen extends StatelessWidget {
                           style: textTheme.bodyMedium?.copyWith(color: colors.onSurfaceVariant),
                           textAlign: TextAlign.center,
                         ),
+                        const SizedBox(height: 16),
+                        FilledButton.tonalIcon(
+                          onPressed: () => Navigator.of(context).pop(),
+                          icon: const Icon(Icons.explore_outlined, size: 18),
+                          label: const Text('Browse Skills'),
+                        ),
                       ],
                     ),
                   ),

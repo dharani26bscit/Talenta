@@ -99,6 +99,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                   IconButton.filledTonal(
                     key: const ValueKey('home_notifications_button'),
+                    visualDensity: VisualDensity.compact,
                     onPressed: () => Navigator.of(context).push<void>(
                       MaterialPageRoute<void>(
                         builder: (context) => NotificationsScreen(provider: widget.provider),
@@ -111,9 +112,10 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                     tooltip: 'Notifications',
                   ),
-                  const SizedBox(width: 6),
+                  const SizedBox(width: 4),
                   IconButton.filledTonal(
                     key: const ValueKey('home_saved_button'),
+                    visualDensity: VisualDensity.compact,
                     onPressed: () => Navigator.of(context).push<void>(
                       MaterialPageRoute<void>(
                         builder: (context) => SavedSkillsScreen(provider: widget.provider),
@@ -122,9 +124,10 @@ class _HomeScreenState extends State<HomeScreen> {
                     icon: const Icon(Icons.favorite_outline_rounded, size: 20),
                     tooltip: 'Saved Skills',
                   ),
-                  const SizedBox(width: 6),
+                  const SizedBox(width: 4),
                   IconButton.filledTonal(
                     key: const ValueKey('home_chat_button'),
+                    visualDensity: VisualDensity.compact,
                     onPressed: () => Navigator.of(context).push<void>(
                       MaterialPageRoute<void>(
                         builder: (context) => ChatListScreen(provider: widget.provider),
@@ -133,9 +136,12 @@ class _HomeScreenState extends State<HomeScreen> {
                     icon: const Icon(Icons.chat_bubble_outline_rounded, size: 20),
                     tooltip: 'Messages',
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: 6),
                   FilledButton.tonalIcon(
                     onPressed: () => AppRoutes.openNewRequestSheet(context, widget.provider),
+                    style: FilledButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                    ),
                     icon: const Icon(Icons.add_rounded, size: 18),
                     label: const Text('Post'),
                   ),

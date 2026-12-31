@@ -27,10 +27,26 @@ class ChatListScreen extends StatelessWidget {
               ? Center(
                   child: Padding(
                     padding: const EdgeInsets.all(24),
-                    child: Text(
-                      'No connected chats yet. Open any skill and tap Chat to start.',
-                      style: textTheme.bodyMedium?.copyWith(color: colors.onSurfaceVariant),
-                      textAlign: TextAlign.center,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.chat_bubble_outline_rounded,
+                          size: 46,
+                          color: colors.onSurfaceVariant,
+                        ),
+                        const SizedBox(height: 12),
+                        Text(
+                          'No conversations yet',
+                          style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          'Open any skill and tap Chat to coordinate with a mentor or learner.',
+                          style: textTheme.bodyMedium?.copyWith(color: colors.onSurfaceVariant),
+                          textAlign: TextAlign.center,
+                        ),
+                      ],
                     ),
                   ),
                 )

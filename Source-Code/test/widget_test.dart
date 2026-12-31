@@ -310,6 +310,10 @@ void main() {
 
     expect(find.text('Public speaking & storytelling'), findsOneWidget);
 
+    // Clear SnackBar before navigating to ChatScreen so send button is unobstructed
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+
     // Navigate to Home and test Messages (ChatListScreen -> ChatScreen)
     await tester.tap(find.text('Home'));
     await tester.pumpAndSettle();

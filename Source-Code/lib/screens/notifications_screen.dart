@@ -90,11 +90,33 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
               if (filtered.isEmpty)
                 Card(
                   child: Padding(
-                    padding: const EdgeInsets.all(24),
-                    child: Text(
-                      'No notifications in this category yet.',
-                      style: textTheme.bodyMedium?.copyWith(color: colors.onSurfaceVariant),
-                      textAlign: TextAlign.center,
+                    padding: const EdgeInsets.all(28),
+                    child: Column(
+                      children: [
+                        Icon(
+                          Icons.notifications_none_rounded,
+                          size: 42,
+                          color: colors.onSurfaceVariant,
+                        ),
+                        const SizedBox(height: 10),
+                        Text(
+                          'No notifications here',
+                          style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          'Updates on skill requests, acceptances, and completed exchanges will appear here.',
+                          style: textTheme.bodyMedium?.copyWith(color: colors.onSurfaceVariant),
+                          textAlign: TextAlign.center,
+                        ),
+                        if (_filter != NotificationFilter.all) ...[
+                          const SizedBox(height: 12),
+                          OutlinedButton(
+                            onPressed: () => setState(() => _filter = NotificationFilter.all),
+                            child: const Text('Show All'),
+                          ),
+                        ],
+                      ],
                     ),
                   ),
                 )
