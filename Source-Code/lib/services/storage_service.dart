@@ -59,6 +59,38 @@ class StorageService {
     }
   }
 
+  Future<({String? email, String? name})> loadAuthSession() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      return (
+        email: prefs.getString(AppConstants.storageAuthEmailKey),
+        name: prefs.getString(AppConstants.storageAuthNameKey),
+      );
+    } catch (_) {
+      return (email: null, name: null);
+    }
+  }
+
+  Future<void> saveAuthSession({required String email, required String name}) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(AppConstants.storageAuthEmailKey, email);
+      await prefs.setString(AppConstants.storageAuthNameKey, name);
+    } catch (_) {
+      // Ignore storage write failures in constrained test environments.
+    }
+  }
+
+  Future<void> clearAuthSession() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.remove(AppConstants.storageAuthEmailKey);
+      await prefs.remove(AppConstants.storageAuthNameKey);
+    } catch (_) {
+      // Ignore storage write failures in constrained test environments.
+    }
+  }
+
   /// Realistic initial community skill-sharing data.
   static List<SkillRequest> seedRequests() {
     final now = DateTime.now();

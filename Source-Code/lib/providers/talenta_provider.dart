@@ -14,6 +14,8 @@ class TalentaProvider extends ChangeNotifier {
   final List<CommunityMember> _members = StorageService.seedMembers();
   ThemeMode _themeMode = ThemeMode.system;
   bool _isLoaded = false;
+  String? _currentUserEmail;
+  String? _currentUserName;
 
   String _searchQuery = '';
   RequestStatus? _statusFilter;
@@ -23,6 +25,9 @@ class TalentaProvider extends ChangeNotifier {
   List<CommunityMember> get members => List.unmodifiable(_members);
   ThemeMode get themeMode => _themeMode;
   bool get isLoaded => _isLoaded;
+  bool get isAuthenticated => _currentUserEmail != null && _currentUserEmail!.isNotEmpty;
+  String get currentUserEmail => _currentUserEmail ?? '';
+  String get currentUserName => _currentUserName ?? AppConstants.defaultMemberName;
   String get searchQuery => _searchQuery;
   RequestStatus? get statusFilter => _statusFilter;
   SkillCategory? get categoryFilter => _categoryFilter;
@@ -79,8 +84,50 @@ class TalentaProvider extends ChangeNotifier {
   Future<void> initialize() async {
     _requests = await _storage.loadRequests();
     _themeMode = await _storage.loadThemeMode();
+    final session = await _storage.loadAuthSession();
+    _currentUserEmail = session.email;
+    _currentUserName = session.name;
     _isLoaded = true;
     notifyListeners();
+  }
+
+  /// Authenticates a user with demo credentials or any valid email/password.
+  Future<void> loginDemo({
+    required String email,
+    String? name,
+  }) async {
+    final normalizedEmail = email.trim().toLowerCase();
+    final resolvedName = (name != null && name.trim().isNotEmpty)
+        ? name.trim()
+        : (normalizedEmail == AppConstants.demoEmail
+            ? AppConstants.demoName
+            : _nameFromEmail(normalizedEmail));
+    _currentUserEmail = normalizedEmail;
+    _currentUserName = resolvedName;
+    notifyListeners();
+    await _storage.saveAuthSession(email: normalizedEmail, name: resolvedName);
+  }
+
+  /// Registers a new demo user account and signs them in immediately.
+  Future<void> signUpDemo({
+    required String name,
+    required String email,
+  }) async {
+    await loginDemo(email: email, name: name);
+  }
+
+  /// Signs out of the current demo session and returns to the login screen.
+  Future<void> logout() async {
+    _currentUserEmail = null;
+    _currentUserName = null;
+    notifyListeners();
+    await _storage.clearAuthSession();
+  }
+
+  static String _nameFromEmail(String email) {
+    final local = email.split('@').first;
+    if (local.isEmpty) return AppConstants.defaultMemberName;
+    return local[0].toUpperCase() + local.substring(1);
   }
 
   void setSearchQuery(String query) {
