@@ -163,6 +163,7 @@ class SkillRequest {
     required this.preferredSchedule,
     required this.createdAt,
     required this.updatedAt,
+    this.rating = 4.8,
     this.helperName,
     this.updates = const [],
   });
@@ -179,8 +180,11 @@ class SkillRequest {
   final String preferredSchedule;
   final DateTime createdAt;
   final DateTime updatedAt;
+  final double rating;
   final String? helperName;
   final List<SkillUpdateEntry> updates;
+
+  String get mentorName => helperName ?? requesterName;
 
   SkillRequest copyWith({
     String? id,
@@ -195,6 +199,7 @@ class SkillRequest {
     String? preferredSchedule,
     DateTime? createdAt,
     DateTime? updatedAt,
+    double? rating,
     String? helperName,
     List<SkillUpdateEntry>? updates,
   }) {
@@ -211,6 +216,7 @@ class SkillRequest {
       preferredSchedule: preferredSchedule ?? this.preferredSchedule,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
+      rating: rating ?? this.rating,
       helperName: helperName ?? this.helperName,
       updates: updates ?? this.updates,
     );
@@ -229,6 +235,7 @@ class SkillRequest {
         'preferredSchedule': preferredSchedule,
         'createdAt': createdAt.toIso8601String(),
         'updatedAt': updatedAt.toIso8601String(),
+        'rating': rating,
         'helperName': helperName,
         'updates': updates.map((u) => u.toJson()).toList(),
       };
@@ -248,6 +255,7 @@ class SkillRequest {
       preferredSchedule: json['preferredSchedule'] as String? ?? 'Flexible',
       createdAt: DateTime.tryParse(json['createdAt'] as String? ?? '') ?? DateTime.now(),
       updatedAt: DateTime.tryParse(json['updatedAt'] as String? ?? '') ?? DateTime.now(),
+      rating: (json['rating'] as num?)?.toDouble() ?? 4.8,
       helperName: json['helperName'] as String?,
       updates: rawUpdates
           .whereType<Map<String, dynamic>>()

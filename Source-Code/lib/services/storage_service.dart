@@ -109,6 +109,7 @@ class StorageService {
         preferredSchedule: 'Today, 5:00 PM – 6:30 PM',
         createdAt: now.subtract(const Duration(hours: 3)),
         updatedAt: now.subtract(const Duration(minutes: 40)),
+        rating: 4.9,
         updates: [
           SkillUpdateEntry(
             id: 'upd-101',
@@ -136,6 +137,7 @@ class StorageService {
         preferredSchedule: 'Thu, 4:00 PM',
         createdAt: now.subtract(const Duration(days: 1, hours: 2)),
         updatedAt: now.subtract(const Duration(hours: 2)),
+        rating: 4.8,
         updates: [
           SkillUpdateEntry(
             id: 'upd-102',
@@ -162,6 +164,7 @@ class StorageService {
         preferredSchedule: 'Weekends, 11:00 AM',
         createdAt: now.subtract(const Duration(days: 2)),
         updatedAt: now.subtract(const Duration(hours: 7)),
+        rating: 4.7,
         updates: [
           SkillUpdateEntry(
             id: 'upd-103',
@@ -189,6 +192,7 @@ class StorageService {
         preferredSchedule: 'Completed',
         createdAt: now.subtract(const Duration(days: 4)),
         updatedAt: now.subtract(const Duration(days: 1)),
+        rating: 5.0,
         updates: [
           SkillUpdateEntry(
             id: 'upd-104',
@@ -216,6 +220,7 @@ class StorageService {
         preferredSchedule: 'Tomorrow, 7:00 AM',
         createdAt: now.subtract(const Duration(hours: 14)),
         updatedAt: now.subtract(const Duration(minutes: 95)),
+        rating: 4.9,
         updates: [
           SkillUpdateEntry(
             id: 'upd-105',
@@ -243,6 +248,7 @@ class StorageService {
         preferredSchedule: 'Tomorrow, 4:00 PM',
         createdAt: now.subtract(const Duration(hours: 10)),
         updatedAt: now.subtract(const Duration(minutes: 55)),
+        rating: 4.8,
         updates: [
           SkillUpdateEntry(
             id: 'upd-106',
