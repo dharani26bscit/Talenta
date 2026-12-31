@@ -1,0 +1,33 @@
+import 'package:material_ui/material_ui.dart';
+
+/// Application-wide constants for Talenta.
+abstract final class AppConstants {
+  static const String appName = 'Talenta';
+  static const String appTagline = 'Community skill-sharing & update hub';
+  static const String defaultMemberName = 'You (Community Member)';
+
+  static const String storageRequestsKey = 'talenta_skill_requests_v1';
+  static const String storageThemeModeKey = 'talenta_theme_mode_v1';
+}
+
+/// Visual metadata for skill categories.
+extension SkillCategoryStyle on String {
+  static IconData iconFor(String category) {
+    switch (category) {
+      case 'Tech':
+        return Icons.code;
+      case 'Design':
+        return Icons.palette_outlined;
+      case 'Tutoring':
+        return Icons.school_outlined;
+      case 'Crafts':
+        return Icons.handyman_outlined;
+      case 'Music':
+        return Icons.music_note_outlined;
+      case 'Languages':
+        return Icons.translate;
+      default:
+        return Icons.auto_awesome_outlined;
+    }
+  }
+}
