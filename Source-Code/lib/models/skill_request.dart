@@ -2,12 +2,12 @@ import 'package:material_ui/material_ui.dart';
 
 /// Categories for community skill-sharing requests and offers.
 enum SkillCategory {
-  tech('Tech', Icons.code),
-  design('Design', Icons.palette_outlined),
-  tutoring('Tutoring', Icons.school_outlined),
-  crafts('Crafts', Icons.handyman_outlined),
+  technology('Technology', Icons.computer_rounded),
+  art('Art', Icons.palette_outlined),
   music('Music', Icons.music_note_outlined),
-  languages('Languages', Icons.translate);
+  languages('Languages', Icons.translate),
+  fitness('Fitness', Icons.fitness_center_rounded),
+  business('Business', Icons.business_center_outlined);
 
   const SkillCategory(this.label, this.icon);
 
@@ -15,9 +15,11 @@ enum SkillCategory {
   final IconData icon;
 
   static SkillCategory fromName(String? value) {
+    if (value == 'tech') return SkillCategory.technology;
+    if (value == 'design') return SkillCategory.art;
     return SkillCategory.values.firstWhere(
       (c) => c.name == value,
-      orElse: () => SkillCategory.tech,
+      orElse: () => SkillCategory.technology,
     );
   }
 }

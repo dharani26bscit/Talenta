@@ -23,7 +23,7 @@ class _NewRequestSheetState extends State<NewRequestSheet> {
   final _scheduleController = TextEditingController(text: 'Flexible this week');
 
   RequestKind _kind = RequestKind.seeking;
-  SkillCategory _category = SkillCategory.tech;
+  SkillCategory _category = SkillCategory.technology;
   RequestUrgency _urgency = RequestUrgency.normal;
 
   @override

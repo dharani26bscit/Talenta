@@ -19,18 +19,18 @@ abstract final class AppConstants {
 extension SkillCategoryStyle on String {
   static IconData iconFor(String category) {
     switch (category) {
-      case 'Tech':
-        return Icons.code;
-      case 'Design':
+      case 'Technology':
+        return Icons.computer_rounded;
+      case 'Art':
         return Icons.palette_outlined;
-      case 'Tutoring':
-        return Icons.school_outlined;
-      case 'Crafts':
-        return Icons.handyman_outlined;
       case 'Music':
         return Icons.music_note_outlined;
       case 'Languages':
         return Icons.translate;
+      case 'Fitness':
+        return Icons.fitness_center_rounded;
+      case 'Business':
+        return Icons.business_center_outlined;
       default:
         return Icons.auto_awesome_outlined;
     }
