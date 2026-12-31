@@ -5,6 +5,7 @@ import '../providers/talenta_provider.dart';
 import '../utils/date_formatter.dart';
 import '../widgets/request_learn_sheet.dart';
 import '../widgets/status_badge.dart';
+import 'chat_screen.dart';
 
 /// Learning format options a member can choose when requesting or joining a skill.
 enum LearningOption {
@@ -325,6 +326,26 @@ class _SkillDetailsScreenState extends State<SkillDetailsScreen> {
                           onPressed: () => _openRequestLearnForm(request),
                           icon: const Icon(Icons.school_outlined),
                           label: const Text('Request to Learn'),
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      SizedBox(
+                        width: double.infinity,
+                        child: FilledButton.tonalIcon(
+                          key: const ValueKey('open_skill_chat_button'),
+                          onPressed: () {
+                            final thread = widget.provider.openOrCreateThreadForRequest(request);
+                            Navigator.of(context).push<void>(
+                              MaterialPageRoute<void>(
+                                builder: (context) => ChatScreen(
+                                  provider: widget.provider,
+                                  threadId: thread.id,
+                                ),
+                              ),
+                            );
+                          },
+                          icon: const Icon(Icons.chat_bubble_outline_rounded, size: 18),
+                          label: Text('Chat with ${request.mentorName}'),
                         ),
                       ),
                       const SizedBox(height: 8),

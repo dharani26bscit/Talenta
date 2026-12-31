@@ -4,6 +4,7 @@ import '../models/skill_request.dart';
 import '../providers/talenta_provider.dart';
 import '../routes/app_routes.dart';
 import '../widgets/request_card.dart';
+import 'chat_list_screen.dart';
 
 /// Home screen featuring welcome text, search bar, skill categories, and featured skill.
 class HomeScreen extends StatefulWidget {
@@ -92,6 +93,17 @@ class _HomeScreenState extends State<HomeScreen> {
                       ],
                     ),
                   ),
+                  IconButton.filledTonal(
+                    key: const ValueKey('home_chat_button'),
+                    onPressed: () => Navigator.of(context).push<void>(
+                      MaterialPageRoute<void>(
+                        builder: (context) => ChatListScreen(provider: widget.provider),
+                      ),
+                    ),
+                    icon: const Icon(Icons.chat_bubble_outline_rounded, size: 20),
+                    tooltip: 'Messages',
+                  ),
+                  const SizedBox(width: 8),
                   FilledButton.tonalIcon(
                     onPressed: () => AppRoutes.openNewRequestSheet(context, widget.provider),
                     icon: const Icon(Icons.add_rounded, size: 18),

@@ -304,5 +304,23 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Public speaking & storytelling'), findsOneWidget);
+
+    // Navigate to Home and test Messages (ChatListScreen -> ChatScreen)
+    await tester.tap(find.text('Home'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('home_chat_button')));
+    await tester.pumpAndSettle();
+    expect(find.text('Messages'), findsOneWidget);
+    expect(find.text('Sneha Patel'), findsOneWidget);
+
+    await tester.tap(find.text('Sneha Patel'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const ValueKey('chat_message_input')),
+      'Looking forward to our 4 PM review!',
+    );
+    await tester.tap(find.byKey(const ValueKey('chat_send_button')));
+    await tester.pumpAndSettle();
+    expect(find.text('Looking forward to our 4 PM review!'), findsOneWidget);
   });
 }
