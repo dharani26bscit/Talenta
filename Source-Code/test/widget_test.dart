@@ -210,5 +210,28 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Watercolor portrait workshop'), findsOneWidget);
+
+    // Open Request a Skill form from RequestsScreen and submit a learning request
+    await tester.ensureVisible(find.byKey(const ValueKey('requests_new_button')));
+    await tester.tap(find.byKey(const ValueKey('requests_new_button')));
+    await tester.pumpAndSettle();
+    expect(find.text('Request a Skill to Learn'), findsOneWidget);
+
+    await tester.enterText(
+      find.byKey(const ValueKey('request_skill_title_field')),
+      'Public speaking & storytelling',
+    );
+    await tester.enterText(
+      find.byKey(const ValueKey('request_skill_description_field')),
+      'Looking for feedback on structuring a 5-minute lightning talk.',
+    );
+
+    final submitRequestBtn = find.byKey(const ValueKey('submit_new_request_button'));
+    await tester.ensureVisible(submitRequestBtn);
+    await tester.pumpAndSettle();
+    await tester.tap(submitRequestBtn);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Public speaking & storytelling'), findsOneWidget);
   });
 }
