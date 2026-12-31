@@ -1,5 +1,6 @@
 # TALENTA
 
+> **Application ID:** `254`  
 > **Chest No:** `254`  
 > **Platform:** Android & Web (Flutter)  
 > **Latest Release:** `v1.0.0` — `apk/talenta.apk`  
@@ -16,6 +17,64 @@ Handling skill sharing through scattered calls or messages can cause delays and 
 ## Outcome
 
 community members can post and discover skill sharing opportunities,connect with relevant participants and follow the status of each request
+
+---
+
+## End Users
+
+- **Skill Learners:** Community members and students looking to learn new skills, request help, choose a preferred learning method, and track request progress.
+- **Peer Mentors & Contributors:** Members offering their expertise across Technology, Art, Music, Languages, Fitness, and Business.
+- **Campus & Local Communities:** Groups coordinating peer-to-peer learning sessions without relying on scattered phone calls or chat messages.
+
+---
+
+## Application Features
+
+- **Login & Sign Up (Demo Auth):** Blue-purple Material 3 authentication screen with Email, Password, Show/Hide Password toggle, validation, and one-tap **Use Demo Account** login.
+- **5-Tab Bottom Navigation:** Smooth navigation across **Home**, **Explore**, **Create**, **Request**, and **Profile**.
+- **Home & 2×2 Dashboard:** Personalized welcome header, quick-access **Notifications**, **Saved Skills**, and **Messages** buttons, live search bar, 6 skill category chips, **Featured Skill** spotlight, and a 2×2 **Dashboard** (**Skills Offered**, **Skills Learning**, **Active Requests**, **Completed Exchanges**).
+- **Explore Page (Grid / List, Filters & Sorting):** Toggle between responsive Grid and List views, filter by category (**Technology**, **Art**, **Music**, **Languages**, **Fitness**, **Business**), search by skill name/category/mentor, and sort by **Newest**, **Highest Rated**, **Name (A–Z)**, or **Urgency**.
+- **Skill Cards & Skill Details:** Cards show image placeholder, skill name, mentor name, category, star rating, and favorite heart button. **Skill Details** displays full description, mentor profile, rating, learning options, and a **Request to Learn** form (message + preferred learning method).
+- **Offer & Request Forms:** Dedicated **Create** tab to offer your own skills (Title, Category, Description) and a **Request Skill** modal to post learning requests.
+- **Sent & Received Request Tracking:** Filter by **Sent** or **Received** and manage **Pending**, **Accepted**, **Rejected**, and **Completed** statuses.
+- **Local Demo Chat, Saved Skills & Notifications:** 1-on-1 learner-mentor chat (`ChatListScreen` / `ChatScreen`), **Saved Skills** page, and **Notifications** screen for requests, acceptances, and completed exchanges.
+- **Editable Profile & Offline Persistence:** Profile page with photo placeholder, name, bio, skills offered, skills learning, and `EditProfileSheet`. All profiles, favorites, offers, requests, and chats persist locally via `SharedPreferences`.
+
+---
+
+## Technical Flow
+
+```text
+main.dart (TalentaApp)
+  └─► TalentaProvider (ChangeNotifier) ◄──► StorageService (SharedPreferences)
+        │
+        ├─► [Unauthenticated] AuthScreen (Login / Sign Up / Demo Auth)
+        │
+        └─► [Authenticated] 5-Tab NavigationBar Shell
+              ├── 1. HomeScreen ──► Dashboard, Search, Categories, Featured Skill
+              │     ├──► NotificationsScreen (Requests, Acceptances, Completed)
+              │     ├──► SavedSkillsScreen (Favorited Skill Cards)
+              │     └──► ChatListScreen ──► ChatScreen (Local Demo Messages)
+              ├── 2. ExploreScreen (Grid/List, Category Filters, Sort)
+              ├── 3. CreateScreen (Offer Skill / Request Skill Form)
+              ├── 4. RequestsScreen (Sent/Received + Pending/Accepted/Rejected/Completed)
+              └── 5. ProfileScreen (Photo, Bio, Skills Offered/Learning, EditProfileSheet)
+                    │
+                    └──► Tapping any Skill Card ──► SkillDetailsScreen ──► RequestLearnSheet
+```
+
+1. **Startup & Persistence:** `TalentaProvider.initialize()` loads saved auth session, profile details, skill requests/offers, favorite IDs, chat threads, and theme mode from `SharedPreferences` (seeding realistic demo data on first launch).
+2. **Authentication Routing:** `TalentaApp` listens to `TalentaProvider.isAuthenticated` and routes to `AuthScreen` when signed out or the 5-tab `NavigationBar` shell when signed in.
+3. **Reactive State Updates:** Creating offers/requests, toggling favorites, accepting/rejecting/completing requests, sending chat messages, or editing the profile immediately updates `TalentaProvider`, notifies all listening screens, and persists changes locally.
+
+---
+
+## App Requirements
+
+- **Runtime & Platform:** Flutter SDK (`3.x`+), Dart SDK (`^3.14.3`), Android (API level per `flutter.minSdkVersion`), and Web.
+- **Packages:** `material_ui` (Material 3 UI components) and `shared_preferences` (offline local storage).
+- **Design & UX:** Material 3 blue-and-purple theme (`AppTheme.light` / `AppTheme.dark`), responsive layouts, clean typography, and `24px` rounded cards.
+- **Offline-First:** No Firebase or external backend required; all user data remains stored locally across app restarts.
 
 ---
 
