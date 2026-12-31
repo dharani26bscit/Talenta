@@ -28,7 +28,10 @@ void main() {
     await tester.tap(demoBtn);
     await tester.pumpAndSettle();
 
-    expect(find.text('Talenta'), findsOneWidget);
+    expect(find.textContaining('Welcome back,'), findsOneWidget);
+    expect(find.byKey(const ValueKey('home_search_field')), findsOneWidget);
+    expect(find.text('Skill Categories'), findsOneWidget);
+    expect(find.text('Featured Skill'), findsOneWidget);
     expect(find.text('Home'), findsOneWidget);
     expect(find.text('Explore'), findsOneWidget);
     expect(find.text('Create'), findsOneWidget);
@@ -55,7 +58,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Home'), findsOneWidget);
-    expect(find.text('SKILL SHARING ORGANIZED'), findsOneWidget);
+    expect(find.text('Welcome back, Priya Sharma'), findsOneWidget);
+    expect(find.text('Featured Skill'), findsOneWidget);
   });
 
   testWidgets('Adding and claiming a skill request updates state and Request tab', (tester) async {
