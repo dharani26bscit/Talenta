@@ -1,0 +1,69 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../models/skill_request.dart';
+
+/// Compact status pill for a skill-sharing request.
+class StatusBadge extends StatelessWidget {
+  const StatusBadge({super.key, required this.status});
+
+  final RequestStatus status;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final (Color bg, Color fg, IconData icon) = switch (status) {
+      RequestStatus.open => (colors.primaryContainer, colors.onPrimaryContainer, Icons.radio_button_checked),
+      RequestStatus.inProgress => (colors.tertiaryContainer, colors.onTertiaryContainer, Icons.timelapse),
+      RequestStatus.completed => (colors.secondaryContainer, colors.onSecondaryContainer, Icons.check_circle_outline),
+    };
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 14, color: fg),
+          const SizedBox(width: 5),
+          Text(
+            status.label,
+            style: TextStyle(color: fg, fontSize: 12, fontWeight: FontWeight.w700),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Compact urgency pill shown when a request is urgent or due this week.
+class UrgencyBadge extends StatelessWidget {
+  const UrgencyBadge({super.key, required this.urgency});
+
+  final RequestUrgency urgency;
+
+  @override
+  Widget build(BuildContext context) {
+    if (urgency == RequestUrgency.normal) {
+      return const SizedBox.shrink();
+    }
+    final colors = Theme.of(context).colorScheme;
+    final isUrgent = urgency == RequestUrgency.urgent;
+    final bg = isUrgent ? colors.errorContainer : colors.surfaceContainerHighest;
+    final fg = isUrgent ? colors.onErrorContainer : colors.onSurfaceVariant;
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Text(
+        urgency.label,
+        style: TextStyle(color: fg, fontSize: 11, fontWeight: FontWeight.w700),
+      ),
+    );
+  }
+}
