@@ -134,6 +134,22 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Acoustic guitar fingerpicking basics'), findsOneWidget);
 
+    // Clear search and test category filter + sorting option
+    await tester.enterText(find.byKey(const ValueKey('explore_search_field')), '');
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const ValueKey('explore_sort_button')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Highest Rated').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Highest Rated'), findsOneWidget);
+
+    final fitnessChip = find.widgetWithText(ChoiceChip, 'Fitness').last;
+    await tester.ensureVisible(fitnessChip);
+    await tester.tap(fitnessChip);
+    await tester.pumpAndSettle();
+    expect(find.text('Morning mobility & bodyweight strength session'), findsOneWidget);
+
     await tester.tap(find.text('Profile'));
     await tester.pumpAndSettle();
     expect(find.text('Sign Out'), findsOneWidget);
